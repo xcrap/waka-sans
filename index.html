@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Waka Sans — Type Specimen</title>
+<style>
+  @font-face {
+    font-family: "Waka Sans";
+    src: url("fonts/webfonts/WakaSans%5Bopsz,wght%5D.woff2?v=1.0") format("woff2");
+    font-weight: 100 1000;
+    font-style: normal;
+    font-display: block;
+  }
+  @font-face {
+    font-family: "Waka Sans";
+    src: url("fonts/webfonts/WakaSans-Italic%5Bopsz,wght%5D.woff2?v=1.0") format("woff2");
+    font-weight: 100 1000;
+    font-style: italic;
+    font-display: block;
+  }
+
+  :root {
+    --paper: oklch(0.965 0.004 100);
+    --ink: oklch(0.2 0.012 260);
+    --mint: oklch(0.87 0.153 158);
+    --line: color-mix(in oklch, currentColor 14%, transparent);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  ::selection { background: var(--mint); color: var(--ink); }
+  body {
+    font-family: "Waka Sans", system-ui, sans-serif;
+    font-optical-sizing: auto;
+    background: var(--ink); color: var(--paper);
+    font-size: 1.0625rem; line-height: 1.5;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  }
+  a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+  .micro { font-size: 0.7rem; font-weight: 660; letter-spacing: 0.24em; text-transform: uppercase; }
+  .tnum { font-variant-numeric: tabular-nums; }
+
+  section { padding: clamp(4rem, 9vw, 8rem) 0; }
+  .s-white { background: var(--paper); color: var(--ink); }
+  .s-black { background: var(--ink); color: var(--paper); }
+  .s-mint  { background: var(--mint); color: var(--ink); }
+  .wrap { max-width: 86rem; margin: 0 auto; padding: 0 clamp(1.25rem, 5vw, 4.5rem); }
+  .sec-head {
+    display: flex; align-items: baseline; gap: 0.4rem 1.4rem;
+    margin-bottom: clamp(2.4rem, 5vw, 4rem);
+  }
+  .sec-head > span:last-child { margin-left: auto; text-align: right; }
+  .sec-head .no { color: var(--mint); }
+  .s-mint .sec-head .no, .s-white .sec-head .no { color: currentColor; opacity: 0.5; }
+
+  /* ---------- copy chip + toast ---------- */
+  .copyable { position: relative; }
+  .chip {
+    position: absolute; top: 0; right: 0; z-index: 5;
+    font-size: 0.68rem; font-weight: 750; letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 0.45rem 0.95rem;
+    background: var(--mint); color: var(--ink);
+    opacity: 0; pointer-events: none; transition: opacity 0.15s;
+  }
+  .copyable:hover .chip, .chip:focus-visible { opacity: 1; pointer-events: auto; }
+  #toast {
+    position: fixed; left: 50%; bottom: 1.6rem; transform: translate(-50%, 150%);
+    background: var(--mint); color: var(--ink);
+    padding: 0.8rem 1.5rem; font-size: 0.9rem; font-weight: 600;
+    transition: transform 0.3s cubic-bezier(0.16,1,0.3,1); z-index: 99;
+    max-width: min(90vw, 42rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #toast.show { transform: translate(-50%, 0); }
+
+  /* ================= HERO ================= */
+  .hero { min-height: 68svh; display: flex; flex-direction: column; padding: 0; }
+  .hero .bar {
+    display: flex; flex-wrap: wrap; gap: 0.4rem 2.4rem; align-items: baseline;
+    padding: 1rem clamp(1.25rem, 5vw, 4.5rem);
+    border-bottom: 1px solid var(--line);
+  }
+  .hero .bar .right { margin-left: auto; }
+  .hero-mid {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: clamp(1.4rem, 3.5vw, 2.6rem); padding: 2rem clamp(1.25rem, 5vw, 4.5rem); text-align: center;
+  }
+  .hero-word {
+    font-size: clamp(3.4rem, 15vw, 14rem);
+    font-weight: 1000;
+    font-variation-settings: "opsz" 40, "wght" 1000;
+    letter-spacing: -0.04em; line-height: 0.95;
+    user-select: none; white-space: nowrap;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-word { animation: breathe 9s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+    @keyframes breathe {
+      0%, 100% { font-variation-settings: "opsz" 40, "wght" 1000; }
+      50%      { font-variation-settings: "opsz" 40, "wght" 300; }
+    }
+  }
+  .hero .tag { font-size: clamp(1.1rem, 2vw, 1.5rem); font-weight: 640; letter-spacing: -0.01em; }
+  .hero .tag em { font-style: normal; color: color-mix(in oklch, var(--ink) 45%, var(--paper)); }
+
+  /* ================= 01 TWENTY STYLES ================= */
+  .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+  .wall-cell {
+    border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    padding: 0.9rem 1rem 0.8rem; cursor: copy; text-align: left;
+    display: flex; flex-direction: column; gap: 0.6rem;
+    transition: background 0.12s, color 0.12s;
+  }
+  .wall-cell:hover { background: var(--mint); color: var(--ink); }
+  .wc-sample { font-size: clamp(2.8rem, 4.2vw, 3.9rem); line-height: 1.05; letter-spacing: -0.02em; font-variation-settings: "opsz" 40; }
+  .wc-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; font-size: 0.62rem; font-weight: 720; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.65; white-space: nowrap; }
+  .wall-view {
+    border: 1px solid var(--line); border-top: none; padding: clamp(2rem, 4vw, 3.5rem);
+    min-height: 22vh; display: grid; place-items: center; overflow: hidden;
+  }
+  .wall-view .wv-word { font-size: clamp(3.4rem, 11vw, 10.5rem); line-height: 1; letter-spacing: -0.03em; font-variation-settings: "opsz" 40; white-space: nowrap; }
+  .wall-view .wv-tag { margin-top: 1.2rem; text-align: center; opacity: 0.55; }
+
+  /* ================= 02 FURNACE ================= */
+  .furnace-word {
+    text-align: center; font-size: clamp(3.2rem, 12vw, 12rem); line-height: 1;
+    font-variation-settings: "wght" 100, "opsz" 9; letter-spacing: 0.02em;
+    will-change: font-variation-settings, letter-spacing; white-space: nowrap; user-select: none;
+    overflow: hidden; padding: 0.06em 0;
+  }
+  .furnace-meta { display: flex; justify-content: center; gap: clamp(1.6rem, 5vw, 4.5rem); margin-top: clamp(1.4rem, 3vw, 2.4rem); font-variant-numeric: tabular-nums; }
+  .furnace-meta .m { text-align: center; }
+  .furnace-meta .m output { display: block; font-size: clamp(1.4rem, 3vw, 2.6rem); font-weight: 800; }
+  .furnace-ctl { max-width: 34rem; margin: clamp(1.8rem, 3.5vw, 2.8rem) auto 0; }
+
+  /* ================= 03 SEISMOGRAPH ================= */
+  .wave-stage { padding: clamp(1rem, 3vh, 2rem) 0 0; text-align: center; overflow: hidden; }
+  .wave-word { display: inline-flex; font-size: clamp(2.6rem, 9.5vw, 9rem); line-height: 1.05; letter-spacing: -0.02em; font-variation-settings: "opsz" 40; white-space: pre; user-select: none; }
+  .wave-word span { font-variation-settings: "wght" 550, "opsz" 40; will-change: font-variation-settings; }
+  .wave-ctls { display: flex; flex-wrap: wrap; gap: 1.2rem 2.6rem; justify-content: center; align-items: center; padding-top: clamp(2rem, 4vw, 3rem); }
+  .wave-ctls .ctl { min-width: 12rem; }
+
+  /* ================= sliders (shared) ================= */
+  .ctl-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.5rem; }
+  .ctl-head output { font-size: 0.82rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  /* flat sliders: hairline track, slim rectangular handle */
+  input[type="range"] {
+    width: 100%; appearance: none; -webkit-appearance: none; cursor: ew-resize;
+    height: 3px; margin: 0.85rem 0;
+    background: color-mix(in oklch, var(--ink) 15%, transparent);
+  }
+  input[type="range"]::-webkit-slider-runnable-track { height: 3px; background: transparent; }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 0.4rem; height: 1.5rem; border-radius: 0;
+    background: var(--ink); border: none; margin-top: -0.66rem;
+  }
+  input[type="range"]::-moz-range-track { height: 3px; background: transparent; }
+  input[type="range"]::-moz-range-thumb {
+    width: 0.4rem; height: 1.5rem; border-radius: 0;
+    background: var(--ink); border: none;
+  }
+  input[type="range"]:focus-visible { outline: 2px solid var(--mint); outline-offset: 6px; }
+  input[type="range"]:disabled { opacity: 0.35; }
+
+  /* ================= 04 PLAYGROUND ================= */
+  .stage {
+    display: block; width: 100%; border: none; outline: none; background: none;
+    overflow-wrap: break-word; line-height: 1.05; min-height: 1.15em;
+    color: inherit; caret-color: var(--ink);
+    border-bottom: 1px solid var(--line); padding-bottom: 1.4rem;
+  }
+  .ctl-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1.4rem 2.6rem; margin-top: 2rem; }
+  .presetrow { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.6rem; }
+  .preset {
+    font-size: 0.78rem; font-weight: 700; padding: 0.5rem 1.05rem;
+    box-shadow: inset 0 0 0 1px color-mix(in oklch, currentColor 35%, transparent);
+  }
+  .preset:hover { box-shadow: inset 0 0 0 1px currentColor; }
+  .preset[aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: none; }
+  .pillrow { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.8rem; }
+  .pill { font-size: 0.8rem; font-weight: 700; padding: 0.55rem 1.15rem; background: none; box-shadow: inset 0 0 0 1px currentColor; }
+  .pill[aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: none; }
+  .pill.dice { background: var(--mint); color: var(--ink); box-shadow: none; }
+  .pill.dice:active { transform: scale(0.94); }
+  .css-out { display: flex; gap: 1.5rem; align-items: center; margin-top: 2rem; border: 1px solid var(--line); padding: 1.1rem 1.3rem; }
+  .css-out code { flex: 1; font-family: inherit; font-size: 0.84rem; line-height: 1.7; opacity: 0.7; white-space: pre-wrap; }
+  .css-out code .v { opacity: 1; font-weight: 650; }
+  .btn { font-size: 0.72rem; font-weight: 780; letter-spacing: 0.1em; text-transform: uppercase; background: var(--ink); color: var(--paper); padding: 0.65rem 1.3rem; flex: 0 0 auto; }
+  .btn.mint { background: var(--mint); color: var(--ink); }
+
+  /* ================= 05 POSTER MACHINE ================= */
+  .pm-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(16rem, 0.85fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+  @media (max-width: 56rem) { .pm-grid { grid-template-columns: 1fr; } }
+  #poster-canvas { width: 100%; height: auto; display: block; box-shadow: 0 30px 80px oklch(0 0 0 / 0.5); }
+  .pm-ctls { display: flex; flex-direction: column; gap: 1.5rem; position: sticky; top: 2rem; }
+  .pm-ctls .row { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+  .pm-word { width: 100%; background: none; border: none; outline: none; color: inherit; font-family: inherit; font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 900; letter-spacing: -0.02em; border-bottom: 1px solid var(--line); padding: 0.4rem 0; font-variation-settings: "opsz" 40; }
+  .pm-word:focus { border-color: var(--mint); }
+  .pm-note { opacity: 0.5; font-size: 0.85rem; line-height: 1.6; }
+  .pill.save { box-shadow: inset 0 0 0 1px var(--mint); color: var(--mint); }
+
+  /* ================= 06 GLYPH FURNACE ================= */
+  .gi-grid { display: grid; grid-template-columns: minmax(18rem, 0.9fr) minmax(0, 1.5fr); gap: clamp(2rem, 4.5vw, 4rem); align-items: start; }
+  @media (max-width: 60rem) { .gi-grid { grid-template-columns: 1fr; } }
+  .gi-panel { position: sticky; top: 2rem; border: 1px solid var(--line); padding: 1.6rem; }
+  @media (max-width: 60rem) { .gi-panel { position: static; } }
+  .gi-view { position: relative; height: 17rem; display: grid; place-items: center; overflow: hidden; margin-bottom: 1.4rem; }
+  .gi-glyph { font-size: 13rem; line-height: 1; font-variation-settings: "wght" 700, "opsz" 40; position: relative; z-index: 1; }
+  .gi-lines { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+  .gi-lines .box { position: relative; height: 13rem; width: 100%; }
+  .gi-lines .l { position: absolute; left: 4%; right: 4%; height: 1px; background: color-mix(in oklch, var(--mint) 65%, transparent); }
+  .s-white .gi-lines .l { background: color-mix(in oklch, var(--ink) 35%, transparent); }
+  .gi-lines .l i { position: absolute; right: 0; top: -1.15rem; font-style: normal; font-size: 0.6rem; font-weight: 750; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.8; }
+  .gi-meta { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1rem; font-variant-numeric: tabular-nums; }
+  .gi-meta .cp { font-size: 0.82rem; font-weight: 750; letter-spacing: 0.1em; opacity: 0.7; }
+  .gi-ctls { display: flex; flex-direction: column; gap: 0.8rem; }
+  .gi-row { display: flex; gap: 0.55rem; flex-wrap: wrap; }
+  .gmap h4 { font-size: 0.7rem; font-weight: 720; letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.6; margin: 2rem 0 0.7rem; }
+  .gmap h4:first-child { margin-top: 0; }
+  .gmap .grow { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.1rem, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+  .gmap .grow button {
+    aspect-ratio: 1; display: grid; place-items: center; font-size: 1.35rem;
+    font-variation-settings: "wght" 560, "opsz" 40;
+    border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  }
+  .gmap .grow button:hover { background: var(--mint); color: var(--ink); }
+  .gmap .grow button[aria-current] { background: var(--paper); color: var(--ink); }
+
+  /* ================= 07 SIZE LADDER ================= */
+  .ladder-row { display: flex; align-items: baseline; gap: 2rem; padding: 0.85rem 0; border-bottom: 1px solid var(--line); }
+  .ladder-row:first-child { border-top: 1px solid var(--line); }
+  .ladder-row .tx {
+    flex: 1; white-space: nowrap; overflow: hidden; line-height: 1.3;
+    -webkit-mask-image: linear-gradient(90deg, #000 72%, transparent 98%);
+    mask-image: linear-gradient(90deg, #000 72%, transparent 98%);
+  }
+  .ladder-row .pt { flex: 0 0 4rem; text-align: right; font-size: 0.72rem; font-weight: 650; letter-spacing: 0.14em; opacity: 0.5; }
+
+  /* ================= 08 NUMBERS & INFO ================= */
+  .num-grid2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(2.5rem, 6vw, 5rem); align-items: start; }
+  @media (max-width: 56rem) { .num-grid2 { grid-template-columns: 1fr; } }
+  .bignums { display: flex; flex-direction: column; line-height: 1.08; }
+  .bignums span { font-size: clamp(3rem, 8vw, 7rem); letter-spacing: -0.01em; font-variation-settings: "opsz" 40; white-space: nowrap; overflow: hidden; }
+  .bignums .w7 { font-weight: 700; }
+  .bignums .w4 { font-weight: 400; }
+  .bignums .w2 { font-weight: 200; }
+  .info-table { width: 100%; border-collapse: collapse; }
+  .info-table td { padding: 0.8rem 0; border-bottom: 1px solid var(--line); font-size: 1rem; }
+  .info-table tr:first-child td { border-top: 1px solid var(--line); }
+  .info-table td:last-child { text-align: right; font-weight: 700; }
+  .info-head { font-size: clamp(1.5rem, 2.6vw, 2.2rem); font-weight: 800; letter-spacing: -0.015em; margin-bottom: 1.4rem; font-variation-settings: "opsz" 40; }
+  .gt-label { margin: 2.6rem 0 0.9rem; display: flex; justify-content: space-between; align-items: baseline; }
+  .dep-scroll { overflow-x: auto; }
+  .dep-table { width: 100%; border-collapse: collapse; }
+  .dep-table td, .statstrip span { font-variant-numeric: tabular-nums; }
+  .dep-table td { padding: 1rem 1.4rem 1rem 0; border-bottom: 1px solid var(--line); font-size: clamp(1.05rem, 1.9vw, 1.5rem); font-weight: 600; white-space: nowrap; }
+  .dep-table tr:first-child td { border-top: 1px solid var(--line); }
+  .dep-table td:nth-child(2) { opacity: 0.5; font-weight: 450; }
+  .dep-table td:nth-child(3) { font-weight: 800; }
+  .dep-table td:last-child { text-align: right; padding-right: 0; }
+  .status { font-size: 0.7rem; font-weight: 720; letter-spacing: 0.14em; text-transform: uppercase; padding: 0.35rem 0.8rem; background: var(--mint); }
+  .status.ok { background: none; box-shadow: inset 0 0 0 1px var(--line); }
+  .status.late { background: var(--ink); color: var(--paper); }
+  .s-black .status.late { background: var(--paper); color: var(--ink); }
+  .statstrip { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.6rem; }
+  .statstrip span { font-size: clamp(0.95rem, 1.6vw, 1.25rem); font-weight: 640; padding: 0.55rem 1rem; box-shadow: inset 0 0 0 1px var(--line); white-space: nowrap; }
+  @media (max-width: 48rem) {
+    .dep-table td { padding: 0.75rem 0.55rem 0.75rem 0; font-size: 0.92rem; }
+    .dep-table td:nth-child(2) { display: none; } /* flight number */
+    .status { font-size: 0.62rem; padding: 0.3rem 0.6rem; }
+    .statstrip span { font-size: 0.9rem; padding: 0.5rem 0.8rem; }
+  }
+
+  /* ================= 09 MATRIX ================= */
+  .mx-scroll { overflow-x: auto; padding-bottom: 1rem; }
+  .mx { display: grid; min-width: 46rem; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+  .mx > div { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 0.7rem 0.9rem; }
+  .mx .h { font-size: 0.68rem; font-weight: 750; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.6; display: flex; align-items: end; }
+  .mx .rl { font-size: 0.68rem; font-weight: 750; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.6; display: flex; align-items: center; white-space: nowrap; }
+  .mx .c { font-size: clamp(1.9rem, 3.2vw, 3rem); line-height: 1.15; text-align: center; cursor: copy; }
+  .mx .c:hover { background: var(--mint); color: var(--ink); }
+  .mx-read { margin-top: 1rem; font-variant-numeric: tabular-nums; opacity: 0.7; min-height: 1.5em; }
+
+  /* ================= 10 OPENTYPE SWITCHES ================= */
+  .ft-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: clamp(1.2rem, 2.6vw, 2.2rem); }
+  .ft { border: 1px solid var(--line); padding: 1.4rem 1.5rem 1.6rem; display: flex; flex-direction: column; gap: 1rem; }
+  .ft .demo { font-size: clamp(1.6rem, 2.6vw, 2.5rem); line-height: 1.2; font-variation-settings: "opsz" 40; font-weight: 640; min-height: 2.4em; display: flex; align-items: center; overflow-wrap: anywhere; }
+  .ft .hd { display: flex; justify-content: space-between; align-items: center; }
+  .ft .tag { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: var(--mint); }
+  .s-white .ft .tag { color: color-mix(in oklch, var(--mint) 40%, var(--ink)); }
+  .ft p { font-size: 0.88rem; line-height: 1.55; opacity: 0.75; }
+  .switch { display: inline-flex; align-items: center; gap: 0.7rem; cursor: pointer; font-size: 0.85rem; font-weight: 700; user-select: none; }
+  .switch input { display: none; }
+  .switch .knob { width: 2.6rem; height: 1.4rem; border-radius: 99px; background: color-mix(in oklch, currentColor 25%, transparent); position: relative; transition: background 0.2s; }
+  .switch .knob::after { content: ""; position: absolute; top: 0.2rem; left: 0.2rem; width: 1rem; height: 1rem; border-radius: 50%; background: var(--paper); transition: translate 0.2s; }
+  .switch input:checked + .knob { background: var(--mint); }
+  .switch input:checked + .knob::after { translate: 1.2rem 0; background: var(--ink); }
+
+  /* ================= 11 GET (mint) ================= */
+  .get-head { font-size: clamp(3rem, 9vw, 8rem); font-weight: 1000; font-variation-settings: "opsz" 40; letter-spacing: -0.03em; line-height: 0.98; margin-bottom: clamp(2rem, 4vw, 3rem); }
+  .snippet-box { background: var(--ink); color: var(--paper); padding: 1.5rem 1.7rem; display: flex; gap: 2rem; align-items: flex-start; }
+  .snippet-box pre { flex: 1; font-family: inherit; font-size: 0.88rem; line-height: 1.85; white-space: pre; overflow-x: auto; opacity: 0.75; }
+  .snippet-box pre .v { opacity: 1; font-weight: 650; color: var(--mint); }
+  .download-row { display: flex; flex-wrap: wrap; gap: 0.65rem; margin: 0 0 1rem; }
+  .download-row .btn { display: inline-block; text-decoration: none; }
+  .download-row .primary { background: var(--paper); color: var(--ink); }
+  .famline { display: flex; flex-wrap: wrap; gap: 0.4rem 1.8rem; align-items: baseline; margin-top: 2rem; }
+  .famline span { cursor: copy; font-size: clamp(1.2rem, 2.2vw, 1.7rem); }
+  .famline span:hover { background: var(--ink); color: var(--mint); }
+  .footer { display: flex; flex-wrap: wrap; gap: 0.5rem 3rem; font-size: 0.8rem; opacity: 0.75; padding-top: clamp(3rem, 6vw, 5rem); }
+  .footer .mark { font-weight: 1000; opacity: 1; }
+  .footer span:last-child { margin-left: auto; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal { opacity: 0; transform: translateY(12px); transition: opacity 0.55s ease-out, transform 0.55s ease-out; }
+    .reveal.in { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= HERO (white) ================= -->
+<section class="s-white hero">
+  <div class="bar micro">
+    <span>Waka Sans</span><span>Type specimen</span>
+    <span class="right">v 1.0 · OFL · 20 styles</span>
+  </div>
+  <div class="hero-mid">
+    <div class="hero-word">Waka Sans</div>
+    <span class="tag">Compact. Tight. Volcanic. <em>— a geometric sans raised on Azorean basalt.</em></span>
+  </div>
+</section>
+
+<!-- ================= 01 TWENTY STYLES (black) ================= -->
+<section class="s-black">
+  <div class="wrap">
+    <div class="sec-head micro reveal"><span class="no">01</span><span>Twenty styles</span><span>hover → preview · click → copy</span></div>
+    <div class="wall reveal" id="wall"></div>
+    <div class="wall-view reveal">
+      <div>
+        <div class="wv-word" id="wv-word">Basalto</div>
+        <div class="wv-tag micro" id="wv-tag">Bold 700 — roman</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 02 FURNACE (white) ================= -->
+<section class="s-white" id="furnace">
+  <div class="wrap">
+    <div class="sec-head micro reveal"><span class="no">02</span><span>The furnace</span><span>one slider feeds the fire</span></div>
+    <div class="furnace-word reveal" id="fword">MAGMA</div>
+    <div class="furnace-meta reveal">
+      <div class="m"><span class="micro" style="opacity:0.55">weight</span><output id="f-wght">0100</output></div>
+      <div class="m"><span class="micro" style="opacity:0.55">optical</span><output id="f-opsz">09.0</output></div>
+      <div class="m"><span class="micro" style="opacity:0.55">tracking</span><output id="f-track">+0.020</output></div>
+    </div>
+    <div class="furnace-ctl reveal">
+      <div class="ctl-head"><span class="micro">Heat</span><output id="f-heat">0%</output></div>
+      <input type="range" id="f-heat-in" min="0" max="100" value="0" step="0.5" aria-label="Furnace heat">
+    </div>
+  </div>
+</section>
+
+<!-- ================= 03 SEISMOGRAPH (mint) ================= -->
+<section class="s-mint">
+  <div class="wrap">
+    <div class="sec-head micro reveal"><span class="no">03</span><span>Seismograph</span><span>every letter is its own weight</span></div>
+  </div>
+  <div class="wave-stage">
+    <div class="wave-word" id="wave-word" aria-label="Atlântico"></div>
+  </div>
+  <div class="wrap wave-ctls reveal">
+    <div class="ctl"><div class="ctl-head"><span class="micro">Amplitude</span><output id="wave-amp-out">450</output></div>
+      <input type="range" id="wave-amp" min="0" max="450" value="450" step="10"></div>
+    <div class="ctl"><div class="ctl-head"><span class="micro">Frequency</span><output id="wave-spd-out">1.6</output></div>
+      <input type="range" id="wave-spd" min="0.2" max="5" value="1.6" step="0.1"></div>
+    <button class="pill" id="wave-pause" aria-pressed="false">freeze</button>
+  </div>
+</section>
+
+<!-- ================= 04 PLAYGROUND (white) ================= -->
+<section class="s-white">
+  <div class="wrap">
+    <div class="sec-head micro reveal"><span class="no">04</span><span>Playground</span><span>type · drag · roll</span></div>
+    <div class="presetrow reveal" id="lab-presets"></div>
+    <div class="stage reveal" id="lab-stage" contenteditable="true" spellcheck="false">Basalto</div>
+    <div class="ctl-row reveal">
+      <div class="ctl"><div class="ctl-head"><span class="micro">Weight</span><output id="o-wght">840</output></div>
+        <input type="range" id="i-wght" min="100" max="1000" value="840" step="1"></div>
+      <div class="ctl"><div class="ctl-head"><span class="micro">Optical</span><output id="o-opsz">40</output></div>
+        <input type="range" id="i-opsz" min="9" max="40" value="40" step="0.5"></div>
+      <div class="ctl"><div class="ctl-head"><span class="micro">Size</span><output id="o-size">110</output></div>
+        <input type="range" id="i-size" min="14" max="280" value="110" step="1"></div>
+      <div class="ctl"><div class="ctl-head"><span class="micro">Tracking</span><output id="o-track">-0.02</output></div>
+        <input type="range" id="i-track" min="-0.08" max="0.2" value="-0.02" step="0.005"></div>
+      <div class="ctl"><div class="ctl-head"><span class="micro">Leading</span><output id="o-lead">1.05</output></div>
+        <input type="range" id="i-lead" min="0.85" max="1.9" value="1.05" step="0.05"></div>
+    </div>
+    <div class="pillrow reveal">
+      <button class="pill" id="t-italic" aria-pressed="false">italic</button>
+      <button class="pill" id="t-auto" aria-pressed="false">auto optical</button>
+      <button class="pill" id="t-caps" aria-pressed="false">caps</button>
+      <button class="pill" id="t-center" aria-pressed="false">centered</button>
+      <button class="pill" id="t-tnum" aria-pressed="false">tabular 11</button>
+      <button class="pill" id="t-frac" aria-pressed="false">fractions ½</button>
+      <button class="pill" id="t-ordn" aria-pressed="false">ordinals 1a</button>
+      <button class="pill" id="t-sups" aria-pressed="false">superiors ¹</button>
+      <button class="pill dice" id="t-dice">Surprise me</button>
+    </div>
+    <div class="css-out reveal">
+      <code id="lab-css"></code>
+      <button class="btn" id="lab-copy">Copy CSS</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 05 POSTER MACHINE (black) ================= -->
+<section class="s-black">
+  <div class="wrap">
+    <div class="sec-head micro reveal"><span class="no">05</span><span>Poster machine</span><span>fifteen layouts · four palettes · PNG export</span></div>
+    <div class="pm-grid reveal">
+      <canvas id="poster-canvas" width="1100" height="1466" aria-label="Generated poster"></canvas>
+      <div class="pm-ctls">
+        <input class="pm-word" id="pm-word" value="CALDEIRA" spellcheck="false" aria-label="Poster word">
+        <div class="row">
+          <button class="pill" id="pm-comp">layout ↻</button>
+          <button class="pill" id="pm-pal">palette ↻</button>
+          <button class="pill" id="pm-rand-word">word ↻</button>
+          <button class="pill dice" id="pm-shuffle">shuffle all</button>
+        </div>
+        <div class="row">
+          <button class="pill save" id="pm-save">↓ download PNG</button>
+        </div>
+        <p class="pm-note" id="pm-note">Fifteen generative layouts, set live in Waka Sans on a canvas — weights 100→1000, roman and italic, no images. Shuffle until it sings.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 06 GLYPH FURNACE (white) ================= -->
+<section class="s-white">
+  <div class="wrap">
+    <div class="sec-head micro reveal"><span class="no">06</span><span>Glyph furnace</span><span>403 characters · click any cell</span></div>
+    <div class="gi-grid reveal">
+      <div class="gi-panel">
+        <div class="gi-view">
+          <div class="gi-lines" aria-hidden="true"><div class="box">
+            <span class="l" style="top:0.141em;font-size:13rem"><i>cap 700</i></span>
+            <span class="l" style="top:0.315em;font-size:13rem"><i>x 526</i></span>
+            <span class="l" style="top:0.841em;font-size:13rem"><i>base 0</i></span>
+          </div></div>
+          <div class="gi-glyph" id="gi-glyph">g</div>
+        </div>
+        <div class="gi-meta"><span class="cp" id="gi-cp">U+0067 · g</span><span class="micro" style="opacity:0.5" id="gi-w">wght 700</span></div>
+        <div class="gi-ctls">
+          <input type="range" id="gi-wght" min="100" max="1000" value="700" step="1" aria-label="Inspector weight">
+          <div class="gi-row">
+            <button class="pill" id="gi-italic" aria-pressed="false">italic</button>
+            <button class="pill" id="gi-copy">copy char</button>
+          </div>
+        </div>
+      </div>
+      <div class="gmap" id="gmap"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 07 SIZES (black) ================= -->
+<section class="s-black">
+  <div class="wrap">
+    <div class="sec-head micro reveal"><span class="no">07</span><span>Text sizes</span><span>opsz auto — same file</span></div>
+    <div class="reveal" id="sizes"></div>
+  </div>
+</section>
+
+<!-- ================= 08 NUMBERS & INFO (white) ================= -->
+<section class="s-white">
+  <div class="wrap">
+    <div class="sec-head micro reveal"><span class="no">08</span><span>Numerals &amp; typeface info</span><span>island data</span></div>
+    <div class="num-grid2 reveal">
+      <div class="bignums copyable" data-css='font-family: "Waka Sans", sans-serif;&#10;letter-spacing: -0.01em;&#10;font-variation-settings: "opsz" 40;'>
+        <span class="w7">2.351 m ↑</span>
+        <span class="w4">38,66°N</span>
+        <span class="w2">1.432 km²</span>
+      </div>
+      <div>
+        <div class="info-head">Waka Sans — typeface info</div>
+        <table class="info-table">
+          <tr><td>Capital height</td><td>700</td></tr>
+          <tr><td>x-height</td><td>526</td></tr>
+          <tr><td>Units per em</td><td>1000</td></tr>
+          <tr><td>Weight axis</td><td>100 – 1000</td></tr>
+          <tr><td>Optical axis</td><td>9 – 40</td></tr>
+          <tr><td>Styles</td><td>20 + variable</td></tr>
+          <tr><td>Characters</td><td>403</td></tr>
+          <tr><td>Licence</td><td>OFL 1.1</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="reveal" style="margin-top:clamp(3rem,6vw,5rem)">
+      <div class="gt-label micro"><span>Numbers at work — inter-island departures</span><span style="opacity:0.4">Waka Sans SemiBold · figures</span></div>
+      <div class="dep-scroll"><table class="dep-table">
+        <tr><td>Ponta Delgada</td><td>WK 041</td><td>06:45</td><td>Gate W1</td><td><span class="status">Boarding</span></td></tr>
+        <tr><td>Horta</td><td>WK 118</td><td>09:10</td><td>Gate B4</td><td><span class="status ok">On time</span></td></tr>
+        <tr><td>Madalena do Pico</td><td>WK 235</td><td>11:20</td><td>Gate C2</td><td><span class="status">Boarding</span></td></tr>
+        <tr><td>Angra do Heroísmo</td><td>WK 007</td><td>14:05</td><td>Gate A7</td><td><span class="status late">Delayed</span></td></tr>
+        <tr><td>Vila do Corvo</td><td>WK 390</td><td>17:50</td><td>Gate D1</td><td><span class="status ok">On time</span></td></tr>
+      </table></div>
+      <div class="statstrip">
+        <span style="font-feature-settings:'frac' 1">1/2 · 1/4 · 3/4</span>
+        <span style="font-feature-settings:'ordn' 1">No 1a 2o 3a</span>
+        <span>38,7°N — 25,7°W</span>
+        <span>+351 296 000 000</span>
+        <span>1957/58 ©</span>
+        <span>9 ilhas · 245.000</span>
+        <span>€ 1.249,90</span>
+        <span>12:45:07</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 09 MATRIX (black) ================= -->
+<section class="s-black">
+  <div class="wrap">
+    <div class="sec-head micro reveal"><span class="no">09</span><span>Weight × Optical</span><span>the whole design space · click → copy</span></div>
+    <div class="mx-scroll reveal"><div class="mx" id="mx"></div></div>
+    <div class="mx-read micro reveal" id="mx-read">hover a cell to read its coordinates</div>
+  </div>
+</section>
+
+<!-- ================= 10 OPENTYPE SWITCHES (white) ================= -->
+<section class="s-white">
+  <div class="wrap">
+    <div class="sec-head micro reveal"><span class="no">10</span><span>OpenType switches</span><span>flip them live</span></div>
+    <div class="ft-grid reveal">
+      <div class="ft"><div class="hd"><span class="tag">frac</span><label class="switch"><input type="checkbox" data-feat="frac"><span class="knob"></span></label></div>
+        <div class="demo">1/2 chávena + 3/4 de mel</div>
+        <p>Plain digits around a slash compose into real fractions — ½, ¼, ¾.</p></div>
+      <div class="ft"><div class="hd"><span class="tag">ordn</span><label class="switch"><input type="checkbox" data-feat="ordn"><span class="knob"></span></label></div>
+        <div class="demo">1a edição, 2o volume</div>
+        <p>Portuguese and Spanish ordinals raise their a and o automatically.</p></div>
+      <div class="ft"><div class="hd"><span class="tag">sups</span><label class="switch"><input type="checkbox" data-feat="sups"><span class="knob"></span></label></div>
+        <div class="demo">E = mc2 · km2 · x3</div>
+        <p>True superior figures for exponents and footnote markers — drawn, not scaled.</p></div>
+      <div class="ft"><div class="hd"><span class="tag">tnum</span><label class="switch"><input type="checkbox" data-feat="tnum"><span class="knob"></span></label></div>
+        <div class="demo tnum-demo">11.111,11<br>90.807,64</div>
+        <p>Tabular figures share one width, so columns of numbers stack clean.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 11 GET (mint) ================= -->
+<section class="s-mint">
+  <div class="wrap">
+    <div class="sec-head micro reveal"><span class="no">11</span><span>Use it</span><span>variable · TTF · OTF · WOFF2</span></div>
+    <div class="get-head reveal">Get Waka Sans.</div>
+    <p class="reveal" style="max-width:56ch;margin:-1rem 0 2.5rem;font-size:1.05rem;line-height:1.65;opacity:0.85">Waka Sans grew from the open-source <a href="https://github.com/googlefonts/dm-fonts">DM Sans</a> — rebuilt letterforms, its own spacing and figures — and ships under the SIL Open Font License for print, web and everything Atlantic.</p>
+    <div class="download-row reveal" aria-label="Font downloads">
+      <a class="btn primary" href="WakaSans-1.0.zip" download>Download complete family</a>
+      <a class="btn" href="fonts/variable/WakaSans%5Bopsz,wght%5D.ttf" download>Variable TTF</a>
+      <a class="btn" href="fonts/variable/WakaSans-Italic%5Bopsz,wght%5D.ttf" download>Variable italic TTF</a>
+      <a class="btn" href="fonts/webfonts/WakaSans%5Bopsz,wght%5D.woff2" download>Web WOFF2</a>
+      <a class="btn" href="fonts/webfonts/WakaSans-Italic%5Bopsz,wght%5D.woff2" download>Web italic WOFF2</a>
+    </div>
+    <div class="snippet-box reveal">
+      <pre id="snippet">@font-face {
+  font-family: <span class="v">"Waka Sans"</span>;
+  src: url(<span class="v">"fonts/webfonts/WakaSans%5Bopsz,wght%5D.woff2"</span>) format(<span class="v">"woff2"</span>);
+  font-weight: <span class="v">100 1000</span>;
+  font-style: <span class="v">normal</span>;
+  font-display: <span class="v">swap</span>;
+}
+@font-face {
+  font-family: <span class="v">"Waka Sans"</span>;
+  src: url(<span class="v">"fonts/webfonts/WakaSans-Italic%5Bopsz,wght%5D.woff2"</span>) format(<span class="v">"woff2"</span>);
+  font-weight: <span class="v">100 1000</span>;
+  font-style: <span class="v">italic</span>;
+  font-display: <span class="v">swap</span>;
+}
+body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical-sizing: <span class="v">auto</span>; }</pre>
+      <button class="btn mint" id="copy-snippet" style="background:var(--mint);color:var(--ink)">Copy CSS</button>
+    </div>
+    <div class="famline reveal" id="famline"></div>
+    <div class="footer reveal">
+      <span><span class="mark">Waka Sans</span> v1.0</span>
+      <span>Free to use, modify &amp; redistribute under the <a href="OFL.txt">SIL Open Font License 1.1</a></span>
+      <span><a href="compare.html">Compare with DM Sans →</a></span>
+    </div>
+  </div>
+</section>
+
+<div id="toast" role="status"></div>
+
+<script>
+(function () {
+  "use strict";
+  const gid = (id) => document.getElementById(id);
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- toast + copy ---------- */
+  const toastEl = gid("toast");
+  let toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1700);
+  }
+  function copy(text, label) {
+    const done = () => toast("Copied — " + label);
+    const fallback = () => {
+      const t = document.createElement("textarea");
+      t.value = text; t.style.cssText = "position:fixed;opacity:0";
+      document.body.appendChild(t); t.select();
+      try { document.execCommand("copy"); done(); } catch (e) { toast("Copy failed"); }
+      t.remove();
+    };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  }
+  document.querySelectorAll(".copyable").forEach((el) => {
+    const chip = document.createElement("button");
+    chip.className = "chip";
+    chip.textContent = "Copy CSS";
+    chip.addEventListener("click", (e) => {
+      e.stopPropagation();
+      copy(el.dataset.css, "style CSS");
+    });
+    el.appendChild(chip);
+  });
+
+  /* ---------- visibility-gated rAF helper ---------- */
+  function loopWhileVisible(el, fn) {
+    let raf = null, last = performance.now();
+    const tick = (now) => { fn(now / 1000, (now - last) / 1000); last = now; raf = requestAnimationFrame(tick); };
+    new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.isIntersecting && raf === null) { last = performance.now(); raf = requestAnimationFrame(tick); }
+      else if (!e.isIntersecting && raf !== null) { cancelAnimationFrame(raf); raf = null; }
+    })).observe(el);
+  }
+
+  function paintRange(el) {
+    const p = ((+el.value - +el.min) / (+el.max - +el.min)) * 100;
+    el.style.background = "linear-gradient(to right, var(--ink) " + p +
+      "%, color-mix(in oklch, var(--ink) 15%, transparent) " + p + "%)";
+  }
+  const on = (b) => b.getAttribute("aria-pressed") === "true";
+
+  /* ---------- 01 twenty styles ---------- */
+  const WEIGHTS = [[100, "Thin"], [200, "ExtraLight"], [300, "Light"], [400, "Regular"], [500, "Medium"],
+                   [600, "SemiBold"], [700, "Bold"], [800, "ExtraBold"], [900, "Black"], [1000, "Ultra"]];
+  const wall = gid("wall"), wvWord = gid("wv-word"), wvTag = gid("wv-tag");
+  WEIGHTS.forEach(([w, n]) => [false, true].forEach((it) => {
+    const cell = document.createElement("button");
+    cell.className = "wall-cell";
+    cell.innerHTML = '<span class="wc-sample" style="font-weight:' + w + (it ? ";font-style:italic" : "") + '">Aa</span>' +
+      '<span class="wc-meta"><span>' + n + (it ? " Italic" : "") + "</span><span>" + w + "</span></span>";
+    const show = () => {
+      wvWord.style.fontWeight = w;
+      wvWord.style.fontStyle = it ? "italic" : "normal";
+      wvTag.textContent = n + " " + w + " — " + (it ? "italic" : "roman");
+    };
+    cell.addEventListener("pointerenter", show);
+    cell.addEventListener("focus", show);
+    cell.addEventListener("click", () => copy("font-weight: " + w + ";" + (it ? "\nfont-style: italic;" : ""), "Waka Sans " + n + (it ? " Italic" : "")));
+    wall.appendChild(cell);
+  }));
+
+  /* ---------- 02 furnace ---------- */
+  const fword = gid("fword"), fHeatIn = gid("f-heat-in"), fHeat = gid("f-heat");
+  const fw = gid("f-wght"), fo = gid("f-opsz"), ftr = gid("f-track");
+  function furnaceUpdate() {
+    const p = +fHeatIn.value / 100;
+    const w = 100 + 900 * p, o = 9 + 31 * p, tr = 0.02 - 0.065 * p;
+    fword.style.fontVariationSettings = '"wght" ' + w.toFixed(0) + ', "opsz" ' + o.toFixed(1);
+    fword.style.letterSpacing = tr.toFixed(3) + "em";
+    fw.textContent = String(Math.round(w)).padStart(4, "0");
+    fo.textContent = o.toFixed(1).padStart(4, "0");
+    ftr.textContent = (tr >= 0 ? "+" : "") + tr.toFixed(3);
+    fHeat.textContent = Math.round(p * 100) + "%";
+    paintRange(fHeatIn);
+  }
+  fHeatIn.addEventListener("input", furnaceUpdate);
+  furnaceUpdate();
+
+  /* ---------- 03 seismograph ---------- */
+  const waveWord = gid("wave-word");
+  const waveLetters = [..."ATLÂNTICO"].map((ch) => {
+    const s = document.createElement("span");
+    s.textContent = ch;
+    waveWord.appendChild(s);
+    return s;
+  });
+  const waveAmp = gid("wave-amp"), waveSpd = gid("wave-spd"), wavePause = gid("wave-pause");
+  waveAmp.addEventListener("input", () => { gid("wave-amp-out").textContent = waveAmp.value; paintRange(waveAmp); });
+  waveSpd.addEventListener("input", () => { gid("wave-spd-out").textContent = waveSpd.value; paintRange(waveSpd); });
+  wavePause.addEventListener("click", () => wavePause.setAttribute("aria-pressed", String(!on(wavePause))));
+  paintRange(waveAmp); paintRange(waveSpd);
+  let wavePhase = 0;
+  loopWhileVisible(waveWord, (t, dt) => {
+    if (!on(wavePause) && !reduceMotion) wavePhase += dt * +waveSpd.value;
+    waveLetters.forEach((el, i) => {
+      const w = 550 + +waveAmp.value * Math.sin(wavePhase * 2 + i * 0.62);
+      el.style.fontVariationSettings = '"wght" ' + w.toFixed(0) + ', "opsz" 40';
+    });
+  });
+  if (reduceMotion) waveLetters.forEach((el, i) => {
+    el.style.fontVariationSettings = '"wght" ' + (100 + Math.round(900 * i / (waveLetters.length - 1))) + ', "opsz" 40';
+  });
+
+  /* ---------- 04 playground ---------- */
+  const stage = gid("lab-stage");
+  const ins = { wght: gid("i-wght"), opsz: gid("i-opsz"), size: gid("i-size"), track: gid("i-track"), lead: gid("i-lead") };
+  const outs = { wght: gid("o-wght"), opsz: gid("o-opsz"), size: gid("o-size"), track: gid("o-track"), lead: gid("o-lead") };
+  const tog = {};
+  ["italic", "auto", "caps", "center", "tnum", "frac", "ordn", "sups"].forEach((k) => { tog[k] = gid("t-" + k); });
+  const labCss = gid("lab-css");
+  let labPlain = "";
+
+  function labApply() {
+    const w = ins.wght.value, o = ins.opsz.value, s = ins.size.value, t = ins.track.value, l = ins.lead.value;
+    const auto = on(tog.auto);
+    const varSet = auto ? '"wght" ' + w : '"wght" ' + w + ', "opsz" ' + o;
+    const feats = [["tnum", '"tnum" 1'], ["frac", '"frac" 1'], ["ordn", '"ordn" 1'], ["sups", '"sups" 1']]
+      .filter(([k]) => on(tog[k])).map(([, v]) => v).join(", ");
+    Object.assign(stage.style, {
+      fontVariationSettings: varSet,
+      fontOpticalSizing: auto ? "auto" : "none",
+      fontSize: s + "px",
+      letterSpacing: t + "em",
+      lineHeight: l,
+      fontStyle: on(tog.italic) ? "italic" : "normal",
+      textTransform: on(tog.caps) ? "uppercase" : "none",
+      textAlign: on(tog.center) ? "center" : "left",
+      fontFeatureSettings: feats,
+    });
+    outs.wght.textContent = w;
+    outs.opsz.textContent = auto ? "auto" : o;
+    outs.size.textContent = s;
+    outs.track.textContent = (+t).toFixed(3).replace(/0+$/, "").replace(/\.$/, "");
+    outs.lead.textContent = (+l).toFixed(2);
+    ins.opsz.disabled = auto;
+    const lines = [["font-family", '"Waka Sans", sans-serif'], ["font-variation-settings", varSet]];
+    if (auto) lines.push(["font-optical-sizing", "auto"]);
+    if (on(tog.italic)) lines.push(["font-style", "italic"]);
+    if (on(tog.caps)) lines.push(["text-transform", "uppercase"]);
+    if (feats) lines.push(["font-feature-settings", feats]);
+    if (+t !== 0) lines.push(["letter-spacing", t + "em"]);
+    lines.push(["line-height", l]);
+    labPlain = lines.map(([k, v]) => k + ": " + v + ";").join("\n");
+    labCss.innerHTML = lines.map(([k, v]) => k + ': <span class="v">' + v + "</span>;").join("\n");
+    Object.values(ins).forEach(paintRange);
+  }
+  Object.values(ins).forEach((el) => el.addEventListener("input", labApply));
+  Object.values(tog).forEach((b) => b.addEventListener("click", () => {
+    b.setAttribute("aria-pressed", String(!on(b)));
+    labApply();
+  }));
+
+  const LAB_PRESETS = [
+    ["Word", "Basalto", { wght: 840, opsz: 40, size: 110, track: -0.02, lead: 1.05 }, {}],
+    ["Headline", "Born on black basalt", { wght: 1000, opsz: 40, size: 72, track: -0.02, lead: 1 }, {}],
+    ["Pangram", "Quick jets of black lava vex the calm Azorean sky.", { wght: 500, opsz: 40, size: 44, track: -0.01, lead: 1.15 }, {}],
+    ["Paragraph", "Nine islands anchor the mid-Atlantic ridge, and every one of them is written in basalt. Walls, wells, harbour steps, the frames of white churches — the Azores set their world in black stone on lime, the way a page sets ink on paper. Waka Sans grew up reading those walls: tight and dark for the loud words, open and calm for the long ones, with the fog of Furnas somewhere in between.", { wght: 400, opsz: 9, size: 22, track: 0, lead: 1.55 }, { auto: true }],
+    ["Tabular", "06:45 · 11:20 · 17:50 — 38,7°N 25,7°W · €1.249,90", { wght: 640, opsz: 40, size: 44, track: 0, lead: 1.1 }, { tnum: true }],
+    ["Fractions", "1/2 chávena · 3/4 de mel · 1/4 de maré", { wght: 600, opsz: 40, size: 48, track: 0, lead: 1.15 }, { frac: true }],
+    ["Ordinals", "1a edição · 2o volume · 3a tiragem — Rua 1o de Maio", { wght: 560, opsz: 40, size: 44, track: 0, lead: 1.15 }, { ordn: true }],
+    ["Superiors", "E = mc2 · km2 de basalto · x3", { wght: 560, opsz: 40, size: 48, track: 0, lead: 1.15 }, { sups: true }],
+    ["Caps", "CALDEIRA · FUMAROLA · ATLÂNTICO", { wght: 900, opsz: 40, size: 52, track: 0.04, lead: 1.1 }, { caps: true }],
+    ["Fine print", "Art. 7º — The lava fields of Capelinhos (1957/58) added 2,4 km² of new land; all typographic claims herein are set at nine points and remain legible regardless.", { wght: 450, opsz: 9, size: 13, track: 0.01, lead: 1.5 }, {}],
+  ];
+  const presetRow = gid("lab-presets");
+  LAB_PRESETS.forEach(([name, text, v, flags], i) => {
+    const b = document.createElement("button");
+    b.className = "preset";
+    b.textContent = name;
+    b.setAttribute("aria-pressed", String(i === 0));
+    b.addEventListener("click", () => {
+      presetRow.querySelectorAll(".preset").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      stage.textContent = text;
+      ins.wght.value = v.wght; ins.opsz.value = v.opsz; ins.size.value = v.size; ins.track.value = v.track; ins.lead.value = v.lead;
+      Object.keys(tog).forEach((k) => tog[k].setAttribute("aria-pressed", String(!!flags[k])));
+      labApply();
+    });
+    presetRow.appendChild(b);
+  });
+  gid("t-dice").addEventListener("click", () => {
+    const words = ["Basalto negro", "Caldeira verde", "Sete Cidades", "Whale watching", "Furnas & vapor", "Pico 2.351 m", "Atlântico Norte", "Hortênsias", "Vigia da baleia", "Waka Sans"];
+    ins.wght.value = 100 + Math.round(Math.random() * 900);
+    ins.opsz.value = 9 + Math.round(Math.random() * 31);
+    ins.size.value = 30 + Math.round(Math.random() * 200);
+    ins.track.value = (Math.random() * 0.12 - 0.04).toFixed(3);
+    ins.lead.value = (0.9 + Math.random() * 0.6).toFixed(2);
+    tog.italic.setAttribute("aria-pressed", String(Math.random() < 0.3));
+    tog.caps.setAttribute("aria-pressed", String(Math.random() < 0.25));
+    stage.textContent = words[Math.floor(Math.random() * words.length)];
+    labApply();
+  });
+  gid("lab-copy").addEventListener("click", () => copy(labPlain, "playground CSS"));
+  labApply();
+
+  /* ---------- 05 poster machine ---------- */
+  const canvas = gid("poster-canvas"), ctx = canvas.getContext("2d");
+  const CW = 1100, CH = 1466, M = 84;
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = CW * dpr; canvas.height = CH * dpr;
+  canvas.style.aspectRatio = CW + " / " + CH;
+  const PALETTES = [
+    { bg: "#171921", fg: "#f5f5f0", ac: "#5fe6a3", name: "ink" },
+    { bg: "#f5f5f0", fg: "#171921", ac: "#3ecf87", name: "paper" },
+    { bg: "#5fe6a3", fg: "#171921", ac: "#f5f5f0", name: "mint" },
+    { bg: "#171921", fg: "#5fe6a3", ac: "#f5f5f0", name: "phosphor" },
+  ];
+  const COMPS = ["stack", "slam", "echo", "grid", "burst", "split", "frame", "dial", "ladder", "wave", "orbit", "fields", "marquee", "scatter", "eclipse"];
+  const SAFE = { x: M, y: M + 48, w: CW - 2 * M, h: CH - 2 * M - 118 };
+  const CX = SAFE.x + SAFE.w / 2, CY = SAFE.y + SAFE.h / 2;
+  function artClip() { ctx.save(); ctx.beginPath(); ctx.rect(SAFE.x, SAFE.y, SAFE.w, SAFE.h); ctx.clip(); }
+  const PM_WORDS = ["CALDEIRA", "BASALTO", "VULCÃO", "MAGMA", "FORNALHA", "ENXOFRE", "ATLÂNTICO", "ERUPÇÃO", "FAJÃ", "MISTÉRIO", "FURNAS", "PICO"];
+  let pmComp = 0, pmPal = 0, pmSeed = 1;
+  const pmWordEl = gid("pm-word");
+  function rng() { // deterministic per seed so redraws are stable
+    let s = pmSeed * 2654435761 % 4294967296;
+    return () => { s = (s * 1664525 + 1013904223) % 4294967296; return ((s / 512) & 8388607) / 8388608; };
+  }
+  function pfont(w, px, it) { return (it ? "italic " : "") + w + " " + px + 'px "Waka Sans", sans-serif'; }
+  function fitSize(text, w, it, maxW, startPx, cap) {
+    ctx.font = pfont(w, startPx, it);
+    return Math.min(startPx * maxW / Math.max(1, ctx.measureText(text).width), cap || CH * 0.72);
+  }
+  function folios(p) {
+    ctx.font = pfont(750, 20, false);
+    ctx.fillStyle = p.fg;
+    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    ctx.fillText("W A K A  —  P O S T E R  M A C H I N E", M, M - 24);
+    ctx.textAlign = "right";
+    ctx.fillText("Nº " + String(pmSeed).padStart(3, "0"), CW - M, M - 24);
+    ctx.textAlign = "left";
+    ctx.fillText("TYPE SPECIMEN · AÇORES", M, CH - M + 44);
+    ctx.textAlign = "right";
+    ctx.fillText("OFL 1.1 · WGHT 100–1000", CW - M, CH - M + 44);
+    ctx.fillRect(M, M - 8, CW - 2 * M, 3);
+    ctx.fillRect(M, CH - M + 12, CW - 2 * M, 3);
+  }
+  function drawPoster() {
+    const p = PALETTES[pmPal % PALETTES.length];
+    const comp = COMPS[pmComp % COMPS.length];
+    const word = (pmWordEl.value.trim() || "CALDEIRA").toUpperCase();
+    const rnd = rng();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = p.bg;
+    ctx.fillRect(0, 0, CW, CH);
+    ctx.fillStyle = p.fg;
+    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    artClip();
+
+    if (comp === "stack") {
+      const ws = [100, 260, 430, 620, 820, 1000];
+      const accent = Math.floor(rnd() * ws.length);
+      const fs = fitSize(word, 1000, false, SAFE.w, 200, SAFE.h / 4);
+      const lh = Math.min(fs * 0.94, (SAFE.h - fs * 0.75) / (ws.length - 1));
+      const top = CY - (lh * (ws.length - 1) + fs * 0.72) / 2 + fs * 0.72;
+      ws.forEach((w, i) => {
+        ctx.font = pfont(w, fs, rnd() < 0.18);
+        ctx.fillStyle = i === accent ? p.ac : p.fg;
+        ctx.fillText(word, SAFE.x, top + i * lh);
+      });
+    } else if (comp === "slam") {
+      ctx.save();
+      ctx.translate(SAFE.x + SAFE.w * 0.62, CY);
+      ctx.rotate(-Math.PI / 2);
+      const fs = fitSize(word, 1000, false, SAFE.h * 0.96, 300, SAFE.w * 0.9);
+      ctx.font = pfont(1000, fs, false);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(word, 0, 0);
+      ctx.restore();
+      ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+      const fs2 = 42;
+      ctx.font = pfont(150, fs2, true);
+      ctx.fillStyle = p.ac;
+      ["thin as fog,", "heavy as stone —", "one variable file."].forEach((l, i) =>
+        ctx.fillText(l, SAFE.x, SAFE.y + SAFE.h - 16 - (2 - i) * fs2 * 1.3));
+    } else if (comp === "echo") {
+      const fs = fitSize(word, 1000, false, SAFE.w * 0.94, 220, SAFE.h * 0.42);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      const n = 7, gap = (SAFE.h - fs * 0.74) / (n - 1);
+      const startY = SAFE.y + fs * 0.37;
+      for (let i = 0; i < n; i++) {
+        ctx.font = pfont(Math.round(100 + (900 * i) / (n - 1)), fs, false);
+        ctx.globalAlpha = 0.25 + 0.75 * (i / (n - 1));
+        ctx.fillStyle = i === n - 1 ? p.ac : p.fg;
+        ctx.fillText(word, CX, startY + i * gap);
+      }
+      ctx.globalAlpha = 1;
+      ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    } else if (comp === "grid") {
+      const line = word.toLowerCase() + " · " + word.toLowerCase();
+      const rows = 9;
+      const fs = fitSize(line, 900, false, SAFE.w, 120, SAFE.h / rows);
+      const rowH = SAFE.h / rows;
+      const accent = Math.floor(rnd() * rows);
+      for (let i = 0; i < rows; i++) {
+        const heavy = i % 2 === 0;
+        ctx.font = pfont(heavy ? 920 : 170, fs, !heavy);
+        ctx.fillStyle = i === accent ? p.ac : p.fg;
+        ctx.fillText(line, SAFE.x, SAFE.y + rowH * i + rowH * 0.74);
+      }
+    } else if (comp === "burst") {
+      const glyphs = "Ç&§Æ@Ø?ẞ";
+      const g = glyphs[Math.floor(rnd() * glyphs.length)];
+      ctx.font = pfont(1000, SAFE.h * 1.05, false);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = p.ac;
+      ctx.fillText(g, SAFE.x + SAFE.w * (0.58 + rnd() * 0.18), CY);
+      ctx.fillStyle = p.fg;
+      ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+      const fs = fitSize(word, 900, false, SAFE.w * 0.62, 110, 160);
+      ctx.font = pfont(900, fs, false);
+      ctx.fillText(word, SAFE.x, SAFE.y + SAFE.h - 18);
+      ctx.font = pfont(300, 38, true);
+      ctx.fillText("one glyph, weight one thousand", SAFE.x, SAFE.y + 44);
+    } else if (comp === "split") {
+      // zipper wall: every row is the word sliced mid-cap — heavy above, thin below
+      const fs = fitSize(word, 1000, false, SAFE.w * 0.98, 220, SAFE.h * 0.5);
+      const rowH = fs * 1.02;
+      const n = Math.max(2, Math.floor(SAFE.h / rowH));
+      const top = SAFE.y + (SAFE.h - n * rowH) / 2;
+      const accent = Math.floor(rnd() * n);
+      ctx.textAlign = "center";
+      for (let i = 0; i < n; i++) {
+        const mid = top + i * rowH + rowH * 0.46;
+        const base = mid + fs * 0.30;
+        ctx.fillStyle = i === accent ? p.ac : p.fg;
+        ctx.save(); ctx.beginPath(); ctx.rect(SAFE.x, top + i * rowH, SAFE.w, rowH * 0.46 - 2); ctx.clip();
+        ctx.font = pfont(1000, fs, false);
+        ctx.fillText(word, CX, base);
+        ctx.restore();
+        ctx.save(); ctx.beginPath(); ctx.rect(SAFE.x, mid + 2, SAFE.w, rowH * 0.56); ctx.clip();
+        ctx.font = pfont(140, fs, true);
+        ctx.fillText(word, CX + fs * 0.04, base);
+        ctx.restore();
+        ctx.fillStyle = p.ac;
+        ctx.fillRect(SAFE.x, mid - 1, SAFE.w, 2);
+      }
+      ctx.textAlign = "left";
+    } else if (comp === "frame") {
+      const eg = 40;
+      ctx.font = pfont(850, eg, false);
+      ctx.textAlign = "center";
+      ctx.fillText(word, CX, SAFE.y + eg);                       // top
+      ctx.fillText(word, CX, SAFE.y + SAFE.h - 14);              // bottom
+      ctx.save(); ctx.translate(SAFE.x + eg, CY); ctx.rotate(-Math.PI / 2);
+      ctx.fillText(word, 0, 0); ctx.restore();                   // left
+      ctx.save(); ctx.translate(SAFE.x + SAFE.w - eg * 0.9, CY); ctx.rotate(Math.PI / 2);
+      ctx.fillText(word, 0, 0); ctx.restore();                   // right
+      const g = word[Math.floor(rnd() * word.length)] || "A";
+      ctx.font = pfont(1000, SAFE.h * 0.6, false);
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = p.ac;
+      ctx.fillText(g, CX, CY + SAFE.h * 0.02);
+      ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+    } else if (comp === "dial") {
+      const wv = 100 + Math.round(rnd() * 900);
+      const numTxt = String(wv);
+      const fs = fitSize(numTxt, wv, false, SAFE.w * 0.86, 400, SAFE.h * 0.5);
+      ctx.font = pfont(wv, fs, false);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(numTxt, CX, CY - SAFE.h * 0.08);
+      ctx.textBaseline = "alphabetic";
+      ctx.font = pfont(700, 30, false);
+      ctx.fillStyle = p.ac;
+      ctx.fillText("VARIABLE WEIGHT AXIS — LIVE READING", CX, SAFE.y + 40);
+      const gw = SAFE.w * 0.64, gx = CX - gw / 2, gy = SAFE.y + SAFE.h - 130;
+      ctx.fillStyle = p.fg; ctx.globalAlpha = 0.25;
+      ctx.fillRect(gx, gy, gw, 6);
+      ctx.globalAlpha = 1; ctx.fillStyle = p.ac;
+      ctx.fillRect(gx, gy, gw * ((wv - 100) / 900), 6);
+      const fs2 = fitSize(word, wv, false, SAFE.w * 0.5, 90, 100);
+      ctx.fillStyle = p.fg;
+      ctx.font = pfont(wv, fs2, false);
+      ctx.fillText(word, CX, SAFE.y + SAFE.h - 40);
+      ctx.textAlign = "left";
+    } else if (comp === "wave") {
+      // per-letter weight rides a sine across each line — the seismograph, frozen
+      const fs = 52, gapY = fs * 1.55;
+      const rows = Math.max(3, Math.floor(SAFE.h / gapY));
+      const phrase = word + " · ";
+      const accent = Math.floor(rnd() * rows);
+      const freq = 1.4 + rnd() * 1.4;
+      for (let r = 0; r < rows; r++) {
+        const y = SAFE.y + gapY * (r + 0.8);
+        let x = SAFE.x, li = 0;
+        ctx.fillStyle = r === accent ? p.ac : p.fg;
+        while (x < SAFE.x + SAFE.w && li < 400) {
+          const ch = phrase[li % phrase.length];
+          const t = (x - SAFE.x) / SAFE.w;
+          ctx.font = pfont(Math.round(550 + 450 * Math.sin(t * Math.PI * 2 * freq + r * 0.9)), fs, false);
+          ctx.fillText(ch, x, y);
+          x += Math.max(4, ctx.measureText(ch).width);
+          li++;
+        }
+      }
+    } else if (comp === "orbit") {
+      // the word runs a full ring, weight climbing 100 -> 1000 around the dial
+      const R = Math.min(SAFE.w, SAFE.h) * 0.36;
+      const fs = 56;
+      const ring = word + " · ";
+      const a0 = -Math.PI / 2;
+      let a = a0, i = 0;
+      ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+      while (a < a0 + Math.PI * 2 - 0.03 && i < 400) {
+        const ch = ring[i % ring.length];
+        const frac = (a - a0) / (Math.PI * 2);
+        ctx.font = pfont(Math.round(100 + 900 * frac), fs, false);
+        const cw = Math.max(6, ctx.measureText(ch).width);
+        const da = cw / R;
+        if (a + da > a0 + Math.PI * 2 - 0.01) break; // don't overdraw the seam
+        const mid = a + da / 2;
+        ctx.save();
+        ctx.translate(CX + Math.cos(mid) * R, CY + Math.sin(mid) * R);
+        ctx.rotate(mid + Math.PI / 2);
+        ctx.fillStyle = p.fg;
+        ctx.fillText(ch, 0, 0);
+        ctx.restore();
+        a += da; i++;
+      }
+      ctx.font = pfont(1000, R * 0.95, false);
+      ctx.textBaseline = "middle"; ctx.fillStyle = p.ac;
+      ctx.fillText(word[Math.floor(rnd() * word.length)] || "A", CX, CY + R * 0.03);
+      ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    } else if (comp === "fields") {
+      // two colour fields; the word keeps its place and swaps ink crossing the seam
+      const splitX = SAFE.x + SAFE.w * (0.36 + rnd() * 0.28);
+      ctx.fillStyle = p.ac;
+      ctx.fillRect(splitX, SAFE.y, SAFE.x + SAFE.w - splitX, SAFE.h);
+      const fs = fitSize(word, 1000, false, SAFE.w * 0.92, 220, SAFE.h * 0.5);
+      ctx.font = pfont(1000, fs, false);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.save(); ctx.beginPath(); ctx.rect(SAFE.x, SAFE.y, splitX - SAFE.x, SAFE.h); ctx.clip();
+      ctx.fillStyle = p.fg; ctx.fillText(word, CX, CY); ctx.restore();
+      ctx.save(); ctx.beginPath(); ctx.rect(splitX, SAFE.y, SAFE.x + SAFE.w - splitX, SAFE.h); ctx.clip();
+      ctx.fillStyle = p.bg; ctx.fillText(word, CX, CY); ctx.restore();
+      ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+      ctx.font = pfont(700, 26, false); ctx.fillStyle = p.fg;
+      ctx.fillText("CAMPO", SAFE.x, SAFE.y + 34);
+      ctx.textAlign = "right"; ctx.fillStyle = p.bg;
+      ctx.fillText("CONTRACAMPO", SAFE.x + SAFE.w, SAFE.y + SAFE.h - 16);
+      ctx.textAlign = "left";
+    } else if (comp === "marquee") {
+      // diagonal tiling — alternating ultra and thin italic bands
+      const fs = 86;
+      const line = (word + "  ").repeat(12);
+      ctx.save();
+      ctx.translate(CX, CY);
+      ctx.rotate(-Math.PI / 8);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      const rows = Math.ceil((SAFE.h * 1.7) / (fs * 1.06));
+      const accent = Math.floor(rnd() * rows);
+      for (let r = 0; r < rows; r++) {
+        const heavy = r % 2 === 0;
+        ctx.font = pfont(heavy ? 940 : 140, fs, !heavy);
+        ctx.fillStyle = r === accent ? p.ac : p.fg;
+        ctx.fillText(line, ((r % 3) - 1) * fs * 1.6, (r - (rows - 1) / 2) * fs * 1.06);
+      }
+      ctx.restore();
+      ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    } else if (comp === "scatter") {
+      // the word taken apart — letters resettle on a loose grid
+      const letters = [...word.replace(/[^A-ZÀ-Þ0-9]/g, "")];
+      const cols = 3, rowsN = Math.max(2, Math.ceil(letters.length / cols));
+      const cellW = SAFE.w / cols, cellH = SAFE.h / Math.max(rowsN, 3);
+      const accent = Math.floor(rnd() * letters.length);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      letters.forEach((ch, i) => {
+        const cxx = SAFE.x + cellW * ((i % cols) + 0.5) + (rnd() - 0.5) * cellW * 0.35;
+        const cyy = SAFE.y + cellH * (Math.floor(i / cols) + 0.5) + (rnd() - 0.5) * cellH * 0.3;
+        ctx.save();
+        ctx.translate(cxx, cyy);
+        ctx.rotate((rnd() - 0.5) * 0.6);
+        ctx.font = pfont([120, 300, 560, 820, 1000][Math.floor(rnd() * 5)], cellH * (0.55 + rnd() * 0.5), rnd() < 0.25);
+        ctx.fillStyle = i === accent ? p.ac : p.fg;
+        ctx.fillText(ch, 0, 0);
+        ctx.restore();
+      });
+      ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+      ctx.font = pfont(300, 34, true);
+      ctx.fillStyle = p.fg;
+      ctx.fillText(word.toLowerCase() + ", desmontada", SAFE.x, SAFE.y + SAFE.h - 14);
+    } else if (comp === "eclipse") {
+      // a disc of accent colour; the word inverts as it crosses
+      const R = Math.min(SAFE.w, SAFE.h) * (0.3 + rnd() * 0.06);
+      const ecy = CY - SAFE.h * 0.04;
+      ctx.fillStyle = p.ac;
+      ctx.beginPath(); ctx.arc(CX, ecy, R, 0, Math.PI * 2); ctx.fill();
+      const fs = fitSize(word, 1000, false, SAFE.w * 0.94, 220, SAFE.h * 0.4);
+      ctx.font = pfont(1000, fs, false);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = p.fg;
+      ctx.fillText(word, CX, ecy);
+      ctx.save(); ctx.beginPath(); ctx.arc(CX, ecy, R, 0, Math.PI * 2); ctx.clip();
+      ctx.fillStyle = p.bg;
+      ctx.fillText(word, CX, ecy);
+      ctx.restore();
+      ctx.textBaseline = "alphabetic";
+      ctx.font = pfont(650, 26, false);
+      ctx.fillStyle = p.fg;
+      ctx.fillText("ECLIPSE — WGHT 1000", CX, SAFE.y + SAFE.h - 16);
+      ctx.textAlign = "left";
+    } else { // ladder
+      const letters = [...word.replace(/[^A-ZÀ-Þ]/g, "")].slice(0, 7);
+      const n = Math.max(letters.length, 2);
+      const rowH = SAFE.h / n;
+      const accent = Math.floor(rnd() * n);
+      letters.forEach((ch, i) => {
+        const w = Math.round(1000 - (850 * i) / (n - 1));
+        const fs = rowH * 1.04;
+        ctx.font = pfont(w, fs, i % 3 === 2);
+        ctx.fillStyle = i === accent ? p.ac : p.fg;
+        const x = SAFE.x + (SAFE.w - fs * 0.85) * (i / (n - 1));
+        ctx.fillText(ch, x, SAFE.y + rowH * i + rowH * 0.82);
+      });
+      ctx.save();
+      ctx.translate(SAFE.x + SAFE.w - 14, CY); ctx.rotate(Math.PI / 2);
+      ctx.font = pfont(150, 34, true);
+      ctx.textAlign = "center"; ctx.fillStyle = p.fg;
+      ctx.fillText(word.toLowerCase() + " — wght 1000 → 150", 0, 0);
+      ctx.restore();
+      ctx.textAlign = "left";
+    }
+
+    ctx.restore(); // artClip
+    folios(p);
+    gid("pm-note").textContent = "Layout “" + comp + "” · palette “" + p.name + "” · Nº " + String(pmSeed).padStart(3, "0") + " — set live in Waka Sans on canvas, weights 100→1000.";
+  }
+  const fontsReady = Promise.all([
+    document.fonts.load('1000 100px "Waka Sans"'),
+    document.fonts.load('italic 1000 100px "Waka Sans"'),
+    document.fonts.load('100 100px "Waka Sans"'),
+  ]).catch(() => {});
+  fontsReady.then(drawPoster);
+  gid("pm-comp").addEventListener("click", () => { pmComp++; drawPoster(); });
+  gid("pm-pal").addEventListener("click", () => { pmPal++; drawPoster(); });
+  gid("pm-rand-word").addEventListener("click", () => {
+    pmWordEl.value = PM_WORDS[Math.floor(Math.random() * PM_WORDS.length)];
+    pmSeed++; drawPoster();
+  });
+  gid("pm-shuffle").addEventListener("click", () => {
+    pmComp = Math.floor(Math.random() * COMPS.length);
+    pmPal = Math.floor(Math.random() * PALETTES.length);
+    pmWordEl.value = PM_WORDS[Math.floor(Math.random() * PM_WORDS.length)];
+    pmSeed = 1 + Math.floor(Math.random() * 999);
+    drawPoster();
+  });
+  pmWordEl.addEventListener("input", drawPoster);
+  gid("pm-save").addEventListener("click", () => {
+    canvas.toBlob((blob) => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "waka-sans-poster-" + String(pmSeed).padStart(3, "0") + ".png";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      toast("Poster saved — " + a.download);
+    });
+  });
+
+  /* ---------- 06 glyph furnace ---------- */
+  const GLYPH_SETS = [
+    ["Uppercase", "ABCDEFGHIJKLMNOPQRSTUVWXYZ"],
+    ["Lowercase", "abcdefghijklmnopqrstuvwxyz"],
+    ["Figures & fractions", "0123456789¼½¾¹²³⁴⁄"],
+    ["Currency & math", "€£$¥¢¤₹₺₽ƒ%‰+−×÷=≠≤≥±¬∂∆∏∑√∞∫≈µπΩ◊"],
+    ["Punctuation", "!¡?¿.,:;…·•'‘’‚\"“”„«»‹›-–—_/\\|¦()[]{}*†‡§¶#@&^~ª º°©®™"],
+    ["Arrows", "←↑→↓↔↕↖↗↘↙"],
+    ["Uppercase, extended", "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞĀĂĄĆĊČĎĐĒĔĖĘĚĞĠĢĦĨĪĬĮİĲĶĹĻĽĿŁŃŅŇŊŌŎŐŒŔŖŘŚŞŠŢŤŨŪŬŮŰŲŴŶŸŹŻŽƏǼȘȚẀẂẄẞẼỲỸ"],
+    ["Lowercase, extended", "àáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿāăąćċčďđēĕėęěğġģħĩīĭįıĳķĺļľŀłńņňŋōŏőœŕŗřśşšţťũūŭůűųŵŷźżžəȷǽșțẁẃẅẽỳỹ"],
+    ["Ligatures & extras", "ﬁﬂℓ℮"],
+  ];
+  const gmap = gid("gmap");
+  const giGlyph = gid("gi-glyph"), giCp = gid("gi-cp"), giW = gid("gi-w");
+  const giWght = gid("gi-wght"), giItalic = gid("gi-italic");
+  let giCurrentBtn = null;
+  function giApply() {
+    const w = giWght.value, it = on(giItalic);
+    giGlyph.style.fontVariationSettings = '"wght" ' + w + ', "opsz" 40';
+    giGlyph.style.fontStyle = it ? "italic" : "normal";
+    giW.textContent = "wght " + w + (it ? " · italic" : "");
+    paintRange(giWght);
+  }
+  function giSelect(ch, btn) {
+    giGlyph.textContent = ch;
+    giCp.textContent = "U+" + ch.codePointAt(0).toString(16).toUpperCase().padStart(4, "0") + " · " + ch;
+    if (giCurrentBtn) giCurrentBtn.removeAttribute("aria-current");
+    if (btn) { btn.setAttribute("aria-current", "true"); giCurrentBtn = btn; }
+  }
+  GLYPH_SETS.forEach(([label, chars]) => {
+    const h = document.createElement("h4");
+    h.textContent = label + " — " + [...chars].length;
+    const row = document.createElement("div");
+    row.className = "grow";
+    for (const ch of chars) {
+      const b = document.createElement("button");
+      b.textContent = ch;
+      b.addEventListener("click", () => giSelect(ch, b));
+      row.appendChild(b);
+    }
+    gmap.appendChild(h);
+    gmap.appendChild(row);
+  });
+  giWght.addEventListener("input", giApply);
+  giItalic.addEventListener("click", () => { giItalic.setAttribute("aria-pressed", String(!on(giItalic))); giApply(); });
+  gid("gi-copy").addEventListener("click", () => copy(giGlyph.textContent, "the character " + giGlyph.textContent));
+  giApply();
+
+  /* ---------- 07 sizes ladder ---------- */
+  const sizes = gid("sizes");
+  [[14, 400], [16, 400], [20, 450], [26, 500], [34, 550], [44, 600]].forEach(([px, w]) => {
+    const row = document.createElement("div");
+    row.className = "ladder-row";
+    row.innerHTML = '<span class="tx" style="font-size:' + px + 'px;font-weight:' + w + '">From Pico’s summit the Atlantic reads in every direction — basalt, cloud &amp; 2.351 metres of air.</span>' +
+      '<span class="pt">' + px + " px</span>";
+    sizes.appendChild(row);
+  });
+
+  /* ---------- 09 matrix ---------- */
+  const OPSZ = [9, 14, 20, 28, 40];
+  const mx = gid("mx"), mxRead = gid("mx-read");
+  mx.style.gridTemplateColumns = "max-content repeat(" + OPSZ.length + ", 1fr)";
+  const hdr0 = document.createElement("div");
+  hdr0.className = "h"; hdr0.textContent = "wght ↓ opsz →";
+  mx.appendChild(hdr0);
+  OPSZ.forEach((o) => {
+    const d = document.createElement("div");
+    d.className = "h"; d.textContent = o;
+    mx.appendChild(d);
+  });
+  WEIGHTS.forEach(([w, n]) => {
+    const rl = document.createElement("div");
+    rl.className = "rl"; rl.textContent = n + " " + w;
+    mx.appendChild(rl);
+    OPSZ.forEach((o) => {
+      const c = document.createElement("div");
+      c.className = "c";
+      c.textContent = "Ag";
+      c.style.fontVariationSettings = '"wght" ' + w + ', "opsz" ' + o;
+      c.addEventListener("pointerenter", () => { mxRead.textContent = n + " — wght " + w + " · opsz " + o; });
+      c.addEventListener("click", () => copy('font-variation-settings: "wght" ' + w + ', "opsz" ' + o + ";", "wght " + w + " / opsz " + o));
+      mx.appendChild(c);
+    });
+  });
+
+  /* ---------- 10 feature switches ---------- */
+  document.querySelectorAll(".ft").forEach((card) => {
+    const input = card.querySelector("input[data-feat]");
+    const demo = card.querySelector(".demo");
+    input.addEventListener("change", () => {
+      demo.style.fontFeatureSettings = input.checked ? '"' + input.dataset.feat + '" 1' : "normal";
+    });
+  });
+
+  /* ---------- 11 family + snippet ---------- */
+  const famline = gid("famline");
+  WEIGHTS.forEach(([w, n]) => {
+    const s = document.createElement("span");
+    s.style.fontWeight = w;
+    s.textContent = n;
+    s.title = "Copy font-weight: " + w;
+    s.addEventListener("click", () => copy("font-weight: " + w + ";", "Waka Sans " + n));
+    famline.appendChild(s);
+  });
+  gid("copy-snippet").addEventListener("click", () => copy(gid("snippet").textContent, "@font-face setup"));
+
+  /* ---------- reveal ---------- */
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+  }), { threshold: 0.03 });
+  document.querySelectorAll(".reveal").forEach((el, i) => {
+    el.style.transitionDelay = Math.min(i * 40, 160) + "ms";
+    io.observe(el);
+  });
+})();
+</script>
+</body>
+</html>

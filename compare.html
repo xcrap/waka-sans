@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Waka Sans × DM Sans — Comparison</title>
+<style>
+  @font-face {
+    font-family: "Waka Sans";
+    src: url("fonts/webfonts/WakaSans%5Bopsz,wght%5D.woff2?v=1.0") format("woff2");
+    font-weight: 100 1000;
+    font-style: normal;
+    font-display: block;
+  }
+  @font-face {
+    font-family: "Waka Sans";
+    src: url("fonts/webfonts/WakaSans-Italic%5Bopsz,wght%5D.woff2?v=1.0") format("woff2");
+    font-weight: 100 1000;
+    font-style: italic;
+    font-display: block;
+  }
+  @font-face {
+    font-family: "DMSansOrig";
+    src: url("sources/original/DMSans%5Bopsz,wght%5D.ttf") format("truetype");
+    font-weight: 100 1000;
+    font-style: normal;
+    font-display: block;
+  }
+  @font-face {
+    font-family: "DMSansOrig";
+    src: url("sources/original/DMSans-Italic%5Bopsz,wght%5D.ttf") format("truetype");
+    font-weight: 100 1000;
+    font-style: italic;
+    font-display: block;
+  }
+
+  :root {
+    --paper: oklch(0.965 0.004 100);
+    --ink: oklch(0.2 0.012 260);
+    --mint: oklch(0.87 0.153 158);
+    --dm: oklch(0.6 0.23 25);
+    --line: color-mix(in oklch, currentColor 14%, transparent);
+    --cw: 500;  /* compare weight */
+    --co: 40;   /* compare optical size */
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  ::selection { background: var(--mint); color: var(--ink); }
+  body {
+    font-family: "Waka Sans", system-ui, sans-serif;
+    font-optical-sizing: auto;
+    background: var(--paper); color: var(--ink);
+    font-size: 1.0625rem; line-height: 1.5;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  }
+  a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+  .micro { font-size: 0.7rem; font-weight: 660; letter-spacing: 0.24em; text-transform: uppercase; }
+  .tnum { font-variant-numeric: tabular-nums; }
+  .wrap { max-width: 86rem; margin: 0 auto; padding: 0 clamp(1.25rem, 5vw, 4.5rem); }
+  section { padding: clamp(3rem, 6vw, 5rem) 0; }
+  .s-white { background: var(--paper); color: var(--ink); }
+  .s-black { background: var(--ink); color: var(--paper); }
+  .sec-head { display: flex; align-items: baseline; gap: 0.4rem 1.4rem; margin-bottom: clamp(2rem, 4vw, 3rem); }
+  .sec-head > span:last-child { margin-left: auto; text-align: right; }
+  .sec-head .no { color: var(--mint); }
+  .s-white .sec-head .no { color: currentColor; opacity: 0.5; }
+
+  /* ================= comparison primitives ================= */
+  /* every sample gets both axes from the global controls */
+  .fw, .fd { font-variation-settings: "wght" var(--cw), "opsz" var(--co); font-optical-sizing: none; }
+  .fw { font-family: "Waka Sans", sans-serif; color: var(--ink); }
+  .fd { font-family: "DMSansOrig", sans-serif; color: var(--dm); }
+  body.it .fw, body.it .fd { font-style: italic; }
+  /* overlay: both glyphs share one grid cell; multiply makes the overlap
+     read near-black while divergent strokes fringe in pure ink / pure red */
+  .pair { display: grid; }
+  .pair > span { grid-area: 1 / 1; line-height: 1; white-space: nowrap; }
+  .pair > .fw, .pair > .fd { mix-blend-mode: multiply; }
+  .pair > .fd { z-index: 0; }
+  .pair > .fw { z-index: 1; }
+  /* stacked mode */
+  body.stk .pair { row-gap: 0.18em; }
+  body.stk .pair > span { grid-area: auto; mix-blend-mode: normal; }
+
+  /* ================= HEADER ================= */
+  .topbar {
+    display: flex; flex-wrap: wrap; gap: 0.4rem 2.4rem; align-items: baseline;
+    padding: 1rem clamp(1.25rem, 5vw, 4.5rem);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar .right { margin-left: auto; }
+  .head { padding: clamp(2.5rem, 5vw, 4rem) 0; }
+  .head h1 { font-size: clamp(2.2rem, 6vw, 5rem); font-weight: 1000; letter-spacing: -0.03em; line-height: 1; font-variation-settings: "opsz" 40; }
+  .head h1 em { font-style: normal; color: color-mix(in oklch, var(--ink) 40%, var(--paper)); font-weight: 300; }
+  .head p { max-width: 60ch; margin-top: 1rem; opacity: 0.75; }
+
+  /* ================= STICKY CONTROLS ================= */
+  .ctlbar {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--paper);
+    padding: 0.9rem 0;
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .ctlbar-in { display: flex; flex-wrap: wrap; gap: 0.9rem 2.2rem; align-items: center; }
+  .ctlbar .ctl { min-width: 11rem; flex: 0 1 14rem; }
+  .ctl-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.2rem; }
+  .ctl-head output { font-size: 0.8rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  input[type="range"] {
+    width: 100%; appearance: none; -webkit-appearance: none; cursor: ew-resize;
+    height: 3px; margin: 0.7rem 0;
+    background: color-mix(in oklch, var(--ink) 15%, transparent);
+  }
+  input[type="range"]::-webkit-slider-runnable-track { height: 3px; background: transparent; }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 0.4rem; height: 1.3rem; border-radius: 0;
+    background: var(--ink); border: none; margin-top: -0.55rem;
+  }
+  input[type="range"]::-moz-range-track { height: 3px; background: transparent; }
+  input[type="range"]::-moz-range-thumb { width: 0.4rem; height: 1.3rem; border-radius: 0; background: var(--ink); border: none; }
+  input[type="range"]:focus-visible { outline: 2px solid var(--mint); outline-offset: 6px; }
+  .pill { font-size: 0.78rem; font-weight: 700; padding: 0.5rem 1.05rem; box-shadow: inset 0 0 0 1px currentColor; }
+  .pill[aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: none; }
+  .legend { display: flex; gap: 0.5rem; margin-left: auto; }
+  .legend span { font-size: 0.68rem; font-weight: 750; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.4rem 0.8rem; color: var(--paper); }
+  .legend .lw { background: var(--ink); }
+  .legend .ld { background: var(--dm); }
+
+  /* ================= 01 INSPECTOR ================= */
+  .insp { display: grid; grid-template-columns: minmax(16rem, 0.9fr) minmax(0, 1.4fr); gap: clamp(2rem, 4vw, 3.5rem); align-items: start; }
+  @media (max-width: 56rem) { .insp { grid-template-columns: 1fr; } }
+  .insp-view {
+    border: 1px solid var(--line); height: clamp(16rem, 30vw, 22rem);
+    display: grid; place-items: center; overflow: hidden; position: relative;
+  }
+  .insp-view .pair { font-size: clamp(9rem, 18vw, 14rem); }
+  body.stk .insp-view .pair { font-size: clamp(4.2rem, 8.5vw, 6.5rem); }
+  .insp-meta { margin-top: 1rem; display: flex; flex-direction: column; gap: 0.4rem; font-variant-numeric: tabular-nums; }
+  .insp-meta .row { display: flex; justify-content: space-between; gap: 1rem; padding: 0.45rem 0; border-bottom: 1px solid var(--line); font-size: 0.95rem; }
+  .insp-meta .row b { font-weight: 750; }
+  .insp-meta .row .delta { font-weight: 800; }
+  .insp-meta .row .delta.big { color: var(--dm); }
+  .insp-note { margin-top: 0.9rem; font-size: 0.85rem; opacity: 0.6; line-height: 1.6; }
+
+  .gsets h4 { font-size: 0.7rem; font-weight: 720; letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.6; margin: 1.8rem 0 0.7rem; }
+  .gsets h4:first-child { margin-top: 0; }
+  .ggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.4rem, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+  .ggrid button {
+    aspect-ratio: 1; display: grid; place-items: center;
+    border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    padding: 0;
+  }
+  .ggrid button .pair { font-size: 1.6rem; }
+  body.stk .ggrid button .pair { font-size: 1.05rem; }
+  .ggrid button:hover { background: color-mix(in oklch, var(--mint) 30%, transparent); }
+  .ggrid button[aria-current] { outline: 2px solid var(--mint); outline-offset: -2px; }
+
+  /* ================= 02 WORDS ================= */
+  .cmp-input {
+    width: 100%; background: none; border: none; outline: none; color: inherit;
+    font-family: inherit; font-size: 1rem; font-weight: 600;
+    border: 1px solid var(--line); padding: 0.8rem 1rem; margin-bottom: 2rem;
+  }
+  .cmp-input:focus { border-color: var(--ink); }
+  .wrow { padding: clamp(1rem, 2.4vw, 1.8rem) 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  .wrow:first-of-type { border-top: 1px solid var(--line); }
+  .wrow .pair { font-size: clamp(2.4rem, 6vw, 5rem); letter-spacing: 0; width: max-content; }
+  .wrow .k { margin-top: 0.5rem; font-size: 0.68rem; font-weight: 720; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.45; }
+
+  /* ================= 03 TEXT ================= */
+  .para-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.6rem, 4vw, 3rem); }
+  @media (max-width: 56rem) { .para-grid { grid-template-columns: 1fr; } }
+  .para { border-top: 2px solid currentColor; padding-top: 1rem; }
+  .para .lbl { display: flex; justify-content: space-between; margin-bottom: 1rem; }
+  .para .lbl .tagc { font-size: 0.68rem; font-weight: 750; letter-spacing: 0.14em; text-transform: uppercase; padding: 0.3rem 0.7rem; color: var(--paper); }
+  .para p { font-size: 1.15rem; line-height: 1.62; }
+  .para .fd { color: var(--ink); } /* body text stays ink; family is the diff */
+  .para .count { margin-top: 0.8rem; font-size: 0.75rem; opacity: 0.5; font-variant-numeric: tabular-nums; }
+
+  /* ================= 04 CHANGES (black) ================= */
+  .chg { width: 100%; border-collapse: collapse; }
+  .chg td { padding: 0.9rem 1.2rem 0.9rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .chg tr:first-child td { border-top: 1px solid var(--line); }
+  .chg td:first-child { font-weight: 800; white-space: nowrap; width: 16rem; }
+  .chg td:first-child span { color: var(--mint); }
+  .chg .demo-pair .pair { font-size: 3rem; }
+  @media (max-width: 40rem) {
+    .chg, .chg tbody, .chg tr, .chg td { display: block; width: 100%; }
+    .chg tr { padding: 1rem 0; border-bottom: 1px solid var(--line); }
+    .chg tr:first-child { border-top: 1px solid var(--line); }
+    .chg td, .chg tr:first-child td { border: 0; padding: 0.35rem 0; }
+    .chg td:first-child { width: auto; white-space: normal; }
+    .chg .demo-pair { overflow-x: auto; }
+    .chg .demo-pair .pair { font-size: 2.4rem; }
+  }
+  .s-black .pair > .fw { color: var(--paper); mix-blend-mode: normal; }
+  .s-black .pair > .fd { color: var(--dm); mix-blend-mode: normal; opacity: 0.85; }
+
+  .footer { display: flex; flex-wrap: wrap; gap: 0.5rem 3rem; font-size: 0.8rem; opacity: 0.75; padding: clamp(2rem, 4vw, 3rem) 0; }
+  .footer .mark { font-weight: 1000; opacity: 1; }
+  .footer span:last-child { margin-left: auto; }
+</style>
+</head>
+<body>
+
+<!-- ================= TOP ================= -->
+<div class="topbar micro">
+  <span>Waka Sans</span><span>× DM Sans — difference audit</span>
+  <span class="right"><a href="index.html" style="text-decoration:none">← back to the specimen</a></span>
+</div>
+
+<header class="s-white head">
+  <div class="wrap">
+    <h1>Waka Sans <em>over</em> DM Sans.</h1>
+    <p>Waka Sans in <b>ink</b>, the original DM Sans in <b style="color:var(--dm)">red</b>, printed on top of each other — wherever the two disagree, colour leaks out. Use the weight and optical dials on everything at once, and click any glyph to measure it.</p>
+  </div>
+</header>
+
+<!-- ================= 01 GLYPHS ================= -->
+<section class="s-white">
+  <div class="wrap">
+    <div class="sec-head micro"><span class="no">01</span><span>Every character</span><span>click a cell → inspect &amp; measure</span></div>
+  </div>
+  <!-- ================= STICKY CONTROLS ================= -->
+<div class="ctlbar">
+  <div class="wrap ctlbar-in">
+  <div class="ctl"><div class="ctl-head"><span class="micro">Weight</span><output id="o-wght" class="tnum">500</output></div>
+    <input type="range" id="i-wght" min="100" max="1000" value="500" step="10"></div>
+  <div class="ctl"><div class="ctl-head"><span class="micro">Optical</span><output id="o-opsz" class="tnum">40</output></div>
+    <input type="range" id="i-opsz" min="9" max="40" value="40" step="0.5"></div>
+  <button class="pill" id="t-italic" aria-pressed="false">italic</button>
+  <button class="pill" id="t-mode" aria-pressed="false">stacked view</button>
+  <div class="legend"><span class="lw">Waka Sans</span><span class="ld">DM Sans</span></div>
+  </div>
+</div>
+  <div class="wrap">
+    <div class="insp">
+      <div>
+        <div class="insp-view"><div class="pair" id="insp-pair"><span class="fd">g</span><span class="fw">g</span></div></div>
+        <div class="insp-meta tnum">
+          <div class="row"><span>Glyph</span><b id="m-glyph">g · U+0067</b></div>
+          <div class="row"><span>Waka Sans advance</span><b id="m-waka">—</b></div>
+          <div class="row"><span>DM Sans advance</span><b id="m-dm">—</b></div>
+          <div class="row"><span>Width difference</span><b class="delta" id="m-delta">—</b></div>
+        </div>
+        <p class="insp-note">Advance widths are measured live at the current weight, in units per em. Waka Sans runs tighter by design — every advance was pulled in 12/1000 em, and W/w were condensed 20%.</p>
+      </div>
+      <div class="gsets" id="gsets"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 02 WORDS ================= -->
+<section class="s-white" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head micro"><span class="no">02</span><span>Words</span><span>type your own below</span></div>
+    <input class="cmp-input" id="cmp-input" value="" placeholder="Type anything to compare it…" spellcheck="false">
+    <div id="wrows"></div>
+  </div>
+</section>
+
+<!-- ================= 03 RUNNING TEXT ================= -->
+<section class="s-white" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head micro"><span class="no">03</span><span>Running text</span><span>same size, same measure — spacing does the rest</span></div>
+    <div class="para-grid">
+      <div class="para">
+        <div class="lbl micro"><span class="tagc" style="background:var(--ink)">Waka Sans</span><span style="opacity:0.5">18px / 1.62</span></div>
+        <p class="fw" id="para-w"></p>
+        <div class="count micro" id="count-w"></div>
+      </div>
+      <div class="para">
+        <div class="lbl micro"><span class="tagc" style="background:var(--dm)">DM Sans</span><span style="opacity:0.5">18px / 1.62</span></div>
+        <p class="fd" id="para-d"></p>
+        <div class="count micro" id="count-d"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 04 WHAT CHANGED ================= -->
+<section class="s-black">
+  <div class="wrap">
+    <div class="sec-head micro"><span class="no">04</span><span>What Waka Sans changes</span><span>from sources/build.py</span></div>
+    <table class="chg">
+      <tr>
+        <td><span>Spacing</span></td>
+        <td>Every non-zero advance is reduced by 12/1000 em — the whole face sets tighter, like <i>letter-spacing: −0.012em</i> baked in.</td>
+        <td class="demo-pair"><div class="pair"><span class="fd">basalto</span><span class="fw">basalto</span></div></td>
+      </tr>
+      <tr>
+        <td><span>W · w</span></td>
+        <td>The skeleton is condensed 20% and each stroke re-inflated to match V/v, so the W is compact without going light. W/w kerning pairs were stripped.</td>
+        <td class="demo-pair"><div class="pair"><span class="fd">WwVv</span><span class="fw">WwVv</span></div></td>
+      </tr>
+      <tr>
+        <td><span>a · g · figures</span></td>
+        <td>The alternate g and numbers are promoted to defaults — Waka Sans ships exactly one form per letter; all stylistic sets are retired.</td>
+        <td class="demo-pair"><div class="pair"><span class="fd">ag 0123469</span><span class="fw">ag 0123469</span></div></td>
+      </tr>
+    </table>
+    <div class="footer">
+      <span><span class="mark">Waka Sans</span> v1.0 — comparison</span>
+      <span>DM Sans © The DM Sans Project Authors · <a href="OFL.txt">OFL 1.1</a></span>
+      <span><a href="index.html">Specimen</a></span>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  "use strict";
+  const gid = (id) => document.getElementById(id);
+  const on = (b) => b.getAttribute("aria-pressed") === "true";
+
+  /* ---------- pair builder ---------- */
+  function pair(text) {
+    const d = document.createElement("div");
+    d.className = "pair";
+    const fd = document.createElement("span"); fd.className = "fd"; fd.textContent = text;
+    const fw = document.createElement("span"); fw.className = "fw"; fw.textContent = text;
+    d.appendChild(fd); d.appendChild(fw);
+    return d;
+  }
+
+  /* ---------- global controls ---------- */
+  const iw = gid("i-wght"), io = gid("i-opsz"), ow = gid("o-wght"), oo = gid("o-opsz");
+  const tItalic = gid("t-italic"), tMode = gid("t-mode");
+  function paintRange(el) {
+    const p = ((+el.value - +el.min) / (+el.max - +el.min)) * 100;
+    el.style.background = "linear-gradient(to right, var(--ink) " + p + "%, color-mix(in oklch, var(--ink) 15%, transparent) " + p + "%)";
+  }
+  function applyGlobal() {
+    document.documentElement.style.setProperty("--cw", iw.value);
+    document.documentElement.style.setProperty("--co", io.value);
+    ow.textContent = iw.value;
+    oo.textContent = io.value;
+    document.body.classList.toggle("it", on(tItalic));
+    document.body.classList.toggle("stk", on(tMode));
+    paintRange(iw); paintRange(io);
+    measure();
+  }
+  [iw, io].forEach((el) => el.addEventListener("input", applyGlobal));
+  [tItalic, tMode].forEach((b) => b.addEventListener("click", () => {
+    b.setAttribute("aria-pressed", String(!on(b)));
+    tMode.textContent = on(tMode) ? "overlay view" : "stacked view";
+    applyGlobal();
+  }));
+
+  /* ---------- 01 glyph sets ---------- */
+  const SETS = [
+    ["Uppercase", "ABCDEFGHIJKLMNOPQRSTUVWXYZ"],
+    ["Lowercase", "abcdefghijklmnopqrstuvwxyz"],
+    ["Figures", "0123456789"],
+    ["Punctuation & symbols", "!?&@#%€$§¶*()[]{}«»“”‚…·—–/\\+=<>"],
+    ["Diacritics", "ÁÂÃÄÅÇÈÉÊËÍÑÓÔÕÖØÚÜàáâãäåçèéêëíñóôõöøúü"],
+  ];
+  const gsets = gid("gsets");
+  const inspPair = gid("insp-pair");
+  let current = "g", currentBtn = null;
+  SETS.forEach(([label, chars]) => {
+    const h = document.createElement("h4");
+    h.textContent = label;
+    const grid = document.createElement("div");
+    grid.className = "ggrid";
+    for (const ch of chars) {
+      const b = document.createElement("button");
+      b.appendChild(pair(ch));
+      b.addEventListener("click", () => select(ch, b));
+      grid.appendChild(b);
+    }
+    gsets.appendChild(h);
+    gsets.appendChild(grid);
+  });
+  function select(ch, btn) {
+    current = ch;
+    inspPair.querySelectorAll("span").forEach((s) => { s.textContent = ch; });
+    gid("m-glyph").textContent = ch + " · U+" + ch.codePointAt(0).toString(16).toUpperCase().padStart(4, "0");
+    if (currentBtn) currentBtn.removeAttribute("aria-current");
+    if (btn) { btn.setAttribute("aria-current", "true"); currentBtn = btn; }
+    measure();
+  }
+
+  /* ---------- live advance measurement ---------- */
+  const cv = document.createElement("canvas").getContext("2d");
+  function adv(family) {
+    cv.font = (on(tItalic) ? "italic " : "") + iw.value + ' 1000px "' + family + '"';
+    return cv.measureText(current).width; // ≈ units per em at UPM 1000
+  }
+  function measure() {
+    const w = adv("Waka Sans"), d = adv("DMSansOrig");
+    if (!w || !d) return;
+    gid("m-waka").textContent = Math.round(w) + " /em";
+    gid("m-dm").textContent = Math.round(d) + " /em";
+    const pct = ((w - d) / d) * 100;
+    const el = gid("m-delta");
+    el.textContent = (pct > 0 ? "+" : "") + pct.toFixed(1) + "%";
+    el.classList.toggle("big", Math.abs(pct) >= 5);
+  }
+
+  /* ---------- 02 words ---------- */
+  const WORDS = [
+    ["Waka Sans", "the condensed W"],
+    ["Wagging jawsWard", "W · a · g — everything that changed"],
+    ["água grave", "single-storey g and a"],
+    ["0123456789", "promoted figures"],
+    ["Vulcão do Pico", "diacritics & round forms"],
+    ["minimum spacing", "tighter fit accumulating"],
+  ];
+  const wrows = gid("wrows");
+  function addRow(text, note) {
+    const row = document.createElement("div");
+    row.className = "wrow";
+    row.appendChild(pair(text));
+    const k = document.createElement("div");
+    k.className = "k";
+    k.textContent = note;
+    row.appendChild(k);
+    wrows.appendChild(row);
+    return row;
+  }
+  // custom row first, driven by the input
+  const customRow = addRow("Escreve aqui", "your text — waka sans over dm sans");
+  const cmpInput = gid("cmp-input");
+  cmpInput.addEventListener("input", () => {
+    const t = cmpInput.value.trim() || "Escreve aqui";
+    customRow.querySelectorAll(".pair span").forEach((s) => { s.textContent = t; });
+  });
+  WORDS.forEach(([t, n]) => addRow(t, n));
+
+  /* ---------- 03 running text ---------- */
+  const PARA = "Nine islands anchor the mid-Atlantic ridge, and every one of them is written in basalt. Walls, wells, harbour steps, the frames of white churches — the Azores set their world in black stone on lime, the way a page sets ink on paper. Waka Sans grew up reading those walls: tight and dark for the loud words, open and calm for the long ones, with the fog of Furnas somewhere in between.";
+  gid("para-w").textContent = PARA;
+  gid("para-d").textContent = PARA;
+  function countLines() {
+    ["w", "d"].forEach((k) => {
+      const p = gid("para-" + k);
+      const lh = parseFloat(getComputedStyle(p).lineHeight);
+      gid("count-" + k).textContent = Math.round(p.scrollHeight / lh) + " lines for the same text";
+    });
+  }
+
+  /* ---------- boot ---------- */
+  Promise.all([
+    document.fonts.load('500 100px "Waka Sans"'),
+    document.fonts.load('italic 500 100px "Waka Sans"'),
+    document.fonts.load('500 100px "DMSansOrig"'),
+    document.fonts.load('italic 500 100px "DMSansOrig"'),
+  ]).catch(() => {}).then(() => { applyGlobal(); countLines(); });
+  addEventListener("resize", countLines);
+  applyGlobal();
+})();
+</script>
+</body>
+</html>

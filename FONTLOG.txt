@@ -1,0 +1,34 @@
+FONTLOG for Waka Sans
+=====================
+
+This file documents modifications to DM Sans. It is intended to satisfy the
+SIL Open Font License recommendation that derivative fonts clearly describe
+their changes and origin.
+
+Waka Sans 1.0 — 2026-07-12
+---------------------------
+
+- Renamed the family from Waka to Waka Sans, including all user-facing,
+  typographic-family, full-name, unique-ID, and PostScript metadata.
+- Renamed distributable files from Waka* to WakaSans*.
+- Preserved the original DM Sans copyright, OFL license text, and license URL
+  in the binary fonts; added a notice for the Waka Sans modifications.
+- Condensed W/w by 20% while retaining matched stroke weight across the weight
+  and optical-size axes.
+- Tightened non-zero advances by 12/1000 em.
+- Promoted alternate g and numeral forms to the defaults and retired the
+  upstream stylistic-set switches.
+- Added tabular figures through the OpenType `tnum` feature.
+- Added the named Ultra (1000) instance and generated 20 static TTF and 20
+  static OTF styles at optical size 14.
+- Generated roman and italic variable TTF and WOFF2 fonts.
+
+Upstream
+--------
+
+DM Sans
+Copyright 2014 The DM Sans Project Authors
+https://github.com/googlefonts/dm-fonts
+
+DM Sans and Waka Sans are licensed under the SIL Open Font License, Version
+1.1. The upstream OFL header declares no Reserved Font Names.
