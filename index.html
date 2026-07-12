@@ -204,7 +204,7 @@
   .gi-panel { position: sticky; top: 2rem; border: 1px solid var(--line); padding: 1.6rem; }
   @media (max-width: 60rem) { .gi-panel { position: static; } }
   .gi-view { position: relative; height: 17rem; display: grid; place-items: center; overflow: hidden; margin-bottom: 1.4rem; }
-  .gi-glyph { font-size: 13rem; line-height: 1; font-variation-settings: "wght" 700, "opsz" 40; position: relative; z-index: 1; }
+  .gi-glyph { font-size: 13rem; line-height: 1; font-variation-settings: "wght" 700, "opsz" 9; position: relative; z-index: 1; }
   .gi-lines { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
   .gi-lines .box { position: relative; height: 13rem; width: 100%; }
   .gi-lines .l { position: absolute; left: 4%; right: 4%; height: 1px; background: color-mix(in oklch, var(--mint) 65%, transparent); }
@@ -1181,9 +1181,9 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
   let giCurrentBtn = null;
   function giApply() {
     const w = giWght.value, it = on(giItalic);
-    giGlyph.style.fontVariationSettings = '"wght" ' + w + ', "opsz" 40';
+    giGlyph.style.fontVariationSettings = '"wght" ' + w + ', "opsz" 9';
     giGlyph.style.fontStyle = it ? "italic" : "normal";
-    giW.textContent = "wght " + w + (it ? " · italic" : "");
+    giW.textContent = "wght " + w + " · opsz 9" + (it ? " · italic" : "");
     paintRange(giWght);
   }
   function giSelect(ch, btn) {
