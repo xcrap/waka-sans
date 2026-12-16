@@ -5,6 +5,14 @@ This file documents modifications to DM Sans. It is intended to satisfy the
 SIL Open Font License recommendation that derivative fonts clearly describe
 their changes and origin.
 
+Waka Sans 1.0.1 (2026-12-16)
+---------------------------
+
+Corrected the lower joins of W and w at light weights and large optical
+sizes in upright and italic styles. The spacing now follows the condensed
+outlines, including accented forms, so pairs such as Wh, WW and ww have
+room between letters at default tracking.
+
 Waka Sans 1.0 — 2026-07-12
 ---------------------------
 

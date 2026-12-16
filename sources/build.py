@@ -41,8 +41,8 @@ WEB_DIR = os.path.join(ROOT, "fonts", "webfonts")
 FAMILY = "Waka Sans"
 FILE_PREFIX = "WakaSans"
 PS_PREFIX = "WakaSans"
-VERSION = "1.000"
-RELEASE = "1.0"
+VERSION = "1.001"
+RELEASE = "1.0.1"
 COPYRIGHT = (
     "Copyright 2014 The DM Sans Project Authors "
     "(https://github.com/googlefonts/dm-fonts). "
@@ -282,11 +282,9 @@ def condense_w(font, src_path):
 
     The original diagonal construction is kept, but rebuilt per design
     master: stroke centrelines move together by W_CONDENSE while each
-    stroke is re-inflated to the thickness of the M's stems (the weight
-    the flipped-M version had). Crotch vertices are recomputed as the
-    intersection of the adjusted edges, so they rise naturally. New gvar
-    tuples are authored from the transformed masters, so the letter is
-    exact at Thin, Regular, Ultra and both optical sizes.
+    stroke is re-inflated to match the diagonals of V/v. Crotch vertices
+    are recomputed as the intersection of the adjusted edges. Thin at
+    maximum optical size needs its own master to keep the joins intact.
     """
     from fontTools.ttLib.tables.TupleVariation import TupleVariation
 
@@ -302,7 +300,8 @@ def condense_w(font, src_path):
     for key, loc in (("base", {"wght": 400, "opsz": 9}),
                      ("wmin", {"wght": 100, "opsz": 9}),
                      ("wmax", {"wght": 1000, "opsz": 9}),
-                     ("omax", {"wght": 400, "opsz": 40})):
+                     ("omax", {"wght": 400, "opsz": 40}),
+                     ("thin_display", {"wght": 100, "opsz": 40})):
         snaps[key] = instancer.instantiateVariableFont(TTFont(src_path), loc)
 
     def intersect(p1, p2, p3, p4):
@@ -336,6 +335,8 @@ def condense_w(font, src_path):
             out[b] = (nm + (xb - mid) * boost, yb)
             corr[a] = out[a][0] - xa * F
             corr[b] = out[b][0] - xb * F
+        # Thin display italic W has point 15 one unit below its baseline.
+        out[15] = (out[15][0], out[0][1])
         for i in (13, 14):
             x, y = pts[i]
             out[i] = (x * F, y)
@@ -350,12 +351,27 @@ def condense_w(font, src_path):
         return out, adv * F
 
     changed = {}
+    original_widths = {}
     for gname in ("W", "w"):
         results = {k: transform(s, gname) for k, s in snaps.items()}
         base_pts, base_adv = results["base"]
+        # Keep the default clearance between repeated letters. Center the
+        # two tips like V/v, including the offset of the italic, so the
+        # clearance is shared between incoming and outgoing pairs.
+        gap = round(base_adv) - TIGHTEN - (round(base_pts[10][0]) - round(base_pts[1][0]))
+        for key, (points, _) in results.items():
+            sibling = SIBLING[gname]
+            ref = snaps[key]
+            xs = [x for x, _ in ref["glyf"][sibling].coordinates]
+            lean = (min(xs) + max(xs) - ref["hmtx"][sibling][0]) / 2
+            shift = round(lean + (gap + TIGHTEN) / 2) - round(points[1][0])
+            points[:] = [(x + shift, y) for x, y in points]
 
         old = glyf[gname]
-        _ = gvar[gname]  # force-decompile before replacing
+        original_widths[gname] = {
+            frozenset(v.axes.items()): (v.coordinates[-3] or (0, 0))[0]
+            for v in gvar[gname]
+        }
         old_xs = [x for x, _ in old.coordinates]
         old_center = (min(old_xs) + max(old_xs)) / 2
         old_adv = hm[gname][0]
@@ -368,21 +384,63 @@ def condense_w(font, src_path):
         glyf.glyphs[gname] = new
         hm[gname] = (round(base_adv), round(min(x for x, _ in base_pts)))
 
-        tuples = []
+        tuples = {}
         for key, axes in (("wmin", {"wght": (-1.0, -1.0, 0.0)}),
                           ("wmax", {"wght": (0.0, 1.0, 1.0)}),
                           ("omax", {"opsz": (0.0, 1.0, 1.0)})):
-            pts_k, adv_k = results[key]
+            pts_k, _ = results[key]
             deltas = [(round(px - bx), round(py - by))
                       for (px, py), (bx, by) in zip(pts_k, base_pts)]
-            deltas += [(0, 0), (round(adv_k - base_adv), 0), (0, 0), (0, 0)]
-            tuples.append(TupleVariation(axes, deltas))
-        gvar[gname] = tuples
+            deltas += [(0, 0)] * 4
+            tuples[key] = TupleVariation(axes, deltas)
+
+        # The Regular optical adjustment alone flattens Thin's feet and
+        # pushes the italic joins below the baseline. Add only the difference
+        # from the two already rounded deltas.
+        thin, optical = tuples["wmin"], tuples["omax"]
+        display_pts, _ = results["thin_display"]
+        correction = [
+            (round(x) - bx - wx - ox, round(y) - by - wy - oy)
+            for (x, y), (bx, by), (wx, wy), (ox, oy) in zip(
+                display_pts, new.coordinates, thin.coordinates, optical.coordinates)
+        ]
+        correction += [(0, 0)] * 4  # phantom points
+        tuples["thin_display"] = TupleVariation({**thin.axes, **optical.axes}, correction)
+        # Points 1 and 10 are the two outer tips. Preserve the default
+        # clearance between consecutive letters as the tips move. Using
+        # the source font's advances here lets the right tip run into h.
+        for variation in tuples.values():
+            deltas = variation.coordinates
+            deltas[-3] = (deltas[10][0] - deltas[1][0], 0)
+        gvar[gname] = list(tuples.values())
 
         new_xs = [x for x, _ in base_pts]
         changed[gname] = (old_adv, round(base_adv),
                           (min(new_xs) + max(new_xs)) / 2 - old_center)
 
+    # Browsers can take advance widths from HVAR instead of the gvar
+    # phantom points. Both need the same deltas for our rebuilt outlines.
+    from fontTools.varLib.builder import buildVarData, buildVarRegion
+
+    hvar = font["HVAR"].table
+    store = hvar.VarStore
+    regions = store.VarRegionList
+    tags = [axis.axisTag for axis in font["fvar"].axes]
+    indices = []
+    for variation in gvar["W"]:
+        region = buildVarRegion(variation.axes, tags)
+        if region not in regions.Region:
+            regions.Region.append(region)
+        indices.append(regions.Region.index(region))
+    regions.RegionCount = len(regions.Region)
+    rows = []
+    for base in changed:
+        hvar.AdvWidthMap.mapping[base] = (len(store.VarData) << 16) | len(rows)
+        rows.append([v.coordinates[-3][0] for v in gvar[base]])
+    store.VarData.append(buildVarData(indices, rows))
+    store.VarDataCount = len(store.VarData)
+
+    families = {n: n for n in changed}
     for gname in font.getGlyphOrder():
         g = glyf[gname]
         if g.isComposite():
@@ -390,12 +448,73 @@ def condense_w(font, src_path):
                          if c.glyphName in changed), None)
             if base:
                 old_adv, new_adv, center_shift = changed[base]
-                a, l = hm[gname]
+                a, _ = hm[gname]
                 if a == old_adv:
-                    hm[gname] = (new_adv, l)
+                    families[gname] = base
+                    hm[gname] = (new_adv, hm[base][1])
+                    hvar.AdvWidthMap.mapping[gname] = hvar.AdvWidthMap.mapping[base]
+                    # Preserve each accent's own optical adjustments while
+                    # replacing the part that followed the old width.
+                    marks = [i for i, c in enumerate(g.components) if c.glyphName != base]
+                    for v in gvar[gname]:
+                        dx = (v.coordinates[-3] or (0, 0))[0]
+                        for i in marks:
+                            x, y = v.coordinates[i] or (0, 0)
+                            v.coordinates[i] = (x - round(dx / 2), y)
+                        v.coordinates[-3] = (0, 0)
+                    for v in gvar[base]:
+                        coords = [(0, 0)] * (len(g.components) + 4)
+                        coords[-3] = v.coordinates[-3]
+                        for i in marks:
+                            coords[i] = (round(coords[-3][0] / 2), 0)
+                        gvar[gname].append(TupleVariation(v.axes, coords))
                 for comp in g.components:
                     if comp.glyphName != base:
                         comp.x = round(comp.x + center_shift)
+
+    # Combining marks use GPOS instead of the precomposed glyphs above.
+    # Keep the original variable anchor offsets, adding half the change
+    # in advance. Use new rows so other letters keep their own anchors.
+    from fontTools.varLib.builder import buildVarDevTable
+
+    mark_store = font["GDEF"].table.VarStore
+    mark_regions = mark_store.VarRegionList
+    for idx in indices:
+        region = regions.Region[idx]
+        if region not in mark_regions.Region:
+            mark_regions.Region.append(copy.deepcopy(region))
+    mark_regions.RegionCount = len(mark_regions.Region)
+    mark_rows = []
+    for lookup in font["GPOS"].table.LookupList.Lookup:
+        if lookup.LookupType != 4:
+            continue
+        for sub in lookup.SubTable:
+            for name, record in zip(sub.BaseCoverage.glyphs, sub.BaseArray.BaseRecord):
+                if name not in families:
+                    continue
+                base = families[name]
+                for i, anchor in enumerate(record.BaseAnchor):
+                    if anchor is None:
+                        continue
+                    anchor = record.BaseAnchor[i] = copy.deepcopy(anchor)
+                    anchor.XCoordinate += round(changed[base][2])
+                    device = getattr(anchor, "XDeviceTable", None)
+                    if not device or device.DeltaFormat != 0x8000:
+                        continue
+                    source = mark_store.VarData[device.StartSize]
+                    row = [0] * mark_regions.RegionCount
+                    for j, dx in zip(source.VarRegionIndex, source.Item[device.EndSize]):
+                        row[j] = dx
+                    for j, region in enumerate(mark_regions.Region):
+                        support = region.get_support(font["fvar"].axes)
+                        row[j] -= round(original_widths[base].get(frozenset(support.items()), 0) / 2)
+                    for j, v in zip(indices, gvar[base]):
+                        row[mark_regions.Region.index(regions.Region[j])] += round(v.coordinates[-3][0] / 2)
+                    anchor.XDeviceTable = buildVarDevTable((len(mark_store.VarData) << 16) | len(mark_rows))
+                    mark_rows.append(row)
+    if mark_rows:
+        mark_store.VarData.append(buildVarData(range(mark_regions.RegionCount), mark_rows))
+        mark_store.VarDataCount = len(mark_store.VarData)
 
 
 def add_tabular_figures(font):
@@ -522,6 +641,34 @@ def strip_kerning(font, targets):
                     st.Coverage.glyphs = [
                         gl for gl in st.Coverage.glyphs if gl not in targets
                     ]
+
+
+def space_w_overhangs(font):
+    """Keep tall accents clear of W without loosening ordinary pairs."""
+    from fontTools.otlLib.builder import buildPairPosGlyphsSubtable, buildValue
+
+    # Measured maximum overhang across both styles and axes, rounded up
+    # with a small gap. The sides of the acute and grave differ.
+    padding = {
+        "Wí": 18, "íW": 46, "Wì": 46, "ìW": 18,
+        "Wï": 48, "ïW": 44, "Wî": 54, "îW": 48,
+        "Wĩ": 60, "ĩW": 80, "Wī": 92, "īW": 88,
+        "Wĭ": 66, "ĭW": 66, "ťW": 70, "ďW": 38,
+        "ƒW": 12, "ŀw": 16,
+    }
+    cmap = font.getBestCmap()
+    pairs = {}
+    for pair, amount in padding.items():
+        for accent in ("", "grave", "acute", "dieresis", "circumflex"):
+            names = tuple(cmap[ord(c)] + (accent if c in "Ww" else "") for c in pair)
+            pairs[names] = (buildValue({"XAdvance": amount}), None)
+    gpos = font["GPOS"].table
+    kern = next(f.Feature for f in gpos.FeatureList.FeatureRecord if f.FeatureTag == "kern")
+    lookup = gpos.LookupList.Lookup[kern.LookupListIndex[0]]
+    if lookup.LookupType != 2:
+        raise ValueError("Expected a pair positioning lookup for kern")
+    lookup.SubTable.insert(0, buildPairPosGlyphsSubtable(pairs, font.getReverseGlyphMap()))
+    lookup.SubTableCount = len(lookup.SubTable)
 
 
 def narrow_glyphs(font, factors=None):
@@ -700,6 +847,7 @@ def build():
                                        for c in g.components):
                 kern_targets.add(gname)
         strip_kerning(vf, kern_targets)
+        space_w_overhangs(vf)
         tighten_spacing(vf)
         vf_path = os.path.join(VAR_DIR, f"{FILE_PREFIX}{suffix}[opsz,wght].ttf")
         vf.save(vf_path)

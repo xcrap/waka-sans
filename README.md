@@ -1,4 +1,4 @@
-# Waka Sans (v1.0)
+# Waka Sans (v1.0.1)
 
 Waka Sans is a compact, low-contrast geometric sans-serif family with a wide
 weight range—**Thin (100) to Ultra (1000)**—an **optical size axis (9–40)**,
@@ -23,8 +23,8 @@ The build settings live at the top of [`sources/build.py`](sources/build.py):
   (approximately `letter-spacing: -0.012em`).
 - **Condensed W/w:** the diagonal construction is condensed 20% while its
   strokes are re-inflated to match V/v across the weight and optical-size
-  design space. Related kerning is rebuilt by removing pairs made for the
-  original, wider forms.
+  design space. The advance width follows the outer tips of each letter so
+  neighbouring letters stay separate at large optical sizes.
 - **Alternates promoted to defaults:** the alternate g and number forms become
   the defaults. The original stylistic sets are retired, leaving one default
   form per character.
@@ -36,7 +36,7 @@ The build settings live at the top of [`sources/build.py`](sources/build.py):
 
 | Path | Contents |
 | --- | --- |
-| `WakaSans-1.0.zip` | Complete downloadable family with README, license, and font log |
+| `WakaSans-1.0.1.zip` | Complete downloadable family with README, license, and font log |
 | `fonts/variable/` | `WakaSans[opsz,wght].ttf` and italic variable TTF |
 | `fonts/webfonts/` | Roman and italic variable WOFF2 webfonts |
 | `fonts/ttf/` | 20 static TTFs: 10 weights in roman and italic |
@@ -88,6 +88,7 @@ From the repository root:
 
 ```sh
 .venv/bin/python sources/build.py
+.venv/bin/python sources/test_w.py
 ```
 
 The build requires Python 3.10+, `fonttools[woff,ufo]`, and `brotli`:
@@ -98,7 +99,7 @@ python3 -m venv .venv
 ```
 
 The command regenerates every TTF, OTF, and WOFF2 file and creates
-`WakaSans-1.0.zip`.
+`WakaSans-1.0.1.zip`.
 
 ## License
 
