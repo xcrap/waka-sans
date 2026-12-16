@@ -5,30 +5,65 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  package:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    # A full rerun uploads a new package. A deploy-only retry reuses this one.
+    env:
+      SITE_NAME: github-pages-${{ github.run_attempt }}
+    outputs:
+      site_name: ${{ env.SITE_NAME }}
+      site_id: ${{ steps.upload.outputs.artifact_id }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
       - name: Configure Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
       - name: Upload static site
-        uses: actions/upload-pages-artifact@v4
+        id: upload
+        uses: actions/upload-pages-artifact@v5
         with:
+          name: ${{ env.SITE_NAME }}
           path: .
+
+  deploy:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Wait for GitHub to list the uploaded site
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE_NAME: ${{ needs.package.outputs.site_name }}
+          SITE_ID: ${{ needs.package.outputs.site_id }}
+        run: |
+          endpoint="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$SITE_NAME"
+          for delay in 1 2 4 8 15 30; do
+            sleep "$delay"
+            if listed=$(gh api "$endpoint" --jq '.artifacts[] | select(.expired == false) | .id') &&
+               [[ -n "$SITE_ID" && "$listed" == "$SITE_ID" ]]; then
+              echo "GitHub confirmed $SITE_NAME ($SITE_ID)."
+              exit 0
+            fi
+          done
+          echo "::error::GitHub did not list the expected Pages artifact $SITE_NAME ($SITE_ID)."
+          exit 1
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ needs.package.outputs.site_name }}
