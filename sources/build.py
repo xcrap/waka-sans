@@ -31,6 +31,11 @@ from fontTools.ttLib.tables import ttProgram
 from fontTools.ttLib.tables._f_v_a_r import NamedInstance
 from fontTools.varLib import instancer
 
+if __package__:
+    from .spacing import finish_positioning, tabular_deltas
+else:
+    from spacing import finish_positioning, tabular_deltas
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "sources", "original")
 VAR_DIR = os.path.join(ROOT, "fonts", "variable")
@@ -41,8 +46,8 @@ WEB_DIR = os.path.join(ROOT, "fonts", "webfonts")
 FAMILY = "Waka Sans"
 FILE_PREFIX = "WakaSans"
 PS_PREFIX = "WakaSans"
-VERSION = "1.001"
-RELEASE = "1.0.1"
+VERSION = "1.002"
+RELEASE = "1.0.2"
 COPYRIGHT = (
     "Copyright 2014 The DM Sans Project Authors "
     "(https://github.com/googlefonts/dm-fonts). "
@@ -563,6 +568,7 @@ def add_tabular_figures(font):
         mapping[g] = new_name
     font.setGlyphOrder(order)
     glyf.glyphOrder = order
+    tabular_deltas(font, mapping, anchor)
 
     gsub = font["GSUB"].table
     st = ot.SingleSubst()
@@ -814,6 +820,8 @@ def ttf_to_otf(ttf, max_err=1.0):
     )
     fb.setupHead(
         fontRevision=ttf["head"].fontRevision,
+        created=ttf["head"].created,
+        modified=ttf["head"].modified,
         macStyle=ttf["head"].macStyle,
         lowestRecPPEM=ttf["head"].lowestRecPPEM,
     )
@@ -849,6 +857,7 @@ def build():
         strip_kerning(vf, kern_targets)
         space_w_overhangs(vf)
         tighten_spacing(vf)
+        finish_positioning(vf)
         vf_path = os.path.join(VAR_DIR, f"{FILE_PREFIX}{suffix}[opsz,wght].ttf")
         vf.save(vf_path)
         print("VF  ", os.path.relpath(vf_path, ROOT))

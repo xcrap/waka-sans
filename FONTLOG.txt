@@ -5,6 +5,15 @@ This file documents modifications to DM Sans. It is intended to satisfy the
 SIL Open Font License recommendation that derivative fonts clearly describe
 their changes and origin.
 
+Waka Sans 1.0.2 (2026-12-16)
+---------------------------
+
+Adjusted kerning where accents, adjacent letters and numbers touched at
+display sizes. Examples include Pílula, Nível, Círculo, lírio, Tão, blog,
+letter, A1 and 3X. Added missing anchors for combining marks and raised
+stacked accents above the first mark. Centered tabular digits and matched
+their advances across static and variable fonts at optical size 14.
+
 Waka Sans 1.0.1 (2026-12-16)
 ---------------------------
 

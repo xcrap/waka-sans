@@ -1,0 +1,316 @@
+"""Build spacing and attachment data from the actual Waka Sans outlines."""
+
+from math import ceil, floor, hypot, radians, sqrt, tan
+from unicodedata import name as unicode_name
+
+from fontTools.misc.roundTools import otRound
+from fontTools.otlLib.builder import buildLookup, buildPairPosGlyphsSubtable, buildValue
+from fontTools.pens.basePen import BasePen
+from fontTools.pens.boundsPen import BoundsPen
+from fontTools.ttLib.tables import otTables as ot
+from fontTools.ttLib.tables.TupleVariation import TupleVariation
+from fontTools.varLib.builder import buildVarData, buildVarDevTable, buildVarRegion
+from fontTools.varLib.models import VariationModel
+from fontTools.varLib.varStore import VarStoreInstancer
+
+
+def design_space(font):
+    """Use the source's normalized master coordinates, including its Light master."""
+    regions = font["HVAR"].table.VarStore.VarRegionList.Region
+    locations = [{}]
+    for region in regions:
+        support = region.get_support(font["fvar"].axes)
+        peak = {axis: triple[1] for axis, triple in support.items()}
+        if peak not in locations:
+            locations.append(peak)
+    return VariationModel(locations)
+
+
+def bounds(glyphs, name):
+    pen = BoundsPen(glyphs)
+    glyphs[name].draw(pen)
+    return pen.bounds
+
+
+def tabular_deltas(font, mapping, anchor):
+    """Match the HVAR width in gvar and recenter each digit at every master.
+
+    Static TrueType instances get their advances from the phantom points.
+    A width in HVAR alone leaves the static files at the default width.
+    """
+    model = design_space(font)
+    sets = [font.getGlyphSet(location=loc, normalized=True) for loc in model.origLocations]
+    widths = [otRound(gs[anchor].width) for gs in sets]
+    advances = model.getDeltas(widths, round=otRound)
+    for digit, twin in mapping.items():
+        offsets = []
+        for gs, width in zip(sets, widths):
+            left, _, right, _ = bounds(gs, digit)
+            offsets.append(otRound((width - left - right) / 2))
+        shifts = model.getDeltas(offsets, round=otRound)
+        font["glyf"][twin].components[0].x = shifts[0]
+        font["hmtx"][twin] = (advances[0], font["glyf"][digit].xMin + shifts[0])
+        font["gvar"].variations[twin] = [
+            TupleVariation(axes, [(dx, 0), (0, 0), (dw, 0), (0, 0), (0, 0)])
+            for axes, dx, dw in zip(model.supports[1:], shifts[1:], advances[1:])
+            if dx or dw
+        ]
+
+
+class Adjustments:
+    """Share identical kerning and anchor deltas in one GDEF variation block."""
+
+    def __init__(self, font):
+        self.model = design_space(font)
+        self.store = font["GDEF"].table.VarStore
+        self.axes = [axis.axisTag for axis in font["fvar"].axes]
+        self.rows = {}
+
+    def encode(self, values):
+        default, *deltas = self.model.getDeltas(values, round=otRound)
+        if not any(deltas):
+            return default, None
+        index = self.rows.setdefault(tuple(deltas), len(self.rows))
+        return default, buildVarDevTable((len(self.store.VarData) << 16) | index)
+
+    def finish(self):
+        regions = self.store.VarRegionList
+        indices = []
+        for support in self.model.supports[1:]:
+            region = buildVarRegion(support, self.axes)
+            if region not in regions.Region:
+                regions.Region.append(region)
+            indices.append(regions.Region.index(region))
+        regions.RegionCount = len(regions.Region)
+        self.store.VarData.append(buildVarData(indices, self.rows))
+        self.store.VarDataCount = len(self.store.VarData)
+
+
+def masters(font, changes):
+    for loc in changes.model.origLocations:
+        yield (font.getGlyphSet(location=loc, normalized=True),
+               VarStoreInstancer(changes.store, font["fvar"].axes, loc))
+
+
+def varied(value, device, instancer):
+    if device is None:
+        return value
+    return value + instancer[(device.StartSize << 16) | device.EndSize]
+
+
+def variable_anchor(changes, coords):
+    anchor = ot.Anchor()
+    xs, ys = zip(*coords)
+    anchor.XCoordinate, anchor.XDeviceTable = changes.encode(xs)
+    anchor.YCoordinate, anchor.YDeviceTable = changes.encode(ys)
+    anchor.Format = 3 if anchor.XDeviceTable or anchor.YDeviceTable else 1
+    return anchor
+
+
+def repair_marks(font, changes):
+    """Attach marks to missing bases and stack the next mark above the first."""
+    lookups = font["GPOS"].table.LookupList.Lookup
+    base = next(lookup for lookup in lookups if lookup.LookupType == 4).SubTable[0]
+    above = "uni0307"
+    mark_class = base.MarkArray.MarkRecord[base.MarkCoverage.glyphs.index(above)].Class
+    stack = next(sub for lookup in lookups if lookup.LookupType == 6
+                 for sub in lookup.SubTable if above in sub.Mark1Coverage.glyphs)
+    grid = list(masters(font, changes))
+    slope = tan(radians(-font["post"].italicAngle))
+    glyph_order = font.getReverseGlyphMap()
+    bases = dict(zip(base.BaseCoverage.glyphs, base.BaseArray.BaseRecord))
+    latin = {g for c, g in font.getBestCmap().items()
+             if chr(c).isalpha() and "LATIN" in unicode_name(chr(c), "")}
+
+    def top(name, existing):
+        coords = []
+        for gs, instancer in grid:
+            xmin, ymin, xmax, ymax = bounds(gs, name)
+            if existing is None:
+                # The attachment sits on the letter's slanted center line.
+                x = (xmin + xmax + slope * (ymax - ymin)) / 2
+                y = ymax
+            else:
+                x = varied(existing.XCoordinate, getattr(existing, 'XDeviceTable', None), instancer)
+                y = varied(existing.YCoordinate, getattr(existing, 'YDeviceTable', None), instancer)
+                if ymax > y + 24:
+                    x += slope * (ymax - y)
+                    y = ymax
+            coords.append((otRound(x), otRound(y)))
+        return variable_anchor(changes, coords)
+
+    for name in sorted(latin):
+        if name not in bases:
+            record = bases[name] = ot.BaseRecord()
+            record.BaseAnchor = [None] * base.ClassCount
+            font["GDEF"].table.GlyphClassDef.classDefs.setdefault(name, 1)
+        record = bases[name]
+        old = record.BaseAnchor[mark_class]
+        if old is None or font["glyf"][name].yMax > old.YCoordinate + 24:
+            record.BaseAnchor[mark_class] = top(name, old)
+    base.BaseCoverage.glyphs = sorted(bases, key=glyph_order.get)
+    base.BaseArray.BaseRecord = [bases[n] for n in base.BaseCoverage.glyphs]
+    base.BaseArray.BaseCount = len(bases)
+
+    # Decomposed sequences may have no precomposed first accent.
+    marks = dict(zip(stack.Mark2Coverage.glyphs, stack.Mark2Array.Mark2Record))
+    for name in stack.Mark1Coverage.glyphs:
+        if name not in marks:
+            record = marks[name] = ot.Mark2Record()
+            record.Mark2Anchor = [top(name, None)]
+    stack.Mark2Coverage.glyphs = sorted(marks, key=glyph_order.get)
+    stack.Mark2Array.Mark2Record = [marks[n] for n in stack.Mark2Coverage.glyphs]
+    stack.Mark2Array.Mark2Count = len(marks)
+
+
+class InkProfile(BasePen):
+    """Left and right edges in thin horizontal bands, including accents."""
+
+    BAND = 4
+
+    def __init__(self, glyphs, name):
+        super().__init__(glyphs)
+        self.left = {}
+        self.right = {}
+        glyphs[name].draw(self)
+        self.xmin = min(self.left.values())
+        self.xmax = max(self.right.values())
+
+    def _moveTo(self, point):
+        self.start = self.last = point
+
+    def _lineTo(self, point):
+        (x, y), (u, v) = self.last, point
+        self.last = point
+        if y > v:
+            x, y, u, v = u, v, x, y
+        slope = (u - x) / (v - y) if v != y else 0
+        for row in range(floor(y / self.BAND), floor(v / self.BAND) + 1):
+            a = x + max(0, row * self.BAND - y) * slope
+            b = u - max(0, v - (row + 1) * self.BAND) * slope
+            self.left[row] = min(self.left.get(row, a), a, b)
+            self.right[row] = max(self.right.get(row, b), a, b)
+
+    def _qCurveToOne(self, control, end):
+        x, y = self.last
+        cx, cy = control
+        u, v = end
+        # Chord error below one font unit for each quadratic segment.
+        steps = max(1, ceil(sqrt(hypot(x - 2*cx + u, y - 2*cy + v) / 4)))
+        for i in range(1, steps + 1):
+            t = i / steps
+            s = 1 - t
+            self._lineTo((s*s*x + 2*s*t*cx + t*t*u, s*s*y + 2*s*t*cy + t*t*v))
+
+    def _closePath(self):
+        self._lineTo(self.start)
+
+
+def pair_adjustments(font, instancer):
+    """Read the actual pair and class adjustments in the original kern lookup."""
+    gpos = font["GPOS"].table
+    feature = next(f.Feature for f in gpos.FeatureList.FeatureRecord if f.FeatureTag == "kern")
+    lookup = gpos.LookupList.Lookup[feature.LookupListIndex[0]]
+
+    def amount(value):
+        if value is None:
+            return 0
+        return varied(value.XAdvance, getattr(value, "XAdvDevice", None), instancer)
+
+    pairs = {}
+    for sub in lookup.SubTable:
+        if sub.Format == 1:
+            for first, group in zip(sub.Coverage.glyphs, sub.PairSet):
+                for pair in group.PairValueRecord:
+                    pairs.setdefault((first, pair.SecondGlyph), amount(pair.Value1))
+        else:
+            coverage = set(sub.Coverage.glyphs)
+            first_classes, second_classes = sub.ClassDef1.classDefs, sub.ClassDef2.classDefs
+            values = [[amount(rec.Value1) for rec in row.Class2Record] for row in sub.Class1Record]
+
+    def kern(left, right):
+        if (left, right) in pairs:
+            return pairs[left, right]
+        if left in coverage:
+            return values[first_classes.get(left, 0)][second_classes.get(right, 0)]
+        return 0
+
+    return kern
+
+
+def protect_pairs(font, changes):
+    """Apply positive corrections only where the existing kerning crowds ink."""
+    glyphs = sorted({n for c, n in font.getBestCmap().items()
+                     if (chr(c).isalpha() and "LATIN" in unicode_name(chr(c), ""))
+                     or chr(c).isdigit()})
+    model = changes.model
+    count = len(model.origLocations)
+    samples = {}
+    locations = list(model.origLocations)
+    # Narrow accents can move past a crossbar between two masters. Sample
+    # the intermediate instances too, without adding axes to the typeface.
+    for weight in (100, 150, 200, 250, 300, 325, 350, 375, 400, 500, 600, 700, 800, 900, 1000):
+        for size in (9, 14, 24, 32, 39.5, 40):
+            loc = font.normalizeLocation({"wght": weight, "opsz": size})
+            if not any(all(abs(loc[k] - node.get(k, 0)) < 0.0001 for k in loc)
+                       for node in locations):
+                locations.append(loc)
+
+    for index, loc in enumerate(locations):
+        gs = font.getGlyphSet(location=loc, normalized=True)
+        instancer = VarStoreInstancer(changes.store, font["fvar"].axes, loc)
+        profiles = {name: InkProfile(gs, name) for name in glyphs}
+        kern = pair_adjustments(font, instancer)
+        active = [(i, scalar) for i, scalar in enumerate(model.getMasterScalars(loc))
+                  if scalar > 0.0001]
+        for left, a in profiles.items():
+            advance = gs[left].width
+            for right, b in profiles.items():
+                # Keep the W family and its dedicated pair rules from 1.0.1.
+                if left.startswith(("W", "w")) or right.startswith(("W", "w")):
+                    continue
+                gap = 32 if right == 'g' and left in ('o', 'p', 'b') else 18
+                origin = advance + kern(left, right)
+                if origin + b.xmin - a.xmax >= gap:
+                    continue
+                rows = a.right.keys() & b.left.keys()
+                if not rows:
+                    continue
+                overlap = max(a.right[row] - b.left[row] for row in rows) - origin
+                needed = ceil(overlap + gap)
+                if needed <= 0:
+                    continue
+                values = samples.setdefault((left, right), [0] * count)
+                if index < count:
+                    values[index] = needed
+                else:
+                    # Raise only the contributing corners by the shortfall.
+                    extra = ceil(needed - sum(values[i] * scale for i, scale in active) - 0.1)
+                    if extra > 0:
+                        for i, scale in active:
+                            values[i] += extra
+
+    pairs = {}
+    for pair, values in samples.items():
+        amount, device = changes.encode(values)
+        value = {"XAdvance": amount}
+        if device is not None:
+            value["XAdvDevice"] = device
+        pairs[pair] = (buildValue(value), None)
+
+    table = font["GPOS"].table
+    kern = next(f.Feature for f in table.FeatureList.FeatureRecord if f.FeatureTag == "kern")
+    # Keep corrections in a separate lookup so the original negative
+    # adjustment and its variation data are still applied exactly once.
+    subtable = buildPairPosGlyphsSubtable(pairs, font.getReverseGlyphMap())
+    kern.LookupListIndex.append(len(table.LookupList.Lookup))
+    kern.LookupCount = len(kern.LookupListIndex)
+    table.LookupList.Lookup.append(buildLookup([subtable]))
+    table.LookupList.LookupCount = len(table.LookupList.Lookup)
+
+
+def finish_positioning(font):
+    changes = Adjustments(font)
+    repair_marks(font, changes)
+    protect_pairs(font, changes)
+    changes.finish()
