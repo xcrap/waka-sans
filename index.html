@@ -4,21 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<title>Waka Sans — Type Specimen</title>
+<link rel="preload" href="fonts/webfonts/WakaSans%5Bopsz,wght%5D.woff2?v=1.0.3" as="font" type="font/woff2" crossorigin>
+<title>Waka Sans | Interactive type specimen and font downloads</title>
+<meta name="description" content="Try Waka Sans in 20 styles, check character coverage, compare it with DM Sans and download the complete desktop and web font family.">
 <style>
   @font-face {
     font-family: "Waka Sans";
-    src: url("fonts/webfonts/WakaSans%5Bopsz,wght%5D.woff2?v=1.0.2") format("woff2");
+    src: url("fonts/webfonts/WakaSans%5Bopsz,wght%5D.woff2?v=1.0.3") format("woff2");
     font-weight: 100 1000;
     font-style: normal;
-    font-display: block;
+    font-display: swap;
   }
   @font-face {
     font-family: "Waka Sans";
-    src: url("fonts/webfonts/WakaSans-Italic%5Bopsz,wght%5D.woff2?v=1.0.2") format("woff2");
+    src: url("fonts/webfonts/WakaSans-Italic%5Bopsz,wght%5D.woff2?v=1.0.3") format("woff2");
     font-weight: 100 1000;
     font-style: italic;
-    font-display: block;
+    font-display: swap;
   }
 
   :root {
@@ -38,12 +40,15 @@
   }
   a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+  :is(a, button, [contenteditable], input):focus-visible {
+    outline: 2px solid var(--focus, var(--ink)); outline-offset: 3px; z-index: 2;
+  }
   .micro { font-size: 0.7rem; font-weight: 660; letter-spacing: 0.24em; text-transform: uppercase; }
   .tnum { font-variant-numeric: tabular-nums; }
 
   section { padding: clamp(4rem, 9vw, 8rem) 0; }
   .s-white { background: var(--paper); color: var(--ink); }
-  .s-black { background: var(--ink); color: var(--paper); }
+  .s-black { background: var(--ink); color: var(--paper); --focus: var(--mint); }
   .s-mint  { background: var(--mint); color: var(--ink); }
   .wrap { max-width: 86rem; margin: 0 auto; padding: 0 clamp(1.25rem, 5vw, 4.5rem); }
   .sec-head {
@@ -51,8 +56,13 @@
     margin-bottom: clamp(2.4rem, 5vw, 4rem);
   }
   .sec-head > span:last-child { margin-left: auto; text-align: right; }
+  .sec-head h2 { font: inherit; letter-spacing: inherit; }
   .sec-head .no { color: var(--mint); }
-  .s-mint .sec-head .no, .s-white .sec-head .no { color: currentColor; opacity: 0.5; }
+  .s-mint .sec-head .no, .s-white .sec-head .no { color: currentColor; opacity: 0.7; }
+  @media (max-width: 36rem) {
+    .sec-head { flex-wrap: wrap; column-gap: 0.65rem; }
+    .sec-head > span:last-child { flex-basis: 100%; text-align: left; letter-spacing: 0.12em; opacity: 0.75; }
+  }
 
   /* ---------- copy chip + toast ---------- */
   .copyable { position: relative; }
@@ -76,11 +86,24 @@
   /* ================= HERO ================= */
   .hero { min-height: 68svh; display: flex; flex-direction: column; padding: 0; }
   .hero .bar {
-    display: flex; flex-wrap: wrap; gap: 0.4rem 2.4rem; align-items: baseline;
-    padding: 1rem clamp(1.25rem, 5vw, 4.5rem);
+    display: flex; flex-wrap: wrap; gap: 0.4rem 2rem; align-items: center;
+    padding: 0.75rem clamp(1.25rem, 5vw, 4.5rem);
     border-bottom: 1px solid var(--line);
   }
-  .hero .bar .right { margin-left: auto; }
+  .hero .bar .release { opacity: 0.72; letter-spacing: 0.14em; }
+  .hero nav { margin-left: auto; display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem clamp(1rem, 2.3vw, 2rem); }
+  .hero nav a { text-decoration: none; padding-block: 0.65rem; letter-spacing: 0.12em; }
+  .hero nav a:hover { text-decoration: underline; }
+  @media (max-width: 52rem) {
+    .hero .bar { justify-content: space-between; column-gap: 0.5rem; }
+    .hero nav { width: 100%; justify-content: space-between; gap: 0.5rem; }
+    .hero nav a { font-size: 0.66rem; letter-spacing: 0.08em; }
+    .hero nav .btn { padding-inline: 0.7rem; }
+  }
+  @media (max-width: 23rem) {
+    .hero .bar .release { display: none; }
+    .hero nav a { letter-spacing: 0; }
+  }
   .hero-mid {
     flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: clamp(1.4rem, 3.5vw, 2.6rem); padding: 2rem clamp(1.25rem, 5vw, 4.5rem); text-align: center;
@@ -100,7 +123,7 @@
     }
   }
   .hero .tag { font-size: clamp(1.1rem, 2vw, 1.5rem); font-weight: 640; letter-spacing: -0.01em; }
-  .hero .tag em { font-style: normal; color: color-mix(in oklch, var(--ink) 45%, var(--paper)); }
+  .hero .tag em { font-style: normal; color: color-mix(in oklch, var(--ink) 65%, var(--paper)); }
 
   /* ================= 01 TWENTY STYLES ================= */
   .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
@@ -127,7 +150,7 @@
     will-change: font-variation-settings, letter-spacing; white-space: nowrap; user-select: none;
     overflow: hidden; padding: 0.06em 0;
   }
-  .furnace-meta { display: flex; justify-content: center; gap: clamp(1.6rem, 5vw, 4.5rem); margin-top: clamp(1.4rem, 3vw, 2.4rem); font-variant-numeric: tabular-nums; }
+  .furnace-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(0.7rem, 5vw, 4.5rem); margin-top: clamp(1.4rem, 3vw, 2.4rem); font-variant-numeric: tabular-nums; }
   .furnace-meta .m { text-align: center; }
   .furnace-meta .m output { display: block; font-size: clamp(1.4rem, 3vw, 2.6rem); font-weight: 800; }
   .furnace-ctl { max-width: 34rem; margin: clamp(1.8rem, 3.5vw, 2.8rem) auto 0; }
@@ -158,13 +181,13 @@
     width: 0.4rem; height: 1.5rem; border-radius: 0;
     background: var(--ink); border: none;
   }
-  input[type="range"]:focus-visible { outline: 2px solid var(--mint); outline-offset: 6px; }
+  input[type="range"]:focus-visible { outline-offset: 10px; }
   input[type="range"]:disabled { opacity: 0.35; }
 
   /* ================= 04 PLAYGROUND ================= */
   .stage {
     display: block; width: 100%; border: none; outline: none; background: none;
-    overflow-wrap: break-word; line-height: 1.05; min-height: 1.15em;
+    overflow-wrap: anywhere; white-space: pre-wrap; line-height: 1.05; min-height: 1.15em;
     color: inherit; caret-color: var(--ink);
     border-bottom: 1px solid var(--line); padding-bottom: 1.4rem;
   }
@@ -176,26 +199,31 @@
   }
   .preset:hover { box-shadow: inset 0 0 0 1px currentColor; }
   .preset[aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: none; }
+  .lab-status, .share-row { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem 1rem; margin-top: 1rem; font-size: 0.9rem; }
+  .lab-status { justify-content: space-between; }
+  #coverage { overflow-wrap: anywhere; font-weight: 650; color: #116044; }
+  #coverage.missing { color: #993405; }
+  .share-row label { display: inline-flex; gap: 0.45rem; align-items: center; cursor: pointer; }
+  .share-row input { width: 1rem; height: 1rem; accent-color: var(--ink); }
   .pillrow { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.8rem; }
   .pill { font-size: 0.8rem; font-weight: 700; padding: 0.55rem 1.15rem; background: none; box-shadow: inset 0 0 0 1px currentColor; }
   .pill[aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: none; }
   .pill.dice { background: var(--mint); color: var(--ink); box-shadow: none; }
   .pill.dice:active { transform: scale(0.94); }
   .css-out { display: flex; gap: 1.5rem; align-items: center; margin-top: 2rem; border: 1px solid var(--line); padding: 1.1rem 1.3rem; }
-  .css-out code { flex: 1; font-family: inherit; font-size: 0.84rem; line-height: 1.7; opacity: 0.7; white-space: pre-wrap; }
-  .css-out code .v { opacity: 1; font-weight: 650; }
+  .css-out code { flex: 1; font-family: inherit; font-size: 0.84rem; line-height: 1.7; opacity: 0.8; white-space: pre-wrap; overflow-wrap: anywhere; }
   .btn { font-size: 0.72rem; font-weight: 780; letter-spacing: 0.1em; text-transform: uppercase; background: var(--ink); color: var(--paper); padding: 0.65rem 1.3rem; flex: 0 0 auto; }
   .btn.mint { background: var(--mint); color: var(--ink); }
 
   /* ================= 05 POSTER MACHINE ================= */
   .pm-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(16rem, 0.85fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
   @media (max-width: 56rem) { .pm-grid { grid-template-columns: 1fr; } }
-  #poster-canvas { width: 100%; height: auto; display: block; box-shadow: 0 30px 80px oklch(0 0 0 / 0.5); }
+  #poster-canvas { width: 100%; height: auto; aspect-ratio: 1100 / 1466; display: block; box-shadow: 0 30px 80px oklch(0 0 0 / 0.5); }
   .pm-ctls { display: flex; flex-direction: column; gap: 1.5rem; position: sticky; top: 2rem; }
   .pm-ctls .row { display: flex; flex-wrap: wrap; gap: 0.55rem; }
   .pm-word { width: 100%; background: none; border: none; outline: none; color: inherit; font-family: inherit; font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 900; letter-spacing: -0.02em; border-bottom: 1px solid var(--line); padding: 0.4rem 0; font-variation-settings: "opsz" 40; }
   .pm-word:focus { border-color: var(--mint); }
-  .pm-note { opacity: 0.5; font-size: 0.85rem; line-height: 1.6; }
+  .pm-note { opacity: 0.72; font-size: 0.85rem; line-height: 1.6; }
   .pill.save { box-shadow: inset 0 0 0 1px var(--mint); color: var(--mint); }
 
   /* ================= 06 GLYPH FURNACE ================= */
@@ -210,7 +238,7 @@
   .gi-lines .l { position: absolute; left: 4%; right: 4%; height: 1px; background: color-mix(in oklch, var(--mint) 65%, transparent); }
   .s-white .gi-lines .l { background: color-mix(in oklch, var(--ink) 35%, transparent); }
   .gi-lines .l i { position: absolute; right: 0; top: -1.15rem; font-style: normal; font-size: 0.6rem; font-weight: 750; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.8; }
-  .gi-meta { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1rem; font-variant-numeric: tabular-nums; }
+  .gi-meta { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: space-between; align-items: baseline; margin-bottom: 1rem; font-variant-numeric: tabular-nums; }
   .gi-meta .cp { font-size: 0.82rem; font-weight: 750; letter-spacing: 0.1em; opacity: 0.7; }
   .gi-ctls { display: flex; flex-direction: column; gap: 0.8rem; }
   .gi-row { display: flex; gap: 0.55rem; flex-wrap: wrap; }
@@ -223,7 +251,7 @@
     border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
   }
   .gmap .grow button:hover { background: var(--mint); color: var(--ink); }
-  .gmap .grow button[aria-current] { background: var(--paper); color: var(--ink); }
+  .gmap .grow button[aria-current] { background: var(--ink); color: var(--paper); }
 
   /* ================= 07 SIZE LADDER ================= */
   .ladder-row { display: flex; align-items: baseline; gap: 2rem; padding: 0.85rem 0; border-bottom: 1px solid var(--line); }
@@ -248,15 +276,17 @@
   .info-table tr:first-child td { border-top: 1px solid var(--line); }
   .info-table td:last-child { text-align: right; font-weight: 700; }
   .info-head { font-size: clamp(1.5rem, 2.6vw, 2.2rem); font-weight: 800; letter-spacing: -0.015em; margin-bottom: 1.4rem; font-variation-settings: "opsz" 40; }
-  .gt-label { margin: 2.6rem 0 0.9rem; display: flex; justify-content: space-between; align-items: baseline; }
+  .gt-label { margin: 2.6rem 0 0.9rem; display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: space-between; align-items: baseline; }
+  .dep-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block: 1.4rem; }
+  #dep-copy { margin-left: auto; }
   .dep-scroll { overflow-x: auto; }
-  .dep-table { width: 100%; border-collapse: collapse; }
-  .dep-table td, .statstrip span { font-variant-numeric: tabular-nums; }
-  .dep-table td { padding: 1rem 1.4rem 1rem 0; border-bottom: 1px solid var(--line); font-size: clamp(1.05rem, 1.9vw, 1.5rem); font-weight: 600; white-space: nowrap; }
-  .dep-table tr:first-child td { border-top: 1px solid var(--line); }
-  .dep-table td:nth-child(2) { opacity: 0.5; font-weight: 450; }
-  .dep-table td:nth-child(3) { font-weight: 800; }
-  .dep-table td:last-child { text-align: right; padding-right: 0; }
+  .dep-table { width: 100%; border-collapse: collapse; font-size: clamp(1.05rem, 1.9vw, 1.5rem); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .statstrip span { font-variant-numeric: tabular-nums; }
+  .dep-table :is(td, th) { padding: 1rem 1.4rem 1rem 0; border-bottom: 1px solid var(--line); white-space: nowrap; text-align: left; }
+  .dep-table th { font-size: 0.72rem; letter-spacing: 0.11em; text-transform: uppercase; opacity: 0.75; }
+  .dep-table td:nth-child(2) { opacity: 0.72; font-weight: 450; }
+  .dep-table :is(td, th):nth-child(5) { text-align: right; }
+  .dep-table :is(td, th):last-child { text-align: right; padding-right: 0; }
   .status { font-size: 0.7rem; font-weight: 720; letter-spacing: 0.14em; text-transform: uppercase; padding: 0.35rem 0.8rem; background: var(--mint); }
   .status.ok { background: none; box-shadow: inset 0 0 0 1px var(--line); }
   .status.late { background: var(--ink); color: var(--paper); }
@@ -264,20 +294,28 @@
   .statstrip { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.6rem; }
   .statstrip span { font-size: clamp(0.95rem, 1.6vw, 1.25rem); font-weight: 640; padding: 0.55rem 1rem; box-shadow: inset 0 0 0 1px var(--line); white-space: nowrap; }
   @media (max-width: 48rem) {
-    .dep-table td { padding: 0.75rem 0.55rem 0.75rem 0; font-size: 0.92rem; }
-    .dep-table td:nth-child(2) { display: none; } /* flight number */
+    .dep-table { font-size: 0.92rem; }
+    .dep-table :is(td, th) { padding: 0.75rem 0.55rem 0.75rem 0; }
+    .dep-table :is(td, th):first-child { white-space: normal; }
+    .dep-table tr > :is(:nth-child(2), :nth-child(4)) { display: none; }
+    .dep-controls .pill { font-size: 0.77rem; padding: 0.55rem 0.75rem; }
+    #dep-copy { margin-left: 0; }
     .status { font-size: 0.62rem; padding: 0.3rem 0.6rem; }
     .statstrip span { font-size: 0.9rem; padding: 0.5rem 0.8rem; }
+  }
+  @media (max-width: 32rem) {
+    .dep-table tr > :last-child { display: none; }
+    .dep-table tr > :nth-child(5) { padding-right: 0; }
   }
 
   /* ================= 09 MATRIX ================= */
   .mx-scroll { overflow-x: auto; padding-bottom: 1rem; }
   .mx { display: grid; min-width: 46rem; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
-  .mx > div { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 0.7rem 0.9rem; }
+  .mx > * { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 0.7rem 0.9rem; }
   .mx .h { font-size: 0.68rem; font-weight: 750; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.6; display: flex; align-items: end; }
   .mx .rl { font-size: 0.68rem; font-weight: 750; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.6; display: flex; align-items: center; white-space: nowrap; }
   .mx .c { font-size: clamp(1.9rem, 3.2vw, 3rem); line-height: 1.15; text-align: center; cursor: copy; }
-  .mx .c:hover { background: var(--mint); color: var(--ink); }
+  .mx .c:is(:hover, :focus-visible) { background: var(--mint); color: var(--ink); outline-offset: -3px; }
   .mx-read { margin-top: 1rem; font-variant-numeric: tabular-nums; opacity: 0.7; min-height: 1.5em; }
 
   /* ================= 10 OPENTYPE SWITCHES ================= */
@@ -289,65 +327,88 @@
   .s-white .ft .tag { color: color-mix(in oklch, var(--mint) 40%, var(--ink)); }
   .ft p { font-size: 0.88rem; line-height: 1.55; opacity: 0.75; }
   .switch { display: inline-flex; align-items: center; gap: 0.7rem; cursor: pointer; font-size: 0.85rem; font-weight: 700; user-select: none; }
-  .switch input { display: none; }
+  .switch input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  .switch input:focus-visible + .knob { outline: 2px solid var(--ink); outline-offset: 3px; }
   .switch .knob { width: 2.6rem; height: 1.4rem; border-radius: 99px; background: color-mix(in oklch, currentColor 25%, transparent); position: relative; transition: background 0.2s; }
   .switch .knob::after { content: ""; position: absolute; top: 0.2rem; left: 0.2rem; width: 1rem; height: 1rem; border-radius: 50%; background: var(--paper); transition: translate 0.2s; }
-  .switch input:checked + .knob { background: var(--mint); }
-  .switch input:checked + .knob::after { translate: 1.2rem 0; background: var(--ink); }
+  .switch input:checked + .knob { background: var(--ink); }
+  .switch input:checked + .knob::after { translate: 1.2rem 0; background: var(--mint); }
 
   /* ================= 11 GET (mint) ================= */
   .get-head { font-size: clamp(3rem, 9vw, 8rem); font-weight: 1000; font-variation-settings: "opsz" 40; letter-spacing: -0.03em; line-height: 0.98; margin-bottom: clamp(2rem, 4vw, 3rem); }
   .snippet-box { background: var(--ink); color: var(--paper); padding: 1.5rem 1.7rem; display: flex; gap: 2rem; align-items: flex-start; }
   .snippet-box pre { flex: 1; font-family: inherit; font-size: 0.88rem; line-height: 1.85; white-space: pre; overflow-x: auto; opacity: 0.75; }
   .snippet-box pre .v { opacity: 1; font-weight: 650; color: var(--mint); }
+  .snippet-box .btn { --focus: var(--mint); }
+  @media (max-width: 40rem) {
+    .css-out, .snippet-box { flex-direction: column; align-items: stretch; gap: 1rem; padding: 1rem; }
+    .snippet-box pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .snippet-box .btn, .css-out .btn { align-self: flex-start; }
+  }
+  .download-intro { max-width: 61ch; margin: -1rem 0 1.75rem; line-height: 1.65; }
+  .download-options { margin: 1.6rem 0 2.25rem; }
+  .download-options summary { cursor: pointer; font-weight: 650; }
+  .download-options .download-row { margin-top: 1rem; }
   .download-row { display: flex; flex-wrap: wrap; gap: 0.65rem; margin: 0 0 1rem; }
   .download-row .btn { display: inline-block; text-decoration: none; }
   .download-row .primary { background: var(--paper); color: var(--ink); }
   .famline { display: flex; flex-wrap: wrap; gap: 0.4rem 1.8rem; align-items: baseline; margin-top: 2rem; }
-  .famline span { cursor: copy; font-size: clamp(1.2rem, 2.2vw, 1.7rem); }
-  .famline span:hover { background: var(--ink); color: var(--mint); }
+  .famline button { cursor: copy; font-size: clamp(1.2rem, 2.2vw, 1.7rem); }
+  .famline button:hover { background: var(--ink); color: var(--mint); }
   .footer { display: flex; flex-wrap: wrap; gap: 0.5rem 3rem; font-size: 0.8rem; opacity: 0.75; padding-top: clamp(3rem, 6vw, 5rem); }
   .footer .mark { font-weight: 1000; opacity: 1; }
   .footer span:last-child { margin-left: auto; }
 
   @media (prefers-reduced-motion: no-preference) {
-    .reveal { opacity: 0; transform: translateY(12px); transition: opacity 0.55s ease-out, transform 0.55s ease-out; }
-    .reveal.in { opacity: 1; transform: none; }
+    .reveal.in { animation: reveal 0.5s ease-out; }
+    @keyframes reveal { from { opacity: 0; transform: translateY(12px); } }
+    .reveal:focus-within { animation: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #toast, .chip, .switch .knob, .switch .knob::after { transition: none; }
   }
 </style>
+<noscript><style>
+  .interactive, .hero nav a[href="#playground"], .dep-controls, #copy-snippet { display: none; }
+</style></noscript>
 </head>
 <body>
 
 <!-- ================= HERO (white) ================= -->
 <section class="s-white hero">
-  <div class="bar micro">
-    <span>Waka Sans</span><span>Type specimen</span>
-    <span class="right">v 1.0.2 · OFL · 20 styles</span>
-  </div>
+  <header class="bar micro">
+    <span>Waka Sans</span><span class="release">v 1.0.3 · OFL · 20 styles</span>
+    <nav aria-label="Specimen">
+      <a href="#playground">Playground</a>
+      <a href="compare.html">Compare</a>
+      <a href="#download">Formats</a>
+      <a class="btn" href="WakaSans-1.0.3.zip" download>Download ↓</a>
+    </nav>
+  </header>
   <div class="hero-mid">
-    <div class="hero-word">Waka Sans</div>
-    <span class="tag">Compact. Tight. Volcanic. <em>— a geometric sans raised on Azorean basalt.</em></span>
+    <h1 class="hero-word">Waka Sans</h1>
+    <span class="tag">Compact. Tight. Volcanic. <em>A geometric sans raised on Azorean basalt.</em></span>
   </div>
 </section>
 
 <!-- ================= 01 TWENTY STYLES (black) ================= -->
-<section class="s-black">
+<section class="interactive s-black">
   <div class="wrap">
-    <div class="sec-head micro reveal"><span class="no">01</span><span>Twenty styles</span><span>hover → preview · click → copy</span></div>
+    <div class="sec-head micro reveal"><span class="no">01</span><h2>Twenty styles</h2><span>hover → preview · click → copy</span></div>
     <div class="wall reveal" id="wall"></div>
     <div class="wall-view reveal">
       <div>
         <div class="wv-word" id="wv-word">Basalto</div>
-        <div class="wv-tag micro" id="wv-tag">Bold 700 — roman</div>
+        <div class="wv-tag micro" id="wv-tag">Bold 700 · roman</div>
       </div>
     </div>
   </div>
 </section>
 
 <!-- ================= 02 FURNACE (white) ================= -->
-<section class="s-white" id="furnace">
+<section class="interactive s-white" id="furnace">
   <div class="wrap">
-    <div class="sec-head micro reveal"><span class="no">02</span><span>The furnace</span><span>one slider feeds the fire</span></div>
+    <div class="sec-head micro reveal"><span class="no">02</span><h2>The furnace</h2><span>one slider feeds the fire</span></div>
     <div class="furnace-word reveal" id="fword">MAGMA</div>
     <div class="furnace-meta reveal">
       <div class="m"><span class="micro" style="opacity:0.55">weight</span><output id="f-wght">0100</output></div>
@@ -362,38 +423,42 @@
 </section>
 
 <!-- ================= 03 SEISMOGRAPH (mint) ================= -->
-<section class="s-mint">
+<section class="interactive s-mint">
   <div class="wrap">
-    <div class="sec-head micro reveal"><span class="no">03</span><span>Seismograph</span><span>every letter is its own weight</span></div>
+    <div class="sec-head micro reveal"><span class="no">03</span><h2>Seismograph</h2><span>every letter is its own weight</span></div>
   </div>
   <div class="wave-stage">
     <div class="wave-word" id="wave-word" aria-label="Atlântico"></div>
   </div>
   <div class="wrap wave-ctls reveal">
-    <div class="ctl"><div class="ctl-head"><span class="micro">Amplitude</span><output id="wave-amp-out">450</output></div>
+    <div class="ctl"><div class="ctl-head"><label class="micro" for="wave-amp">Amplitude</label><output id="wave-amp-out">450</output></div>
       <input type="range" id="wave-amp" min="0" max="450" value="450" step="10"></div>
-    <div class="ctl"><div class="ctl-head"><span class="micro">Frequency</span><output id="wave-spd-out">1.6</output></div>
+    <div class="ctl"><div class="ctl-head"><label class="micro" for="wave-spd">Frequency</label><output id="wave-spd-out">1.6</output></div>
       <input type="range" id="wave-spd" min="0.2" max="5" value="1.6" step="0.1"></div>
     <button class="pill" id="wave-pause" aria-pressed="false">freeze</button>
   </div>
 </section>
 
 <!-- ================= 04 PLAYGROUND (white) ================= -->
-<section class="s-white">
+<section class="interactive s-white" id="playground">
   <div class="wrap">
-    <div class="sec-head micro reveal"><span class="no">04</span><span>Playground</span><span>type · drag · roll</span></div>
+    <div class="sec-head micro reveal"><span class="no">04</span><h2>Playground</h2><span>type · drag · roll</span></div>
     <div class="presetrow reveal" id="lab-presets"></div>
-    <div class="stage reveal" id="lab-stage" contenteditable="true" spellcheck="false">Basalto</div>
+    <div class="stage reveal" id="lab-stage" contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="Playground text" aria-describedby="coverage" spellcheck="false">Basalto</div>
+    <div class="lab-status">
+      <span>Type or paste text to check font coverage.</span>
+      <span id="coverage" role="status"></span>
+    </div>
     <div class="ctl-row reveal">
-      <div class="ctl"><div class="ctl-head"><span class="micro">Weight</span><output id="o-wght">840</output></div>
+      <div class="ctl"><div class="ctl-head"><label class="micro" for="i-wght">Weight</label><output id="o-wght">840</output></div>
         <input type="range" id="i-wght" min="100" max="1000" value="840" step="1"></div>
-      <div class="ctl"><div class="ctl-head"><span class="micro">Optical</span><output id="o-opsz">40</output></div>
+      <div class="ctl"><div class="ctl-head"><label class="micro" for="i-opsz">Optical</label><output id="o-opsz">40</output></div>
         <input type="range" id="i-opsz" min="9" max="40" value="40" step="0.5"></div>
-      <div class="ctl"><div class="ctl-head"><span class="micro">Size</span><output id="o-size">110</output></div>
-        <input type="range" id="i-size" min="14" max="280" value="110" step="1"></div>
-      <div class="ctl"><div class="ctl-head"><span class="micro">Tracking</span><output id="o-track">-0.02</output></div>
+      <div class="ctl"><div class="ctl-head"><label class="micro" for="i-size">Size</label><output id="o-size">110</output></div>
+        <input type="range" id="i-size" min="12" max="280" value="110" step="1"></div>
+      <div class="ctl"><div class="ctl-head"><label class="micro" for="i-track">Tracking</label><output id="o-track">-0.02</output></div>
         <input type="range" id="i-track" min="-0.08" max="0.2" value="-0.02" step="0.005"></div>
-      <div class="ctl"><div class="ctl-head"><span class="micro">Leading</span><output id="o-lead">1.05</output></div>
+      <div class="ctl"><div class="ctl-head"><label class="micro" for="i-lead">Leading</label><output id="o-lead">1.05</output></div>
         <input type="range" id="i-lead" min="0.85" max="1.9" value="1.05" step="0.05"></div>
     </div>
     <div class="pillrow reveal">
@@ -405,23 +470,28 @@
       <button class="pill" id="t-frac" aria-pressed="false">fractions ½</button>
       <button class="pill" id="t-ordn" aria-pressed="false">ordinals 1a</button>
       <button class="pill" id="t-sups" aria-pressed="false">superiors ¹</button>
+      <button class="pill" id="t-dlig" aria-pressed="false">arrow shortcuts</button>
       <button class="pill dice" id="t-dice">Surprise me</button>
     </div>
     <div class="css-out reveal">
       <code id="lab-css"></code>
       <button class="btn" id="lab-copy">Copy CSS</button>
     </div>
+    <div class="share-row">
+      <button class="pill" id="lab-share">Copy preview link</button>
+      <label><input id="lab-include-text" type="checkbox" autocomplete="off"> Include my text in the link</label>
+    </div>
   </div>
 </section>
 
 <!-- ================= 05 POSTER MACHINE (black) ================= -->
-<section class="s-black">
+<section class="interactive s-black">
   <div class="wrap">
-    <div class="sec-head micro reveal"><span class="no">05</span><span>Poster machine</span><span>fifteen layouts · four palettes · PNG export</span></div>
+    <div class="sec-head micro reveal"><span class="no">05</span><h2>Poster machine</h2><span>fifteen layouts · four palettes · PNG export</span></div>
     <div class="pm-grid reveal">
-      <canvas id="poster-canvas" width="1100" height="1466" aria-label="Generated poster"></canvas>
+      <canvas id="poster-canvas" width="1" height="1" aria-label="Generated poster"></canvas>
       <div class="pm-ctls">
-        <input class="pm-word" id="pm-word" value="CALDEIRA" spellcheck="false" aria-label="Poster word">
+        <input class="pm-word" id="pm-word" maxlength="60" value="CALDEIRA" spellcheck="false" aria-label="Poster word">
         <div class="row">
           <button class="pill" id="pm-comp">layout ↻</button>
           <button class="pill" id="pm-pal">palette ↻</button>
@@ -429,18 +499,18 @@
           <button class="pill dice" id="pm-shuffle">shuffle all</button>
         </div>
         <div class="row">
-          <button class="pill save" id="pm-save">↓ download PNG</button>
+          <button class="pill save" id="pm-save">↓ Download PNG · 2200 × 2932</button>
         </div>
-        <p class="pm-note" id="pm-note">Fifteen generative layouts, set live in Waka Sans on a canvas — weights 100→1000, roman and italic, no images. Shuffle until it sings.</p>
+        <p class="pm-note" id="pm-note">Fifteen layouts in Waka Sans, from Thin to Ultra. Shuffle until it sings.</p>
       </div>
     </div>
   </div>
 </section>
 
 <!-- ================= 06 GLYPH FURNACE (white) ================= -->
-<section class="s-white">
+<section class="interactive s-white">
   <div class="wrap">
-    <div class="sec-head micro reveal"><span class="no">06</span><span>Glyph furnace</span><span>403 characters · click any cell</span></div>
+    <div class="sec-head micro reveal"><span class="no">06</span><h2>Glyph furnace</h2><span><span id="glyph-count"></span> characters · use arrow keys or click</span></div>
     <div class="gi-grid reveal">
       <div class="gi-panel">
         <div class="gi-view">
@@ -451,7 +521,7 @@
           </div></div>
           <div class="gi-glyph" id="gi-glyph">g</div>
         </div>
-        <div class="gi-meta"><span class="cp" id="gi-cp">U+0067 · g</span><span class="micro" style="opacity:0.5" id="gi-w">wght 700</span></div>
+        <div class="gi-meta"><span role="status" class="cp" id="gi-cp">U+0067 · g</span><span class="micro" style="opacity:0.5" id="gi-w">wght 700</span></div>
         <div class="gi-ctls">
           <input type="range" id="gi-wght" min="100" max="1000" value="700" step="1" aria-label="Inspector weight">
           <div class="gi-row">
@@ -466,9 +536,9 @@
 </section>
 
 <!-- ================= 07 SIZES (black) ================= -->
-<section class="s-black">
+<section class="interactive s-black">
   <div class="wrap">
-    <div class="sec-head micro reveal"><span class="no">07</span><span>Text sizes</span><span>opsz auto — same file</span></div>
+    <div class="sec-head micro reveal"><span class="no">07</span><h2>Text sizes</h2><span>opsz auto · same file</span></div>
     <div class="reveal" id="sizes"></div>
   </div>
 </section>
@@ -476,7 +546,7 @@
 <!-- ================= 08 NUMBERS & INFO (white) ================= -->
 <section class="s-white">
   <div class="wrap">
-    <div class="sec-head micro reveal"><span class="no">08</span><span>Numerals &amp; typeface info</span><span>island data</span></div>
+    <div class="sec-head micro reveal"><span class="no">08</span><h2>Numerals &amp; typeface info</h2><span>island data</span></div>
     <div class="num-grid2 reveal">
       <div class="bignums copyable" data-css='font-family: "Waka Sans", sans-serif;&#10;letter-spacing: -0.01em;&#10;font-variation-settings: "opsz" 40;'>
         <span class="w7">2.351 m ↑</span>
@@ -484,32 +554,43 @@
         <span class="w2">1.432 km²</span>
       </div>
       <div>
-        <div class="info-head">Waka Sans — typeface info</div>
+        <div class="info-head">Waka Sans typeface info</div>
         <table class="info-table">
           <tr><td>Capital height</td><td>700</td></tr>
           <tr><td>x-height</td><td>526</td></tr>
           <tr><td>Units per em</td><td>1000</td></tr>
-          <tr><td>Weight axis</td><td>100 – 1000</td></tr>
-          <tr><td>Optical axis</td><td>9 – 40</td></tr>
+          <tr><td>Weight axis</td><td>100 to 1000</td></tr>
+          <tr><td>Optical axis</td><td>9 to 40</td></tr>
           <tr><td>Styles</td><td>20 + variable</td></tr>
-          <tr><td>Characters</td><td>403</td></tr>
+          <tr><td>Characters</td><td id="info-count">409</td></tr>
           <tr><td>Licence</td><td>OFL 1.1</td></tr>
         </table>
       </div>
     </div>
     <div class="reveal" style="margin-top:clamp(3rem,6vw,5rem)">
-      <div class="gt-label micro"><span>Numbers at work — inter-island departures</span><span style="opacity:0.4">Waka Sans SemiBold · figures</span></div>
-      <div class="dep-scroll"><table class="dep-table">
-        <tr><td>Ponta Delgada</td><td>WK 041</td><td>06:45</td><td>Gate W1</td><td><span class="status">Boarding</span></td></tr>
-        <tr><td>Horta</td><td>WK 118</td><td>09:10</td><td>Gate B4</td><td><span class="status ok">On time</span></td></tr>
-        <tr><td>Madalena do Pico</td><td>WK 235</td><td>11:20</td><td>Gate C2</td><td><span class="status">Boarding</span></td></tr>
-        <tr><td>Angra do Heroísmo</td><td>WK 007</td><td>14:05</td><td>Gate A7</td><td><span class="status late">Delayed</span></td></tr>
-        <tr><td>Vila do Corvo</td><td>WK 390</td><td>17:50</td><td>Gate D1</td><td><span class="status ok">On time</span></td></tr>
+      <div class="gt-label micro"><span id="dep-title">Sample island departures</span><span>Waka Sans SemiBold</span></div>
+      <div class="dep-controls" role="group" aria-label="Timetable settings">
+        <button id="dep-pt" class="pill" aria-pressed="false" lang="pt">Português</button>
+        <button id="dep-long" class="pill" aria-pressed="false">Long names</button>
+        <button id="dep-tnum" class="pill" aria-pressed="true">Tabular figures</button>
+        <button id="dep-small" class="pill" aria-pressed="false">Small type</button>
+        <button id="dep-next" class="pill dice">Next flights ↻</button>
+        <button id="dep-copy" class="btn">Copy CSS</button>
+      </div>
+      <div class="dep-scroll"><table class="dep-table" id="dep-table" aria-label="Sample island departures">
+        <thead><tr><th>Destination</th><th>Flight</th><th>Time</th><th>Gate</th><th>Fare</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr data-island="São Miguel"><td>Ponta Delgada</td><td>WK 041</td><td>06:45</td><td>W1</td><td>€58.00</td><td><span class="status">Boarding</span></td></tr>
+          <tr data-island="Faial"><td>Horta</td><td>WK 118</td><td>09:10</td><td>B4</td><td>€81.00</td><td><span class="status ok">On time</span></td></tr>
+          <tr data-island="Pico"><td>Madalena do Pico</td><td>WK 235</td><td>11:20</td><td>C2</td><td>€95.00</td><td><span class="status">Boarding</span></td></tr>
+          <tr data-island="Terceira"><td>Angra do Heroísmo</td><td>WK 007</td><td>14:05</td><td>A7</td><td>€66.00</td><td><span class="status late">Delayed</span></td></tr>
+          <tr data-island="Corvo"><td>Vila do Corvo</td><td>WK 390</td><td>17:50</td><td>D1</td><td>€70.00</td><td><span class="status ok">On time</span></td></tr>
+        </tbody>
       </table></div>
       <div class="statstrip">
         <span style="font-feature-settings:'frac' 1">1/2 · 1/4 · 3/4</span>
         <span style="font-feature-settings:'ordn' 1">No 1a 2o 3a</span>
-        <span>38,7°N — 25,7°W</span>
+        <span>38,7°N · 25,7°W</span>
         <span>+351 296 000 000</span>
         <span>1957/58 ©</span>
         <span>9 ilhas · 245.000</span>
@@ -521,29 +602,29 @@
 </section>
 
 <!-- ================= 09 MATRIX (black) ================= -->
-<section class="s-black">
+<section class="interactive s-black">
   <div class="wrap">
-    <div class="sec-head micro reveal"><span class="no">09</span><span>Weight × Optical</span><span>the whole design space · click → copy</span></div>
+    <div class="sec-head micro reveal"><span class="no">09</span><h2>Weight × Optical</h2><span>the whole design space · click → copy</span></div>
     <div class="mx-scroll reveal"><div class="mx" id="mx"></div></div>
     <div class="mx-read micro reveal" id="mx-read">hover a cell to read its coordinates</div>
   </div>
 </section>
 
 <!-- ================= 10 OPENTYPE SWITCHES (white) ================= -->
-<section class="s-white">
+<section class="interactive s-white">
   <div class="wrap">
-    <div class="sec-head micro reveal"><span class="no">10</span><span>OpenType switches</span><span>flip them live</span></div>
+    <div class="sec-head micro reveal"><span class="no">10</span><h2>OpenType switches</h2><span>flip them live</span></div>
     <div class="ft-grid reveal">
-      <div class="ft"><div class="hd"><span class="tag">frac</span><label class="switch"><input type="checkbox" data-feat="frac"><span class="knob"></span></label></div>
+      <div class="ft"><div class="hd"><span class="tag">frac</span><label class="switch"><input type="checkbox" data-feat="frac" aria-label="Fractions"><span class="knob"></span></label></div>
         <div class="demo">1/2 chávena + 3/4 de mel</div>
-        <p>Plain digits around a slash compose into real fractions — ½, ¼, ¾.</p></div>
-      <div class="ft"><div class="hd"><span class="tag">ordn</span><label class="switch"><input type="checkbox" data-feat="ordn"><span class="knob"></span></label></div>
+        <p>The three supported fractions are 1/2, 1/4 and 3/4. See them become ½, ¼ and ¾.</p></div>
+      <div class="ft"><div class="hd"><span class="tag">ordn</span><label class="switch"><input type="checkbox" data-feat="ordn" aria-label="Ordinals"><span class="knob"></span></label></div>
         <div class="demo">1a edição, 2o volume</div>
         <p>Portuguese and Spanish ordinals raise their a and o automatically.</p></div>
-      <div class="ft"><div class="hd"><span class="tag">sups</span><label class="switch"><input type="checkbox" data-feat="sups"><span class="knob"></span></label></div>
-        <div class="demo">E = mc2 · km2 · x3</div>
-        <p>True superior figures for exponents and footnote markers — drawn, not scaled.</p></div>
-      <div class="ft"><div class="hd"><span class="tag">tnum</span><label class="switch"><input type="checkbox" data-feat="tnum"><span class="knob"></span></label></div>
+      <div class="ft"><div class="hd"><span class="tag">sups</span><label class="switch"><input type="checkbox" data-feat="sups" aria-label="Superior figures"><span class="knob"></span></label></div>
+        <div class="demo">E = mc2 · km2 · x9</div>
+        <p>Raise any digit from 0 to 9 for exponents and footnote markers.</p></div>
+      <div class="ft"><div class="hd"><span class="tag">tnum</span><label class="switch"><input type="checkbox" data-feat="tnum" aria-label="Tabular figures"><span class="knob"></span></label></div>
         <div class="demo tnum-demo">11.111,11<br>90.807,64</div>
         <p>Tabular figures share one width, so columns of numbers stack clean.</p></div>
     </div>
@@ -551,18 +632,28 @@
 </section>
 
 <!-- ================= 11 GET (mint) ================= -->
-<section class="s-mint">
+<section class="s-mint" id="download">
   <div class="wrap">
-    <div class="sec-head micro reveal"><span class="no">11</span><span>Use it</span><span>variable · TTF · OTF · WOFF2</span></div>
+    <div class="sec-head micro reveal"><span class="no">11</span><h2>Use it</h2><span>variable · TTF · OTF · WOFF2</span></div>
     <div class="get-head reveal">Get Waka Sans.</div>
-    <p class="reveal" style="max-width:56ch;margin:-1rem 0 2.5rem;font-size:1.05rem;line-height:1.65;opacity:0.85">Waka Sans grew from the open-source <a href="https://github.com/googlefonts/dm-fonts">DM Sans</a> — rebuilt letterforms, its own spacing and figures — and ships under the SIL Open Font License for print, web and everything Atlantic.</p>
-    <div class="download-row reveal" aria-label="Font downloads">
-      <a class="btn primary" href="WakaSans-1.0.2.zip" download>Download complete family</a>
-      <a class="btn" href="fonts/variable/WakaSans%5Bopsz,wght%5D.ttf?v=1.0.2" download>Variable TTF</a>
-      <a class="btn" href="fonts/variable/WakaSans-Italic%5Bopsz,wght%5D.ttf?v=1.0.2" download>Variable italic TTF</a>
-      <a class="btn" href="fonts/webfonts/WakaSans%5Bopsz,wght%5D.woff2?v=1.0.2" download>Web WOFF2</a>
-      <a class="btn" href="fonts/webfonts/WakaSans-Italic%5Bopsz,wght%5D.woff2?v=1.0.2" download>Web italic WOFF2</a>
+    <p class="download-intro">Waka Sans grew from <a href="https://github.com/googlefonts/dm-fonts">DM Sans</a> with rebuilt letterforms, closer spacing and new figures. For desktop use, install just one set. Choose Variable for both axes or static TTF or OTF for older apps. For a site, use the Web kit with CSS.</p>
+    <div class="download-row" role="group" aria-label="Font downloads">
+      <a class="btn primary" href="WakaSans-1.0.3-Variable.zip" download>Variable TTF</a>
+      <a class="btn" href="WakaSans-1.0.3-TTF.zip" download>Static TTF</a>
+      <a class="btn" href="WakaSans-1.0.3-OTF.zip" download>Static OTF</a>
+      <a class="btn" href="WakaSans-1.0.3-Web.zip" download>Web kit</a>
+      <a class="btn" href="WakaSans-1.0.3.zip" download>Download complete family</a>
     </div>
+    <details class="download-options">
+      <summary>Individual files and checksums</summary>
+      <div class="download-row">
+        <a class="btn" href="fonts/variable/WakaSans%5Bopsz,wght%5D.ttf?v=1.0.3" download>Variable TTF</a>
+        <a class="btn" href="fonts/variable/WakaSans-Italic%5Bopsz,wght%5D.ttf?v=1.0.3" download>Variable italic TTF</a>
+        <a class="btn" href="fonts/webfonts/WakaSans%5Bopsz,wght%5D.woff2?v=1.0.3" download>Web WOFF2</a>
+        <a class="btn" href="fonts/webfonts/WakaSans-Italic%5Bopsz,wght%5D.woff2?v=1.0.3" download>Web italic WOFF2</a>
+        <a class="btn" href="SHA256SUMS" download>SHA256 checksums</a>
+      </div>
+    </details>
     <div class="snippet-box reveal">
       <pre id="snippet">@font-face {
   font-family: <span class="v">"Waka Sans"</span>;
@@ -583,7 +674,7 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
     </div>
     <div class="famline reveal" id="famline"></div>
     <div class="footer reveal">
-      <span><span class="mark">Waka Sans</span> v1.0.2</span>
+      <span><span class="mark">Waka Sans</span> v1.0.3</span>
       <span>Free to use, modify &amp; redistribute under the <a href="OFL.txt">SIL Open Font License 1.1</a></span>
       <span><a href="compare.html">Compare with DM Sans →</a></span>
     </div>
@@ -592,11 +683,13 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
 
 <div id="toast" role="status"></div>
 
+<script src="glyph-data.js?v=1.0.3"></script>
+<script src="glyphs.js?v=1.0.3"></script>
 <script>
 (function () {
   "use strict";
   const gid = (id) => document.getElementById(id);
-  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
   /* ---------- toast + copy ---------- */
   const toastEl = gid("toast");
@@ -608,15 +701,17 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
     toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1700);
   }
   function copy(text, label) {
-    const done = () => toast("Copied — " + label);
+    const done = () => toast("Copied " + label);
     const fallback = () => {
       const t = document.createElement("textarea");
+      const focus = document.activeElement;
       t.value = text; t.style.cssText = "position:fixed;opacity:0";
       document.body.appendChild(t); t.select();
-      try { document.execCommand("copy"); done(); } catch (e) { toast("Copy failed"); }
+      try { document.execCommand("copy") ? done() : toast("Copy failed"); } catch (e) { toast("Copy failed"); }
       t.remove();
+      focus?.focus({ preventScroll: true });
     };
-    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, fallback);
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, fallback);
     else fallback();
   }
   document.querySelectorAll(".copyable").forEach((el) => {
@@ -630,22 +725,14 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
     el.appendChild(chip);
   });
 
-  /* ---------- visibility-gated rAF helper ---------- */
-  function loopWhileVisible(el, fn) {
-    let raf = null, last = performance.now();
-    const tick = (now) => { fn(now / 1000, (now - last) / 1000); last = now; raf = requestAnimationFrame(tick); };
-    new IntersectionObserver((es) => es.forEach((e) => {
-      if (e.isIntersecting && raf === null) { last = performance.now(); raf = requestAnimationFrame(tick); }
-      else if (!e.isIntersecting && raf !== null) { cancelAnimationFrame(raf); raf = null; }
-    })).observe(el);
-  }
-
   function paintRange(el) {
     const p = ((+el.value - +el.min) / (+el.max - +el.min)) * 100;
     el.style.background = "linear-gradient(to right, var(--ink) " + p +
       "%, color-mix(in oklch, var(--ink) 15%, transparent) " + p + "%)";
   }
   const on = (b) => b.getAttribute("aria-pressed") === "true";
+  const toggle = (b) => b.setAttribute("aria-pressed", String(!on(b)));
+  const cssText = (values) => Object.entries(values).map(([k, v]) => k + ": " + v + ";").join("\n");
 
   /* ---------- 01 twenty styles ---------- */
   const WEIGHTS = [[100, "Thin"], [200, "ExtraLight"], [300, "Light"], [400, "Regular"], [500, "Medium"],
@@ -654,12 +741,13 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
   WEIGHTS.forEach(([w, n]) => [false, true].forEach((it) => {
     const cell = document.createElement("button");
     cell.className = "wall-cell";
+    cell.setAttribute("aria-label", "Copy " + n + (it ? " italic " : " ") + w + " CSS");
     cell.innerHTML = '<span class="wc-sample" style="font-weight:' + w + (it ? ";font-style:italic" : "") + '">Aa</span>' +
       '<span class="wc-meta"><span>' + n + (it ? " Italic" : "") + "</span><span>" + w + "</span></span>";
     const show = () => {
       wvWord.style.fontWeight = w;
       wvWord.style.fontStyle = it ? "italic" : "normal";
-      wvTag.textContent = n + " " + w + " — " + (it ? "italic" : "roman");
+      wvTag.textContent = n + " " + w + " · " + (it ? "italic" : "roman");
     };
     cell.addEventListener("pointerenter", show);
     cell.addEventListener("focus", show);
@@ -693,28 +781,44 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
     return s;
   });
   const waveAmp = gid("wave-amp"), waveSpd = gid("wave-spd"), wavePause = gid("wave-pause");
-  waveAmp.addEventListener("input", () => { gid("wave-amp-out").textContent = waveAmp.value; paintRange(waveAmp); });
-  waveSpd.addEventListener("input", () => { gid("wave-spd-out").textContent = waveSpd.value; paintRange(waveSpd); });
-  wavePause.addEventListener("click", () => wavePause.setAttribute("aria-pressed", String(!on(wavePause))));
-  paintRange(waveAmp); paintRange(waveSpd);
-  let wavePhase = 0;
-  loopWhileVisible(waveWord, (t, dt) => {
-    if (!on(wavePause) && !reduceMotion) wavePhase += dt * +waveSpd.value;
+  let wavePhase = 0, waveFrame = null, lastWave = 0, waveVisible = false;
+  function paintWave() {
     waveLetters.forEach((el, i) => {
       const w = 550 + +waveAmp.value * Math.sin(wavePhase * 2 + i * 0.62);
       el.style.fontVariationSettings = '"wght" ' + w.toFixed(0) + ', "opsz" 40';
     });
-  });
-  if (reduceMotion) waveLetters.forEach((el, i) => {
-    el.style.fontVariationSettings = '"wght" ' + (100 + Math.round(900 * i / (waveLetters.length - 1))) + ', "opsz" 40';
-  });
+  }
+  function tickWave(now) {
+    wavePhase += (now - lastWave) / 1000 * +waveSpd.value;
+    lastWave = now;
+    paintWave();
+    waveFrame = requestAnimationFrame(tickWave);
+  }
+  function syncWave() {
+    if (waveFrame !== null) cancelAnimationFrame(waveFrame);
+    waveFrame = null;
+    wavePause.disabled = waveSpd.disabled = reduceMotion.matches;
+    if (waveVisible && !document.hidden && !reduceMotion.matches && !on(wavePause) && +waveAmp.value) {
+      lastWave = performance.now();
+      waveFrame = requestAnimationFrame(tickWave);
+    } else paintWave();
+  }
+  waveAmp.addEventListener("input", () => { gid("wave-amp-out").textContent = waveAmp.value; paintRange(waveAmp); syncWave(); });
+  waveSpd.addEventListener("input", () => { gid("wave-spd-out").textContent = waveSpd.value; paintRange(waveSpd); });
+  wavePause.addEventListener("click", () => { toggle(wavePause); syncWave(); });
+  reduceMotion.addEventListener("change", syncWave);
+  document.addEventListener("visibilitychange", syncWave);
+  paintRange(waveAmp); paintRange(waveSpd);
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => { waveVisible = entry.isIntersecting; syncWave(); }).observe(waveWord);
+  } else syncWave();
 
   /* ---------- 04 playground ---------- */
   const stage = gid("lab-stage");
   const ins = { wght: gid("i-wght"), opsz: gid("i-opsz"), size: gid("i-size"), track: gid("i-track"), lead: gid("i-lead") };
   const outs = { wght: gid("o-wght"), opsz: gid("o-opsz"), size: gid("o-size"), track: gid("o-track"), lead: gid("o-lead") };
   const tog = {};
-  ["italic", "auto", "caps", "center", "tnum", "frac", "ordn", "sups"].forEach((k) => { tog[k] = gid("t-" + k); });
+  ["italic", "auto", "caps", "center", "tnum", "frac", "ordn", "sups", "dlig"].forEach((k) => { tog[k] = gid("t-" + k); });
   const labCss = gid("lab-css");
   let labPlain = "";
 
@@ -722,39 +826,54 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
     const w = ins.wght.value, o = ins.opsz.value, s = ins.size.value, t = ins.track.value, l = ins.lead.value;
     const auto = on(tog.auto);
     const varSet = auto ? '"wght" ' + w : '"wght" ' + w + ', "opsz" ' + o;
-    const feats = [["tnum", '"tnum" 1'], ["frac", '"frac" 1'], ["ordn", '"ordn" 1'], ["sups", '"sups" 1']]
-      .filter(([k]) => on(tog[k])).map(([, v]) => v).join(", ");
-    Object.assign(stage.style, {
-      fontVariationSettings: varSet,
-      fontOpticalSizing: auto ? "auto" : "none",
-      fontSize: s + "px",
-      letterSpacing: t + "em",
-      lineHeight: l,
-      fontStyle: on(tog.italic) ? "italic" : "normal",
-      textTransform: on(tog.caps) ? "uppercase" : "none",
-      textAlign: on(tog.center) ? "center" : "left",
-      fontFeatureSettings: feats,
-    });
+    const feats = ["tnum", "frac", "ordn", "sups", "dlig"]
+      .filter(k => on(tog[k])).map(k => '"' + k + '" 1').join(", ");
+    // Use one declaration list for both the live preview and the clipboard.
+    const styles = {
+      "font-family": '"Waka Sans", sans-serif',
+      "font-size": s + "px",
+      "font-variation-settings": varSet,
+      "font-optical-sizing": auto ? "auto" : "none",
+      "font-style": on(tog.italic) ? "italic" : "normal",
+      "text-transform": on(tog.caps) ? "uppercase" : "none",
+      "text-align": on(tog.center) ? "center" : "left",
+      "font-feature-settings": feats || "normal",
+      "letter-spacing": t + "em",
+      "line-height": l,
+    };
+    labPlain = cssText(styles);
+    stage.style.cssText = labPlain;
+    labCss.textContent = labPlain;
     outs.wght.textContent = w;
     outs.opsz.textContent = auto ? "auto" : o;
     outs.size.textContent = s;
     outs.track.textContent = (+t).toFixed(3).replace(/0+$/, "").replace(/\.$/, "");
     outs.lead.textContent = (+l).toFixed(2);
     ins.opsz.disabled = auto;
-    const lines = [["font-family", '"Waka Sans", sans-serif'], ["font-variation-settings", varSet]];
-    if (auto) lines.push(["font-optical-sizing", "auto"]);
-    if (on(tog.italic)) lines.push(["font-style", "italic"]);
-    if (on(tog.caps)) lines.push(["text-transform", "uppercase"]);
-    if (feats) lines.push(["font-feature-settings", feats]);
-    if (+t !== 0) lines.push(["letter-spacing", t + "em"]);
-    lines.push(["line-height", l]);
-    labPlain = lines.map(([k, v]) => k + ": " + v + ";").join("\n");
-    labCss.innerHTML = lines.map(([k, v]) => k + ': <span class="v">' + v + "</span>;").join("\n");
     Object.values(ins).forEach(paintRange);
   }
-  Object.values(ins).forEach((el) => el.addEventListener("input", labApply));
+  function checkCoverage() {
+    const coverage = gid("coverage");
+    if (!window.WakaGlyphs) { coverage.textContent = "Character list unavailable"; return; }
+    const text = stage.textContent;
+    const missing = WakaGlyphs.unsupported(text);
+    coverage.classList.toggle("missing", !!missing.length);
+    if (!missing.length) {
+      coverage.textContent = text ? "All characters supported" : "";
+      return;
+    }
+    const labels = missing.slice(0, 8).map(WakaGlyphs.label);
+    coverage.textContent = "Missing from Waka Sans · " + labels.join(", ") +
+      (missing.length > labels.length ? " and " + (missing.length - labels.length) + " more" : "");
+  }
+  function clearPreset() {
+    presetRow.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
+  }
+  stage.addEventListener("input", () => { clearPreset(); checkCoverage(); });
+  Object.values(ins).forEach((el) => el.addEventListener("input", () => { clearPreset(); labApply(); }));
   Object.values(tog).forEach((b) => b.addEventListener("click", () => {
-    b.setAttribute("aria-pressed", String(!on(b)));
+    toggle(b);
+    clearPreset();
     labApply();
   }));
 
@@ -762,13 +881,14 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
     ["Word", "Basalto", { wght: 840, opsz: 40, size: 110, track: -0.02, lead: 1.05 }, {}],
     ["Headline", "Born on black basalt", { wght: 1000, opsz: 40, size: 72, track: -0.02, lead: 1 }, {}],
     ["Pangram", "Quick jets of black lava vex the calm Azorean sky.", { wght: 500, opsz: 40, size: 44, track: -0.01, lead: 1.15 }, {}],
-    ["Paragraph", "Nine islands anchor the mid-Atlantic ridge, and every one of them is written in basalt. Walls, wells, harbour steps, the frames of white churches — the Azores set their world in black stone on lime, the way a page sets ink on paper. Waka Sans grew up reading those walls: tight and dark for the loud words, open and calm for the long ones, with the fog of Furnas somewhere in between.", { wght: 400, opsz: 9, size: 22, track: 0, lead: 1.55 }, { auto: true }],
-    ["Tabular", "06:45 · 11:20 · 17:50 — 38,7°N 25,7°W · €1.249,90", { wght: 640, opsz: 40, size: 44, track: 0, lead: 1.1 }, { tnum: true }],
+    ["Paragraph", "Nine islands anchor the mid-Atlantic ridge, and every one of them is written in basalt. Walls, wells, harbour steps, the frames of white churches. The Azores set their world in black stone on lime, the way a page sets ink on paper. Waka Sans grew up reading those walls, tight and dark for the loud words, open and calm for the long ones, with the fog of Furnas somewhere in between.", { wght: 400, opsz: 9, size: 22, track: 0, lead: 1.55 }, { auto: true }],
+    ["Tabular", "06:45 · 11:20 · 17:50 · 38,7°N 25,7°W · €1.249,90", { wght: 640, opsz: 40, size: 44, track: 0, lead: 1.1 }, { tnum: true }],
     ["Fractions", "1/2 chávena · 3/4 de mel · 1/4 de maré", { wght: 600, opsz: 40, size: 48, track: 0, lead: 1.15 }, { frac: true }],
-    ["Ordinals", "1a edição · 2o volume · 3a tiragem — Rua 1o de Maio", { wght: 560, opsz: 40, size: 44, track: 0, lead: 1.15 }, { ordn: true }],
-    ["Superiors", "E = mc2 · km2 de basalto · x3", { wght: 560, opsz: 40, size: 48, track: 0, lead: 1.15 }, { sups: true }],
+    ["Ordinals", "1a edição · 2o volume · 3a tiragem · Rua 1o de Maio", { wght: 560, opsz: 40, size: 44, track: 0, lead: 1.15 }, { ordn: true }],
+    ["Superiors", "E = mc2 · km2 de basalto · x9 · 0123456789", { wght: 560, opsz: 40, size: 48, track: 0, lead: 1.15 }, { sups: true }],
+    ["Arrows", "arrow_left Horta    Pico arrow_right", { wght: 600, opsz: 32, size: 52, track: 0, lead: 1.2 }, { dlig: true }],
     ["Caps", "CALDEIRA · FUMAROLA · ATLÂNTICO", { wght: 900, opsz: 40, size: 52, track: 0.04, lead: 1.1 }, { caps: true }],
-    ["Fine print", "Art. 7º — The lava fields of Capelinhos (1957/58) added 2,4 km² of new land; all typographic claims herein are set at nine points and remain legible regardless.", { wght: 450, opsz: 9, size: 13, track: 0.01, lead: 1.5 }, {}],
+    ["Fine print", "Art. 7º · The lava fields of Capelinhos meet the Atlantic on the western coast of Faial. This sample is set at nine points.", { wght: 450, opsz: 9, size: 12, track: 0.01, lead: 1.5 }, {}],
   ];
   const presetRow = gid("lab-presets");
   LAB_PRESETS.forEach(([name, text, v, flags], i) => {
@@ -779,6 +899,7 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
     b.addEventListener("click", () => {
       presetRow.querySelectorAll(".preset").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
       stage.textContent = text;
+      checkCoverage();
       ins.wght.value = v.wght; ins.opsz.value = v.opsz; ins.size.value = v.size; ins.track.value = v.track; ins.lead.value = v.lead;
       Object.keys(tog).forEach((k) => tog[k].setAttribute("aria-pressed", String(!!flags[k])));
       labApply();
@@ -795,17 +916,47 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
     tog.italic.setAttribute("aria-pressed", String(Math.random() < 0.3));
     tog.caps.setAttribute("aria-pressed", String(Math.random() < 0.25));
     stage.textContent = words[Math.floor(Math.random() * words.length)];
+    clearPreset();
+    checkCoverage();
     labApply();
   });
   gid("lab-copy").addEventListener("click", () => copy(labPlain, "playground CSS"));
+
+  // Keep the text out of requests and only put it in a link after explicit opt in.
+  const sharePrefix = "#playground?";
+  gid("lab-share").addEventListener("click", () => {
+    const params = new URLSearchParams();
+    for (const [k, el] of Object.entries(ins)) params.set(k, el.value);
+    for (const [k, el] of Object.entries(tog)) if (on(el)) params.set(k, "1");
+    if (gid("lab-include-text").checked) params.set("text", stage.textContent);
+    const url = new URL(location.href);
+    url.search = "";
+    url.hash = sharePrefix + params.toString();
+    copy(url.href, "preview link");
+  });
+  function loadPreview() {
+    if (!location.hash.startsWith(sharePrefix)) return;
+    const params = new URLSearchParams(location.hash.slice(sharePrefix.length));
+    for (const [k, el] of Object.entries(ins)) {
+      const value = params.get(k);
+      el.value = value && Number.isFinite(+value) ? value : el.defaultValue;
+    }
+    for (const [k, el] of Object.entries(tog)) el.setAttribute("aria-pressed", String(params.get(k) === "1"));
+    stage.textContent = params.get("text") ?? LAB_PRESETS[0][1];
+    gid("lab-include-text").checked = false;
+    clearPreset();
+    labApply();
+    checkCoverage();
+    requestAnimationFrame(() => gid("playground").scrollIntoView());
+  }
   labApply();
+  checkCoverage();
+  loadPreview();
+  addEventListener("hashchange", loadPreview);
 
   /* ---------- 05 poster machine ---------- */
-  const canvas = gid("poster-canvas"), ctx = canvas.getContext("2d");
+  const canvas = gid("poster-canvas");
   const CW = 1100, CH = 1466, M = 84;
-  const dpr = Math.min(devicePixelRatio || 1, 2);
-  canvas.width = CW * dpr; canvas.height = CH * dpr;
-  canvas.style.aspectRatio = CW + " / " + CH;
   const PALETTES = [
     { bg: "#171921", fg: "#f5f5f0", ac: "#5fe6a3", name: "ink" },
     { bg: "#f5f5f0", fg: "#171921", ac: "#3ecf87", name: "paper" },
@@ -815,7 +966,6 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
   const COMPS = ["stack", "slam", "echo", "grid", "burst", "split", "frame", "dial", "ladder", "wave", "orbit", "fields", "marquee", "scatter", "eclipse"];
   const SAFE = { x: M, y: M + 48, w: CW - 2 * M, h: CH - 2 * M - 118 };
   const CX = SAFE.x + SAFE.w / 2, CY = SAFE.y + SAFE.h / 2;
-  function artClip() { ctx.save(); ctx.beginPath(); ctx.rect(SAFE.x, SAFE.y, SAFE.w, SAFE.h); ctx.clip(); }
   const PM_WORDS = ["CALDEIRA", "BASALTO", "VULCÃO", "MAGMA", "FORNALHA", "ENXOFRE", "ATLÂNTICO", "ERUPÇÃO", "FAJÃ", "MISTÉRIO", "FURNAS", "PICO"];
   let pmComp = 0, pmPal = 0, pmSeed = 1;
   const pmWordEl = gid("pm-word");
@@ -824,40 +974,41 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
     return () => { s = (s * 1664525 + 1013904223) % 4294967296; return ((s / 512) & 8388607) / 8388608; };
   }
   function pfont(w, px, it) { return (it ? "italic " : "") + w + " " + px + 'px "Waka Sans", sans-serif'; }
-  function fitSize(text, w, it, maxW, startPx, cap) {
+  function fitSize(ctx, text, w, it, maxW, startPx, cap) {
     ctx.font = pfont(w, startPx, it);
     return Math.min(startPx * maxW / Math.max(1, ctx.measureText(text).width), cap || CH * 0.72);
   }
-  function folios(p) {
+  function folios(ctx, p) {
     ctx.font = pfont(750, 20, false);
     ctx.fillStyle = p.fg;
     ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
-    ctx.fillText("W A K A  —  P O S T E R  M A C H I N E", M, M - 24);
+    ctx.fillText("W A K A  ·  P O S T E R  M A C H I N E", M, M - 24);
     ctx.textAlign = "right";
     ctx.fillText("Nº " + String(pmSeed).padStart(3, "0"), CW - M, M - 24);
     ctx.textAlign = "left";
     ctx.fillText("TYPE SPECIMEN · AÇORES", M, CH - M + 44);
     ctx.textAlign = "right";
-    ctx.fillText("OFL 1.1 · WGHT 100–1000", CW - M, CH - M + 44);
+    ctx.fillText("OFL 1.1 · WGHT 100 TO 1000", CW - M, CH - M + 44);
     ctx.fillRect(M, M - 8, CW - 2 * M, 3);
     ctx.fillRect(M, CH - M + 12, CW - 2 * M, 3);
   }
-  function drawPoster() {
+  function renderPoster(target) {
+    const ctx = target.getContext("2d");
     const p = PALETTES[pmPal % PALETTES.length];
     const comp = COMPS[pmComp % COMPS.length];
     const word = (pmWordEl.value.trim() || "CALDEIRA").toUpperCase();
     const rnd = rng();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.setTransform(target.width / CW, 0, 0, target.height / CH, 0, 0);
     ctx.fillStyle = p.bg;
     ctx.fillRect(0, 0, CW, CH);
     ctx.fillStyle = p.fg;
     ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
-    artClip();
+    ctx.save(); ctx.beginPath(); ctx.rect(SAFE.x, SAFE.y, SAFE.w, SAFE.h); ctx.clip();
 
     if (comp === "stack") {
       const ws = [100, 260, 430, 620, 820, 1000];
       const accent = Math.floor(rnd() * ws.length);
-      const fs = fitSize(word, 1000, false, SAFE.w, 200, SAFE.h / 4);
+      const fs = fitSize(ctx, word, 1000, false, SAFE.w, 200, SAFE.h / 4);
       const lh = Math.min(fs * 0.94, (SAFE.h - fs * 0.75) / (ws.length - 1));
       const top = CY - (lh * (ws.length - 1) + fs * 0.72) / 2 + fs * 0.72;
       ws.forEach((w, i) => {
@@ -869,7 +1020,7 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
       ctx.save();
       ctx.translate(SAFE.x + SAFE.w * 0.62, CY);
       ctx.rotate(-Math.PI / 2);
-      const fs = fitSize(word, 1000, false, SAFE.h * 0.96, 300, SAFE.w * 0.9);
+      const fs = fitSize(ctx, word, 1000, false, SAFE.h * 0.96, 300, SAFE.w * 0.9);
       ctx.font = pfont(1000, fs, false);
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(word, 0, 0);
@@ -878,10 +1029,10 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
       const fs2 = 42;
       ctx.font = pfont(150, fs2, true);
       ctx.fillStyle = p.ac;
-      ["thin as fog,", "heavy as stone —", "one variable file."].forEach((l, i) =>
+      ["thin as fog,", "heavy as stone,", "one variable file."].forEach((l, i) =>
         ctx.fillText(l, SAFE.x, SAFE.y + SAFE.h - 16 - (2 - i) * fs2 * 1.3));
     } else if (comp === "echo") {
-      const fs = fitSize(word, 1000, false, SAFE.w * 0.94, 220, SAFE.h * 0.42);
+      const fs = fitSize(ctx, word, 1000, false, SAFE.w * 0.94, 220, SAFE.h * 0.42);
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       const n = 7, gap = (SAFE.h - fs * 0.74) / (n - 1);
       const startY = SAFE.y + fs * 0.37;
@@ -896,7 +1047,7 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
     } else if (comp === "grid") {
       const line = word.toLowerCase() + " · " + word.toLowerCase();
       const rows = 9;
-      const fs = fitSize(line, 900, false, SAFE.w, 120, SAFE.h / rows);
+      const fs = fitSize(ctx, line, 900, false, SAFE.w, 120, SAFE.h / rows);
       const rowH = SAFE.h / rows;
       const accent = Math.floor(rnd() * rows);
       for (let i = 0; i < rows; i++) {
@@ -914,14 +1065,14 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
       ctx.fillText(g, SAFE.x + SAFE.w * (0.58 + rnd() * 0.18), CY);
       ctx.fillStyle = p.fg;
       ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
-      const fs = fitSize(word, 900, false, SAFE.w * 0.62, 110, 160);
+      const fs = fitSize(ctx, word, 900, false, SAFE.w * 0.62, 110, 160);
       ctx.font = pfont(900, fs, false);
       ctx.fillText(word, SAFE.x, SAFE.y + SAFE.h - 18);
       ctx.font = pfont(300, 38, true);
       ctx.fillText("one glyph, weight one thousand", SAFE.x, SAFE.y + 44);
     } else if (comp === "split") {
       // zipper wall: every row is the word sliced mid-cap — heavy above, thin below
-      const fs = fitSize(word, 1000, false, SAFE.w * 0.98, 220, SAFE.h * 0.5);
+      const fs = fitSize(ctx, word, 1000, false, SAFE.w * 0.98, 220, SAFE.h * 0.5);
       const rowH = fs * 1.02;
       const n = Math.max(2, Math.floor(SAFE.h / rowH));
       const top = SAFE.y + (SAFE.h - n * rowH) / 2;
@@ -962,20 +1113,20 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
     } else if (comp === "dial") {
       const wv = 100 + Math.round(rnd() * 900);
       const numTxt = String(wv);
-      const fs = fitSize(numTxt, wv, false, SAFE.w * 0.86, 400, SAFE.h * 0.5);
+      const fs = fitSize(ctx, numTxt, wv, false, SAFE.w * 0.86, 400, SAFE.h * 0.5);
       ctx.font = pfont(wv, fs, false);
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(numTxt, CX, CY - SAFE.h * 0.08);
       ctx.textBaseline = "alphabetic";
       ctx.font = pfont(700, 30, false);
       ctx.fillStyle = p.ac;
-      ctx.fillText("VARIABLE WEIGHT AXIS — LIVE READING", CX, SAFE.y + 40);
+      ctx.fillText("VARIABLE WEIGHT AXIS · LIVE READING", CX, SAFE.y + 40);
       const gw = SAFE.w * 0.64, gx = CX - gw / 2, gy = SAFE.y + SAFE.h - 130;
       ctx.fillStyle = p.fg; ctx.globalAlpha = 0.25;
       ctx.fillRect(gx, gy, gw, 6);
       ctx.globalAlpha = 1; ctx.fillStyle = p.ac;
       ctx.fillRect(gx, gy, gw * ((wv - 100) / 900), 6);
-      const fs2 = fitSize(word, wv, false, SAFE.w * 0.5, 90, 100);
+      const fs2 = fitSize(ctx, word, wv, false, SAFE.w * 0.5, 90, 100);
       ctx.fillStyle = p.fg;
       ctx.font = pfont(wv, fs2, false);
       ctx.fillText(word, CX, SAFE.y + SAFE.h - 40);
@@ -1033,7 +1184,7 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
       const splitX = SAFE.x + SAFE.w * (0.36 + rnd() * 0.28);
       ctx.fillStyle = p.ac;
       ctx.fillRect(splitX, SAFE.y, SAFE.x + SAFE.w - splitX, SAFE.h);
-      const fs = fitSize(word, 1000, false, SAFE.w * 0.92, 220, SAFE.h * 0.5);
+      const fs = fitSize(ctx, word, 1000, false, SAFE.w * 0.92, 220, SAFE.h * 0.5);
       ctx.font = pfont(1000, fs, false);
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.save(); ctx.beginPath(); ctx.rect(SAFE.x, SAFE.y, splitX - SAFE.x, SAFE.h); ctx.clip();
@@ -1092,7 +1243,7 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
       const ecy = CY - SAFE.h * 0.04;
       ctx.fillStyle = p.ac;
       ctx.beginPath(); ctx.arc(CX, ecy, R, 0, Math.PI * 2); ctx.fill();
-      const fs = fitSize(word, 1000, false, SAFE.w * 0.94, 220, SAFE.h * 0.4);
+      const fs = fitSize(ctx, word, 1000, false, SAFE.w * 0.94, 220, SAFE.h * 0.4);
       ctx.font = pfont(1000, fs, false);
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillStyle = p.fg;
@@ -1104,7 +1255,7 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
       ctx.textBaseline = "alphabetic";
       ctx.font = pfont(650, 26, false);
       ctx.fillStyle = p.fg;
-      ctx.fillText("ECLIPSE — WGHT 1000", CX, SAFE.y + SAFE.h - 16);
+      ctx.fillText("ECLIPSE · WGHT 1000", CX, SAFE.y + SAFE.h - 16);
       ctx.textAlign = "left";
     } else { // ladder
       const letters = [...word.replace(/[^A-ZÀ-Þ]/g, "")].slice(0, 7);
@@ -1123,21 +1274,41 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
       ctx.translate(SAFE.x + SAFE.w - 14, CY); ctx.rotate(Math.PI / 2);
       ctx.font = pfont(150, 34, true);
       ctx.textAlign = "center"; ctx.fillStyle = p.fg;
-      ctx.fillText(word.toLowerCase() + " — wght 1000 → 150", 0, 0);
+      ctx.fillText(word.toLowerCase() + " · wght 1000 → 150", 0, 0);
       ctx.restore();
       ctx.textAlign = "left";
     }
 
-    ctx.restore(); // artClip
-    folios(p);
-    gid("pm-note").textContent = "Layout “" + comp + "” · palette “" + p.name + "” · Nº " + String(pmSeed).padStart(3, "0") + " — set live in Waka Sans on canvas, weights 100→1000.";
+    ctx.restore();
+    folios(ctx, p);
+    gid("pm-note").textContent = "Layout “" + comp + "” · palette “" + p.name + "” · Nº " + String(pmSeed).padStart(3, "0");
   }
-  const fontsReady = Promise.all([
-    document.fonts.load('1000 100px "Waka Sans"'),
-    document.fonts.load('italic 1000 100px "Waka Sans"'),
-    document.fonts.load('100 100px "Waka Sans"'),
-  ]).catch(() => {});
-  fontsReady.then(drawPoster);
+  // Reserve the layout up front. Allocate preview pixels only near the poster.
+  let posterReady;
+  function drawPoster() {
+    if (!posterReady) {
+      posterReady = Promise.all([
+        document.fonts.load('1000 100px "Waka Sans"'),
+        document.fonts.load('italic 1000 100px "Waka Sans"'),
+      ]).catch(() => { toast("Poster fonts unavailable"); });
+    }
+    posterReady.then(() => {
+      const width = Math.min(CW, Math.ceil(canvas.clientWidth * (devicePixelRatio || 1)));
+      if (canvas.width !== width) {
+        canvas.width = width;
+        canvas.height = Math.round(CH * width / CW);
+      }
+      renderPoster(canvas);
+    });
+  }
+  if ("IntersectionObserver" in window) {
+    const posterObserver = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      posterObserver.disconnect();
+      drawPoster();
+    }, { rootMargin: "400px" });
+    posterObserver.observe(canvas);
+  } else drawPoster();
   gid("pm-comp").addEventListener("click", () => { pmComp++; drawPoster(); });
   gid("pm-pal").addEventListener("click", () => { pmPal++; drawPoster(); });
   gid("pm-rand-word").addEventListener("click", () => {
@@ -1152,33 +1323,30 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
     drawPoster();
   });
   pmWordEl.addEventListener("input", drawPoster);
-  gid("pm-save").addEventListener("click", () => {
-    canvas.toBlob((blob) => {
+  gid("pm-save").addEventListener("click", async () => {
+    if (!posterReady) drawPoster();
+    await posterReady;
+    const output = document.createElement("canvas");
+    output.width = 2 * CW;
+    output.height = 2 * CH;
+    renderPoster(output);
+    const filename = "waka-sans-poster-" + String(pmSeed).padStart(3, "0") + ".png";
+    output.toBlob((blob) => {
+      output.width = output.height = 0;
+      if (!blob) { toast("Could not export poster"); return; }
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "waka-sans-poster-" + String(pmSeed).padStart(3, "0") + ".png";
+      a.download = filename;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-      toast("Poster saved — " + a.download);
+      toast("Poster saved · " + filename);
     });
   });
 
   /* ---------- 06 glyph furnace ---------- */
-  const GLYPH_SETS = [
-    ["Uppercase", "ABCDEFGHIJKLMNOPQRSTUVWXYZ"],
-    ["Lowercase", "abcdefghijklmnopqrstuvwxyz"],
-    ["Figures & fractions", "0123456789¼½¾¹²³⁴⁄"],
-    ["Currency & math", "€£$¥¢¤₹₺₽ƒ%‰+−×÷=≠≤≥±¬∂∆∏∑√∞∫≈µπΩ◊"],
-    ["Punctuation", "!¡?¿.,:;…·•'‘’‚\"“”„«»‹›-–—_/\\|¦()[]{}*†‡§¶#@&^~ª º°©®™"],
-    ["Arrows", "←↑→↓↔↕↖↗↘↙"],
-    ["Uppercase, extended", "ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞĀĂĄĆĊČĎĐĒĔĖĘĚĞĠĢĦĨĪĬĮİĲĶĹĻĽĿŁŃŅŇŊŌŎŐŒŔŖŘŚŞŠŢŤŨŪŬŮŰŲŴŶŸŹŻŽƏǼȘȚẀẂẄẞẼỲỸ"],
-    ["Lowercase, extended", "àáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿāăąćċčďđēĕėęěğġģħĩīĭįıĳķĺļľŀłńņňŋōŏőœŕŗřśşšţťũūŭůűųŵŷźżžəȷǽșțẁẃẅẽỳỹ"],
-    ["Ligatures & extras", "ﬁﬂℓ℮"],
-  ];
-  const gmap = gid("gmap");
   const giGlyph = gid("gi-glyph"), giCp = gid("gi-cp"), giW = gid("gi-w");
   const giWght = gid("gi-wght"), giItalic = gid("gi-italic");
-  let giCurrentBtn = null;
+  let currentGlyph = "g";
   function giApply() {
     const w = giWght.value, it = on(giItalic);
     giGlyph.style.fontVariationSettings = '"wght" ' + w + ', "opsz" 9';
@@ -1186,29 +1354,18 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
     giW.textContent = "wght " + w + " · opsz 9" + (it ? " · italic" : "");
     paintRange(giWght);
   }
-  function giSelect(ch, btn) {
-    giGlyph.textContent = ch;
-    giCp.textContent = "U+" + ch.codePointAt(0).toString(16).toUpperCase().padStart(4, "0") + " · " + ch;
-    if (giCurrentBtn) giCurrentBtn.removeAttribute("aria-current");
-    if (btn) { btn.setAttribute("aria-current", "true"); giCurrentBtn = btn; }
+  if (window.WakaGlyphs) {
+    const count = window.WAKA_GLYPHS.reduce((n, [, chars]) => n + [...chars].length, 0);
+    gid("glyph-count").textContent = gid("info-count").textContent = count;
+    WakaGlyphs.grid(gid("gmap"), (ch) => {
+      currentGlyph = ch;
+      giGlyph.textContent = WakaGlyphs.display(ch);
+      giCp.textContent = WakaGlyphs.label(ch);
+    }, { rowClass: "grow", initial: currentGlyph });
   }
-  GLYPH_SETS.forEach(([label, chars]) => {
-    const h = document.createElement("h4");
-    h.textContent = label + " — " + [...chars].length;
-    const row = document.createElement("div");
-    row.className = "grow";
-    for (const ch of chars) {
-      const b = document.createElement("button");
-      b.textContent = ch;
-      b.addEventListener("click", () => giSelect(ch, b));
-      row.appendChild(b);
-    }
-    gmap.appendChild(h);
-    gmap.appendChild(row);
-  });
   giWght.addEventListener("input", giApply);
-  giItalic.addEventListener("click", () => { giItalic.setAttribute("aria-pressed", String(!on(giItalic))); giApply(); });
-  gid("gi-copy").addEventListener("click", () => copy(giGlyph.textContent, "the character " + giGlyph.textContent));
+  giItalic.addEventListener("click", () => { toggle(giItalic); giApply(); });
+  gid("gi-copy").addEventListener("click", () => copy(currentGlyph, "the character " + giCp.textContent));
   giApply();
 
   /* ---------- 07 sizes ladder ---------- */
@@ -1216,10 +1373,56 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
   [[14, 400], [16, 400], [20, 450], [26, 500], [34, 550], [44, 600]].forEach(([px, w]) => {
     const row = document.createElement("div");
     row.className = "ladder-row";
-    row.innerHTML = '<span class="tx" style="font-size:' + px + 'px;font-weight:' + w + '">From Pico’s summit the Atlantic reads in every direction — basalt, cloud &amp; 2.351 metres of air.</span>' +
+    row.innerHTML = '<span class="tx" style="font-size:' + px + 'px;font-weight:' + w + '">From Pico’s summit the Atlantic reads in every direction. Basalt, cloud &amp; 2.351 metres of air.</span>' +
       '<span class="pt">' + px + " px</span>";
     sizes.appendChild(row);
   });
+
+  /* ---------- 08 sample island timetable ---------- */
+  const departures = gid("dep-table");
+  const pt = gid("dep-pt"), longNames = gid("dep-long"), tabular = gid("dep-tnum"), small = gid("dep-small");
+  const headers = [...departures.tHead.rows[0].cells];
+  const headings = headers.map((cell) => cell.textContent);
+  const flights = [...departures.tBodies[0].rows].map((row) => {
+    const [city, number, time, , fare, status] = row.cells;
+    const [hours, minutes] = time.textContent.split(":").map(Number);
+    return { row, city: city.textContent, number: Number(number.textContent.slice(3)),
+      minutes: hours * 60 + minutes, fare: Number(fare.textContent.slice(1)), status: status.textContent };
+  });
+  const translations = { Boarding: "Embarque", "On time": "A horas", Delayed: "Atrasado" };
+  let schedule = 0;
+  function updateTimetable() {
+    const portuguese = on(pt);
+    const titles = portuguese ? ["Destino", "Voo", "Hora", "Porta", "Tarifa", "Estado"] : headings;
+    const caption = portuguese ? "Exemplo de partidas entre ilhas" : "Sample island departures";
+    departures.lang = portuguese ? "pt" : "en";
+    departures.setAttribute("aria-label", caption);
+    gid("dep-title").textContent = caption;
+    gid("dep-title").lang = departures.lang;
+    departures.style.fontSize = on(small) ? "14px" : "";
+    departures.style.fontVariantNumeric = on(tabular) ? "tabular-nums" : "proportional-nums";
+    headers.forEach((cell, i) => { cell.textContent = titles[i]; });
+    const money = new Intl.NumberFormat(portuguese ? "pt-PT" : "en-IE", { style: "currency", currency: "EUR" });
+    flights.forEach(({ row, city, number, minutes, fare, status }, i) => {
+      const [place, code, time, , price, state] = row.cells;
+      const departure = minutes + schedule * (43 + 4 * i);
+      place.textContent = on(longNames) ? city + ", " + row.dataset.island : city;
+      code.textContent = "WK " + String(number + 17 * schedule).padStart(3, "0");
+      time.textContent = [Math.floor(departure / 60), departure % 60].map((n) => String(n).padStart(2, "0")).join(":");
+      price.textContent = money.format(fare + (schedule * (i + 1) * 2.45) % 18);
+      state.firstElementChild.textContent = portuguese ? translations[status] : status;
+    });
+  }
+  [pt, longNames, tabular, small].forEach((b) => b.addEventListener("click", () => { toggle(b); updateTimetable(); }));
+  gid("dep-next").addEventListener("click", () => { schedule = (schedule + 1) % 6; updateTimetable(); });
+  gid("dep-copy").addEventListener("click", () => copy(cssText({
+    "font-family": '"Waka Sans", sans-serif',
+    "font-weight": "600",
+    "font-size": getComputedStyle(departures).fontSize,
+    "font-variant-numeric": departures.style.fontVariantNumeric,
+    "font-optical-sizing": "auto",
+  }), "timetable CSS"));
+  updateTimetable();
 
   /* ---------- 09 matrix ---------- */
   const OPSZ = [9, 14, 20, 28, 40];
@@ -1238,11 +1441,14 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
     rl.className = "rl"; rl.textContent = n + " " + w;
     mx.appendChild(rl);
     OPSZ.forEach((o) => {
-      const c = document.createElement("div");
+      const c = document.createElement("button");
       c.className = "c";
+      c.setAttribute("aria-label", "Copy " + n + " " + w + " CSS at optical size " + o);
       c.textContent = "Ag";
       c.style.fontVariationSettings = '"wght" ' + w + ', "opsz" ' + o;
-      c.addEventListener("pointerenter", () => { mxRead.textContent = n + " — wght " + w + " · opsz " + o; });
+      const describe = () => { mxRead.textContent = n + " · wght " + w + " · opsz " + o; };
+      c.addEventListener("pointerenter", describe);
+      c.addEventListener("focus", describe);
       c.addEventListener("click", () => copy('font-variation-settings: "wght" ' + w + ', "opsz" ' + o + ";", "wght " + w + " / opsz " + o));
       mx.appendChild(c);
     });
@@ -1260,7 +1466,8 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
   /* ---------- 11 family + snippet ---------- */
   const famline = gid("famline");
   WEIGHTS.forEach(([w, n]) => {
-    const s = document.createElement("span");
+    const s = document.createElement("button");
+    s.setAttribute("aria-label", "Copy " + n + " weight " + w);
     s.style.fontWeight = w;
     s.textContent = n;
     s.title = "Copy font-weight: " + w;
@@ -1270,13 +1477,15 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
   gid("copy-snippet").addEventListener("click", () => copy(gid("snippet").textContent, "@font-face setup"));
 
   /* ---------- reveal ---------- */
-  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-    if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-  }), { threshold: 0.03 });
-  document.querySelectorAll(".reveal").forEach((el, i) => {
-    el.style.transitionDelay = Math.min(i * 40, 160) + "ms";
-    io.observe(el);
-  });
+  if ("IntersectionObserver" in window && !reduceMotion.matches) {
+    const io = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("in");
+        io.unobserve(entry.target);
+      }
+    }));
+    document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+  }
 })();
 </script>
 </body>

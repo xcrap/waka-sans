@@ -1,0 +1,15 @@
+@font-face {
+  font-family: "Waka Sans";
+  src: url("fonts/webfonts/WakaSans%5Bopsz,wght%5D.woff2") format("woff2");
+  font-weight: 100 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Waka Sans";
+  src: url("fonts/webfonts/WakaSans-Italic%5Bopsz,wght%5D.woff2") format("woff2");
+  font-weight: 100 1000;
+  font-style: italic;
+  font-display: swap;
+}

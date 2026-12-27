@@ -24,6 +24,14 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
+      - name: Verify the font downloads
+        run: |
+          sha256sum --check SHA256SUMS
+          while read -r hash archive; do
+            test -n "$hash"
+            unzip -tq "$archive"
+            grep -Fq "href=\"$archive\"" index.html
+          done < SHA256SUMS
       - name: Configure Pages
         uses: actions/configure-pages@v6
       - name: Upload static site

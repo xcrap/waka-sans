@@ -12,42 +12,51 @@ Outputs  : fonts/variable/  WakaSans[opsz,wght].ttf, WakaSans-Italic[opsz,wght].
            fonts/ttf/       20 static TTFs (Thin..Ultra, roman + italic)
            fonts/otf/       20 static OTFs (CFF outlines, for desktop use)
            fonts/webfonts/  variable WOFF2s (roman + italic)
+           fonts/reference/ DM Sans WOFF2s for the comparison page only
+           glyph-data.js, complete and per-format ZIPs, SHA256SUMS
 
-Usage    : ../.venv/bin/python build.py   (from sources/), or any python
-           with fonttools[woff] + brotli installed.
+Usage    : .venv/bin/python sources/build.py [--check]
+           See requirements.txt for the release toolchain.
 """
 
+import argparse
 import copy
-import math
-import os
+from datetime import datetime, timezone
+from hashlib import sha256
+from pathlib import Path
+import shutil
+import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import zipfile
 
 from fontTools.fontBuilder import FontBuilder
+from fontTools.misc.timeTools import timestampSinceEpoch
 from fontTools.pens.qu2cuPen import Qu2CuPen
 from fontTools.pens.t2CharStringPen import T2CharStringPen
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables import ttProgram
+from fontTools.ttLib.tables.otBase import USE_HARFBUZZ_REPACKER
 from fontTools.ttLib.tables._f_v_a_r import NamedInstance
 from fontTools.varLib import instancer
 
 if __package__:
+    from .features import prepare_features
+    from .inventory import write_inventory
     from .spacing import finish_positioning, tabular_deltas
 else:
+    from features import prepare_features
+    from inventory import write_inventory
     from spacing import finish_positioning, tabular_deltas
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "sources", "original")
-VAR_DIR = os.path.join(ROOT, "fonts", "variable")
-TTF_DIR = os.path.join(ROOT, "fonts", "ttf")
-OTF_DIR = os.path.join(ROOT, "fonts", "otf")
-WEB_DIR = os.path.join(ROOT, "fonts", "webfonts")
+ROOT = Path(__file__).resolve().parents[1]
+RELEASE_DATE = datetime(2026, 12, 27, tzinfo=timezone.utc)
 
 FAMILY = "Waka Sans"
 FILE_PREFIX = "WakaSans"
 PS_PREFIX = "WakaSans"
-VERSION = "1.002"
-RELEASE = "1.0.2"
+VERSION = "1.003"
+RELEASE = "1.0.3"
 COPYRIGHT = (
     "Copyright 2014 The DM Sans Project Authors "
     "(https://github.com/googlefonts/dm-fonts). "
@@ -71,13 +80,11 @@ NARROW = {}
 # Thin to Ultra.
 W_CONDENSE = 0.80
 
-# Stylistic sets promoted to the default glyphs. The displaced forms are
-# retired along with the feature itself, so only the new defaults remain.
+# Stylistic sets promoted to the default glyphs before feature cleanup.
 PROMOTE_FEATURES = ["ss03", "ss07"]  # alt g, alt numbers
 
-# Features removed outright (lookups detached; glyphs become unreachable).
-# After this no stylistic sets are left in the fonts. The classic
-# double-storey a stays the default; its alternative is retired.
+# Detach upstream sets before prepare_features cleans up alternate access.
+# The classic double-storey a stays the default.
 REMOVE_FEATURES = ["ss01", "ss02", "ss04", "ss05", "ss06", "ss08"]
 
 DESCRIPTION = (
@@ -106,42 +113,75 @@ WEIGHTS = {
 STATIC_OPSZ = 14  # text-optimized master, matches the named instances
 
 
-def clean_outputs():
-    """Remove generated font files so a family rename cannot leave stale assets."""
-    for directory in (VAR_DIR, TTF_DIR, OTF_DIR, WEB_DIR):
-        os.makedirs(directory, exist_ok=True)
-        for filename in os.listdir(directory):
-            path = os.path.join(directory, filename)
-            if os.path.isfile(path) and filename.lower().endswith(
-                    (".ttf", ".otf", ".woff", ".woff2")):
-                os.remove(path)
-    for filename in os.listdir(ROOT):
-        if filename.startswith(f"{FILE_PREFIX}-") and filename.endswith(".zip"):
-            os.remove(os.path.join(ROOT, filename))
+def style_file(style, italic):
+    if not italic:
+        return style
+    return "Italic" if style == "Regular" else style + "Italic"
 
 
-def create_release_archive():
-    """Bundle installable fonts and required licensing files for site downloads."""
-    archive_name = f"{FILE_PREFIX}-{RELEASE}.zip"
-    archive_path = os.path.join(ROOT, archive_name)
-    package_root = f"{FILE_PREFIX}-{RELEASE}"
-    with zipfile.ZipFile(
-            archive_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9
-    ) as archive:
-        for filename in ("README.md", "OFL.txt", "FONTLOG.txt"):
-            archive.write(
-                os.path.join(ROOT, filename),
-                os.path.join(package_root, filename),
-            )
-        for directory in (VAR_DIR, TTF_DIR, OTF_DIR, WEB_DIR):
-            for filename in sorted(os.listdir(directory)):
-                path = os.path.join(directory, filename)
-                if os.path.isfile(path):
-                    archive.write(
-                        path,
-                        os.path.join(package_root, os.path.relpath(path, ROOT)),
-                    )
-    print("ZIP ", os.path.relpath(archive_path, ROOT))
+# Declare package contents independently of whatever is in the output tree.
+# The comparison assets deliberately stay out of all Waka Sans downloads.
+SUFFIXES = ("", "-Italic")
+SOURCES = tuple(f"sources/original/DMSans{s}[opsz,wght].ttf" for s in SUFFIXES)
+REFERENCES = tuple(f"fonts/reference/DMSans{s}.woff2" for s in SUFFIXES)
+DOCS = ("INSTALL.md", "OFL.txt", "FONTLOG.txt")
+CSS = "WakaSans.css"
+FONTS = {
+    "Variable": tuple(f"fonts/variable/{FILE_PREFIX}{s}[opsz,wght].ttf" for s in SUFFIXES),
+    "Web": tuple(f"fonts/webfonts/{FILE_PREFIX}{s}[opsz,wght].woff2" for s in SUFFIXES),
+}
+for ext in ("ttf", "otf"):
+    FONTS[ext.upper()] = tuple(
+        f"fonts/{ext}/{FILE_PREFIX}-{style_file(style, italic)}.{ext}"
+        for italic in (False, True) for style in WEIGHTS.values()
+    )
+FAMILY_FILES = tuple(path for files in FONTS.values() for path in files)
+PACKAGE = f"{FILE_PREFIX}-{RELEASE}"
+ARCHIVES = {PACKAGE + ".zip": DOCS + (CSS,) + FAMILY_FILES}
+for kit, files in FONTS.items():
+    ARCHIVES[f"{PACKAGE}-{kit}.zip"] = DOCS + ((CSS,) if kit == "Web" else ()) + files
+OUTPUTS = FAMILY_FILES + REFERENCES + ("glyph-data.js",) + tuple(ARCHIVES) + ("SHA256SUMS",)
+
+
+def checksums(root):
+    return "".join(f"{sha256((root / name).read_bytes()).hexdigest()}  {name}\n"
+                   for name in sorted(ARCHIVES)).encode("ascii")
+
+
+def create_archives(root):
+    for name, members in ARCHIVES.items():
+        with zipfile.ZipFile(root / name, "w") as archive:
+            for path in members:
+                info = zipfile.ZipInfo(f"{Path(name).stem}/{path}", RELEASE_DATE.timetuple()[:6])
+                info.create_system = 3  # Unix file mode on every build host
+                info.external_attr = 0o100644 << 16
+                archive.writestr(info, (root / path).read_bytes(),
+                                 compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+        print("ZIP ", name)
+    (root / "SHA256SUMS").write_bytes(checksums(root))
+
+
+def check_release(root):
+    """Check CRCs, exact member names, byte equality and published checksums."""
+    for name, members in ARCHIVES.items():
+        with zipfile.ZipFile(root / name) as archive:
+            expected = [f"{Path(name).stem}/{path}" for path in members]
+            if archive.namelist() != expected:
+                raise ValueError(f"{name}: unexpected archive contents")
+            for member, path in zip(expected, members):
+                if archive.read(member) != (root / path).read_bytes():
+                    raise ValueError(f"{name}: stale {path}")
+    if (root / "SHA256SUMS").read_bytes() != checksums(root):
+        raise ValueError("SHA256SUMS does not match the release archives")
+
+
+def save_font(font, path):
+    # Disable the optional serializer so installing uharfbuzz for shaping
+    # tests cannot change GPOS and GSUB packing between release builds.
+    font.cfg[USE_HARFBUZZ_REPACKER] = False
+    font.recalcTimestamp = False
+    font["head"].modified = timestampSinceEpoch(RELEASE_DATE.timestamp())
+    font.save(path)
 
 
 def set_name(name_table, string, name_id):
@@ -236,7 +276,7 @@ def _feature_mappings(gsub, tag):
 
 def promote_and_strip_features(font):
     """Swap PROMOTE_FEATURES alternates into the default slots, then detach
-    both those and REMOVE_FEATURES so the retired forms stay unreachable.
+    the original stylistic set lookups before feature cleanup.
 
     Every pair from the feature is swapped in full (outline, metrics,
     variations). Swapped composites then get their component references
@@ -800,6 +840,7 @@ def ttf_to_otf(ttf, max_err=1.0):
             "Weight": name.getDebugName(17) or name.getDebugName(2),
             "version": VERSION,
             "Notice": name.getDebugName(0) or "",
+            "ItalicAngle": ttf["post"].italicAngle,
         },
         charstrings,
         {},
@@ -808,7 +849,9 @@ def ttf_to_otf(ttf, max_err=1.0):
 
     src_hhea = ttf["hhea"]
     fb.setupHorizontalHeader(
-        ascent=src_hhea.ascent, descent=src_hhea.descent, lineGap=src_hhea.lineGap
+        ascent=src_hhea.ascent, descent=src_hhea.descent, lineGap=src_hhea.lineGap,
+        caretSlopeRise=src_hhea.caretSlopeRise, caretSlopeRun=src_hhea.caretSlopeRun,
+        caretOffset=src_hhea.caretOffset,
     )
     src_post = ttf["post"]
     fb.setupPost(
@@ -833,19 +876,20 @@ def ttf_to_otf(ttf, max_err=1.0):
     return fb.font
 
 
-def build():
-    clean_outputs()
-
-    for italic in (False, True):
-        suffix = "-Italic" if italic else ""
-        src = os.path.join(SRC, f"DMSans{suffix}[opsz,wght].ttf")
-        if not os.path.exists(src):
-            sys.exit(f"missing source font: {src}")
+def build_fonts(root):
+    for path in FAMILY_FILES + REFERENCES:
+        (root / path).parent.mkdir(parents=True, exist_ok=True)
+    for i, source in enumerate(SOURCES):
+        italic = bool(i)
+        src = root / source
+        with TTFont(src, recalcTimestamp=False) as reference:
+            reference.flavor = "woff2"
+            reference.save(root / REFERENCES[i])
 
         # 1. Variable fonts -------------------------------------------------
         vf = rename_variable(TTFont(src), italic)
         promote_and_strip_features(vf)
-        add_tabular_figures(vf)
+        prepare_features(vf)
         condense_w(vf, src)
         narrow_glyphs(vf)
         kern_targets = {"W", "w"}
@@ -857,17 +901,19 @@ def build():
         strip_kerning(vf, kern_targets)
         space_w_overhangs(vf)
         tighten_spacing(vf)
+        # Center the tabular figures against their final advance widths.
+        add_tabular_figures(vf)
+        vf["OS/2"].recalcAvgCharWidth(vf)
         finish_positioning(vf)
-        vf_path = os.path.join(VAR_DIR, f"{FILE_PREFIX}{suffix}[opsz,wght].ttf")
-        vf.save(vf_path)
-        print("VF  ", os.path.relpath(vf_path, ROOT))
+        vf_path = root / FONTS["Variable"][i]
+        save_font(vf, vf_path)
+        print("VF  ", vf_path.relative_to(root))
 
         # 2. Variable webfonts ----------------------------------------------
-        wf = TTFont(vf_path)
-        wf.flavor = "woff2"
-        woff2_path = os.path.join(WEB_DIR, f"{FILE_PREFIX}{suffix}[opsz,wght].woff2")
-        wf.save(woff2_path)
-        print("WEB ", os.path.relpath(woff2_path, ROOT))
+        with TTFont(vf_path) as wf:
+            wf.flavor = "woff2"
+            save_font(wf, root / FONTS["Web"][i])
+        print("WEB ", FONTS["Web"][i])
 
         # 3. Static instances: TTF then OTF ---------------------------------
         for weight, style in WEIGHTS.items():
@@ -877,19 +923,70 @@ def build():
                 updateFontNames=False,
             )
             name_static(static, weight, style, italic)
+            stem = f"{FILE_PREFIX}-{style_file(style, italic)}"
+            save_font(static, root / "fonts/ttf" / f"{stem}.ttf")
+            save_font(ttf_to_otf(static), root / "fonts/otf" / f"{stem}.otf")
+            print("STAT", stem, " .ttf + .otf")
 
-            style_file = f"{style}Italic".replace("RegularItalic", "Italic") if italic else style
-            ttf_path = os.path.join(TTF_DIR, f"{FILE_PREFIX}-{style_file}.ttf")
-            static.save(ttf_path)
+    write_inventory(root / FONTS["Variable"][0], root / "glyph-data.js")
 
-            otf = ttf_to_otf(static)
-            otf_path = os.path.join(OTF_DIR, f"{FILE_PREFIX}-{style_file}.otf")
-            otf.save(otf_path)
-            print(f"STAT {os.path.relpath(ttf_path, ROOT)}  +  .otf")
 
-    create_release_archive()
-    print("\nDone.")
+def publish(stage, root):
+    """Replace only managed files, restoring previous copies on a failed move."""
+    backup = stage / "backup"
+    replaced = []
+    try:
+        for path in OUTPUTS:
+            target = root / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if target.is_file():
+                (backup / path).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(target, backup / path)
+            (stage / path).replace(target)
+            replaced.append(path)
+    except BaseException:
+        for path in reversed(replaced):
+            if (backup / path).exists():
+                (backup / path).replace(root / path)
+            else:
+                (root / path).unlink()
+        raise
+
+
+def build(root=ROOT):
+    # Check every required input before touching any existing release.
+    inputs = SOURCES + DOCS + (CSS,)
+    for path in inputs:
+        if not (root / path).is_file():
+            raise FileNotFoundError(f"Missing build input: {path}")
+    for path in SOURCES:
+        with TTFont(root / path) as font:
+            if {a.axisTag for a in font["fvar"].axes} != {"opsz", "wght"}:
+                raise ValueError(f"Unexpected variation axes in {path}")
+
+    # Keep outputs on the same filesystem for atomic per-file replacement.
+    # Run the real tests here so their relative paths point at the new fonts.
+    with TemporaryDirectory(prefix=".waka-build-", dir=root) as temp:
+        stage = Path(temp)
+        for path in inputs:
+            (stage / path).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(root / path, stage / path)
+        for script in (root / "sources").glob("*.py"):
+            shutil.copyfile(script, stage / "sources" / script.name)
+        build_fonts(stage)
+        create_archives(stage)
+        check_release(stage)
+        subprocess.run([sys.executable, "-B", "-m", "unittest", "discover",
+                        "-s", "sources", "-p", "test_*.py"], cwd=stage, check=True)
+        publish(stage, root)
+    print("Release built and verified.")
 
 
 if __name__ == "__main__":
-    build()
+    parser = argparse.ArgumentParser(description="Build or verify the Waka Sans release")
+    parser.add_argument("--check", action="store_true", help="verify ZIPs and checksums without rebuilding")
+    if parser.parse_args().check:
+        check_release(ROOT)
+        print("Release archives verified.")
+    else:
+        build()

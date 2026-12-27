@@ -1,111 +1,120 @@
-# Waka Sans (v1.0.2)
+# Waka Sans 1.0.3
 
-Waka Sans is a compact, low-contrast geometric sans-serif family with a wide
-weight range—**Thin (100) to Ultra (1000)**—an **optical size axis (9–40)**,
-true italics, and Latin Extended coverage.
+Waka Sans is a compact geometric sans serif with true italics, weights from
+100 to 1000, optical sizes from 9 to 40 and 409 mapped characters.
 
-GitHub Pages serves the interactive specimen directly from the root
-[`index.html`](index.html).
+[Try Waka Sans](https://xcrap.github.io/waka-sans/) ·
+[Compare with DM Sans](https://xcrap.github.io/waka-sans/compare.html) ·
+[Installation guide](INSTALL.md) · [Change history](FONTLOG.txt)
 
-Waka Sans is a renamed derivative of
-[DM Sans](https://github.com/googlefonts/dm-fonts) (Copyright 2014 The DM Sans
-Project Authors). It is redistributed under the
-[SIL Open Font License 1.1](OFL.txt). The upstream license declares no Reserved
-Font Names, permits modified and renamed derivatives, and is preserved in the
-repository, release archive, and font metadata. See [`FONTLOG.txt`](FONTLOG.txt)
-for the modification history.
+## Downloads
 
-## Design changes
+Choose one desktop format. The formats share font names, so installing
+several sets can make applications select a different copy than intended.
 
-The build settings live at the top of [`sources/build.py`](sources/build.py):
-
-- **Tighter default spacing:** every non-zero advance is reduced by 12/1000 em
-  (approximately `letter-spacing: -0.012em`).
-- **Condensed W/w:** the diagonal construction is condensed 20% while its
-  strokes are re-inflated to match V/v across the weight and optical-size
-  design space. The advance width follows the outer tips of each letter so
-  neighbouring letters stay separate at large optical sizes.
-- **Alternates promoted to defaults:** the alternate g and number forms become
-  the defaults. The original stylistic sets are retired, leaving one default
-  form per character.
-- **Tabular figures:** a `tnum` OpenType feature provides equal-width digits.
-- **Ultra instance:** a named weight-1000 instance and complete static TTF/OTF
-  families are included.
-
-## Files
-
-| Path | Contents |
+| Kit | Contents |
 | --- | --- |
-| `WakaSans-1.0.2.zip` | Complete downloadable family with README, license, and font log |
-| `fonts/variable/` | `WakaSans[opsz,wght].ttf` and italic variable TTF |
-| `fonts/webfonts/` | Roman and italic variable WOFF2 webfonts |
-| `fonts/ttf/` | 20 static TTFs: 10 weights in roman and italic |
-| `fonts/otf/` | The same 20 static styles with CFF outlines |
-| `index.html` | GitHub Pages-ready interactive specimen |
-| `compare.html` | Waka Sans and DM Sans visual comparison |
-| `sources/build.py` | Reproducible build pipeline |
-| `sources/spacing.py` | Kerning, accent placement and tabular digit metrics |
-| `sources/original/` | Unmodified upstream DM Sans variable-font inputs |
+| [Variable](WakaSans-1.0.3-Variable.zip) | Two TTFs with continuous weight and optical size controls |
+| [Static TTF](WakaSans-1.0.3-TTF.zip) | Ten upright and ten italic styles at optical size 14 |
+| [Static OTF](WakaSans-1.0.3-OTF.zip) | The same 20 styles with CFF outlines |
+| [Web](WakaSans-1.0.3-Web.zip) | Two variable WOFF2 files and a stylesheet |
+| [Complete family](WakaSans-1.0.3.zip) | All four formats and the stylesheet |
 
-## GitHub Pages
+Each kit includes the license, font log and installation guide.
+[SHA256SUMS](SHA256SUMS) lists the checksums for all five downloads.
 
-The root `index.html`, `.nojekyll`, and
-[`pages.yml`](.github/workflows/pages.yml) workflow are ready to publish the
-specimen as a static GitHub Pages site. After creating the repository, choose
-**Settings → Pages → Source → GitHub Actions** once; pushes to `main` then
-deploy automatically.
+## Design
+
+Waka Sans adapts [DM Sans](https://github.com/googlefonts/dm-fonts).
+The build tightens nonzero advances by 12 units per 1,000 and corrects
+local collisions between letters, accents, punctuation and figures. The
+W and w have a 20% narrower skeleton with stroke weights matched to V and v.
+The original a stays in place. The alternate g and numerals become defaults.
+
+| OpenType setting | Result |
+| --- | --- |
+| `tnum` | Equal advances with centered figures for tables and schedules |
+| `sups` | Superior digits from 0 to 9, also available as ⁰¹²³⁴⁵⁶⁷⁸⁹ |
+| `frac` | Converts 1/2, 1/4 and 3/4 into ½, ¼ and ¾ |
+| `ordn` | Ordinals such as 1a and 2o |
+| `dlig` | Optional symbol shortcuts such as `arrow_down` and `arrow_right_roundel`. Ordinary text stays literal by default. |
 
 ## Web use
 
+Keep [WakaSans.css](WakaSans.css) and `fonts/webfonts/` together. Link the
+stylesheet from your page and apply the family with CSS.
+
+```html
+<link rel="stylesheet" href="WakaSans.css">
+```
+
 ```css
-@font-face {
-  font-family: "Waka Sans";
-  src: url("fonts/webfonts/WakaSans%5Bopsz,wght%5D.woff2") format("woff2");
-  font-weight: 100 1000;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Waka Sans";
-  src: url("fonts/webfonts/WakaSans-Italic%5Bopsz,wght%5D.woff2") format("woff2");
-  font-weight: 100 1000;
-  font-style: italic;
-  font-display: swap;
-}
-
 body {
   font-family: "Waka Sans", system-ui, sans-serif;
   font-optical-sizing: auto;
 }
 ```
 
-Any weight between 100 and 1000 works. Set the optical size manually with
-`font-variation-settings: "opsz" 40`, or leave `font-optical-sizing: auto` on.
+Set `font-weight` to any value from 100 to 1000. Use
+`font-variation-settings: "opsz" 40` for a fixed display setting.
+The playground can copy the full style or share it in a link. Text stays out
+of the link unless you enable “Include my text in the link”.
 
-## Rebuild
+## Build and verify
 
-From the repository root:
-
-```sh
-.venv/bin/python sources/build.py
-.venv/bin/python -m unittest discover -s sources -p 'test_*.py'
-```
-
-The build requires Python 3.10+, `fonttools[woff,ufo]`, and `brotli`:
+Use Python 3.10 or later. The reference build uses Python 3.12 and the
+versions in [requirements.txt](requirements.txt).
 
 ```sh
 python3 -m venv .venv
-.venv/bin/pip install "fonttools[woff,ufo]" brotli
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python sources/build.py
 ```
 
-The command regenerates every TTF, OTF, and WOFF2 file and creates
-`WakaSans-1.0.2.zip`.
+The build checks both original fonts, generates all formats in a temporary
+directory, runs the test suite and validates the packages before replacing
+managed outputs. Each release has a fixed timestamp. To verify existing
+files without rebuilding, run both commands below.
+
+```sh
+.venv/bin/python sources/build.py --check
+.venv/bin/python -m unittest discover -s sources -p 'test_*.py'
+```
+
+The tests use HarfBuzz to shape text in the compiled fonts and Skia PathOps
+to check five punctuation pairs for overlapping ink in both styles at
+ten weights, five optical sizes and the intermediate setting 560 / 37.
+
+[sources/build.py](sources/build.py) handles the family, W construction,
+format conversion and packages. [features.py](sources/features.py) handles
+superscripts and optional shortcuts. [spacing.py](sources/spacing.py)
+builds kerning and anchor adjustments. [inventory.py](sources/inventory.py)
+generates the character list for both pages. The original source fonts are
+in [sources/original/](sources/original/). Only the comparison page needs
+the two reference webfonts in `fonts/reference/`.
+
+## Check the specimen locally
+
+Serve the repository with `python3 -m http.server 8000 --bind 127.0.0.1`.
+Open [the specimen](http://127.0.0.1:8000/) or
+[the comparison](http://127.0.0.1:8000/compare.html).
+Optional browser tests use Node.js and Playwright. Install in a temporary
+directory to keep the static site free of dependencies.
+
+```sh
+tools=$(mktemp -d)
+npm install --prefix "$tools" playwright@1.61.1
+"$tools/node_modules/.bin/playwright" install chromium webkit
+NODE_PATH="$tools/node_modules" node sources/test_specimen.cjs
+```
+
+Pushes to `main` run the existing [Pages workflow](.github/workflows/pages.yml).
+It verifies the download checksums, archives and links before upload.
+GitHub Releases are separate from Pages deployments.
 
 ## License
 
-The font software is licensed under the SIL Open Font License 1.1. It may be
-used commercially, embedded, modified, and redistributed under the OFL's
-conditions. The license does not allow selling the font software by itself.
-See [`OFL.txt`](OFL.txt) for the complete terms. This summary is informational,
-not legal advice.
+Copyright 2014 The DM Sans Project Authors. Waka Sans modifications
+copyright 2026 The Waka Sans Project Authors. Both families are distributed
+under the [SIL Open Font License 1.1](OFL.txt). The upstream copyright and
+license are preserved in the fonts and download kits.

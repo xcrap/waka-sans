@@ -1,7 +1,7 @@
 """Build spacing and attachment data from the actual Waka Sans outlines."""
 
 from math import ceil, floor, hypot, radians, sqrt, tan
-from unicodedata import name as unicode_name
+from unicodedata import name as unicode_name, normalize
 
 from fontTools.misc.roundTools import otRound
 from fontTools.otlLib.builder import buildLookup, buildPairPosGlyphsSubtable, buildValue
@@ -112,14 +112,16 @@ def repair_marks(font, changes):
     lookups = font["GPOS"].table.LookupList.Lookup
     base = next(lookup for lookup in lookups if lookup.LookupType == 4).SubTable[0]
     above = "uni0307"
-    mark_class = base.MarkArray.MarkRecord[base.MarkCoverage.glyphs.index(above)].Class
+    classes = {name: record.Class for name, record in
+               zip(base.MarkCoverage.glyphs, base.MarkArray.MarkRecord)}
+    mark_class = classes[above]
     stack = next(sub for lookup in lookups if lookup.LookupType == 6
                  for sub in lookup.SubTable if above in sub.Mark1Coverage.glyphs)
     grid = list(masters(font, changes))
     slope = tan(radians(-font["post"].italicAngle))
     glyph_order = font.getReverseGlyphMap()
     bases = dict(zip(base.BaseCoverage.glyphs, base.BaseArray.BaseRecord))
-    latin = {g for c, g in font.getBestCmap().items()
+    latin = {g: normalize("NFD", chr(c))[0] for c, g in font.getBestCmap().items()
              if chr(c).isalpha() and "LATIN" in unicode_name(chr(c), "")}
 
     def top(name, existing):
@@ -139,7 +141,15 @@ def repair_marks(font, changes):
             coords.append((otRound(x), otRound(y)))
         return variable_anchor(changes, coords)
 
-    for name in sorted(latin):
+    # O/o with an ogonek can also be followed by a macron. The shaper may
+    # compose the macron first, so cover the accented bases too. An ogonek
+    # attaches at the foot of the bowl, not at its widest point. The source
+    # anchors are missing in roman O and float clear of the lighter bowls.
+    ogoneks = {}
+    for letter in ("O", "o"):
+        coords = [(otRound(InkProfile(gs, letter).right[0]), 0) for gs, _ in grid]
+        ogoneks[letter] = variable_anchor(changes, coords)
+    for name, letter in sorted(latin.items()):
         if name not in bases:
             record = bases[name] = ot.BaseRecord()
             record.BaseAnchor = [None] * base.ClassCount
@@ -148,6 +158,16 @@ def repair_marks(font, changes):
         old = record.BaseAnchor[mark_class]
         if old is None or font["glyf"][name].yMax > old.YCoordinate + 24:
             record.BaseAnchor[mark_class] = top(name, old)
+        if letter in ogoneks:
+            record.BaseAnchor[classes["uni0328"]] = ogoneks[letter]
+        # Ḑ and Ḩ have no precomposed glyphs. Keep existing cedilla anchors
+        # (notably the italic ones) and center missing ones at the baseline.
+        if letter in ("D", "H") and record.BaseAnchor[classes["uni0327"]] is None:
+            coords = []
+            for gs, _ in grid:
+                left, bottom, right, top_y = bounds(gs, letter)
+                coords.append((otRound((left + right - slope * (top_y - bottom)) / 2), 0))
+            record.BaseAnchor[classes["uni0327"]] = variable_anchor(changes, coords)
     base.BaseCoverage.glyphs = sorted(bases, key=glyph_order.get)
     base.BaseArray.BaseRecord = [bases[n] for n in base.BaseCoverage.glyphs]
     base.BaseArray.BaseCount = len(bases)
@@ -167,6 +187,7 @@ class InkProfile(BasePen):
     """Left and right edges in thin horizontal bands, including accents."""
 
     BAND = 4
+    ROWS_PER_BAND = 16
 
     def __init__(self, glyphs, name):
         super().__init__(glyphs)
@@ -175,6 +196,24 @@ class InkProfile(BasePen):
         glyphs[name].draw(self)
         self.xmin = min(self.left.values())
         self.xmax = max(self.right.values())
+        # Enclose every 16 rows by their outermost edges. Two bands with
+        # enough clearance cannot hide a closer pair of individual rows.
+        self.left_bands = {}
+        self.right_bands = {}
+        for row, left in self.left.items():
+            band = row // self.ROWS_PER_BAND
+            right = self.right[row]
+            self.left_bands[band] = min(self.left_bands.get(band, left), left)
+            self.right_bands[band] = max(self.right_bands.get(band, right), right)
+
+    def may_touch(self, other, origin, gap):
+        if origin + other.xmin - self.xmax >= gap:
+            return False
+        for band, end in self.right_bands.items():
+            start = other.left_bands.get(band)
+            if start is not None and origin + start - end < gap:
+                return True
+        return False
 
     def _moveTo(self, point):
         self.start = self.last = point
@@ -240,9 +279,21 @@ def pair_adjustments(font, instancer):
 
 def protect_pairs(font, changes):
     """Apply positive corrections only where the existing kerning crowds ink."""
-    glyphs = sorted({n for c, n in font.getBestCmap().items()
-                     if (chr(c).isalpha() and "LATIN" in unicode_name(chr(c), ""))
-                     or chr(c).isdigit()})
+    cmap = font.getBestCmap()
+    punctuation = {n for c, n in cmap.items() if chr(c) in "()[]{}&-.,:;!?«»“”‘’"}
+    letters = {n for c, n in cmap.items()
+               if (chr(c).isalpha() and "LATIN" in unicode_name(chr(c), ""))
+               or chr(c).isdigit()}
+    # Keep the W family's dedicated spacing between letters while still
+    # checking it on both sides of punctuation.
+    glyphs = sorted(letters | punctuation)
+    regular = [n for n in glyphs if not n.startswith(("W", "w"))]
+    neighbors = {n: regular for n in regular}
+    for n in glyphs:
+        if n in punctuation:
+            neighbors[n] = glyphs
+        elif n.startswith(("W", "w")):
+            neighbors[n] = sorted(punctuation)
     model = changes.model
     count = len(model.origLocations)
     samples = {}
@@ -265,13 +316,11 @@ def protect_pairs(font, changes):
                   if scalar > 0.0001]
         for left, a in profiles.items():
             advance = gs[left].width
-            for right, b in profiles.items():
-                # Keep the W family and its dedicated pair rules from 1.0.1.
-                if left.startswith(("W", "w")) or right.startswith(("W", "w")):
-                    continue
+            for right in neighbors[left]:
+                b = profiles[right]
                 gap = 32 if right == 'g' and left in ('o', 'p', 'b') else 18
                 origin = advance + kern(left, right)
-                if origin + b.xmin - a.xmax >= gap:
+                if not a.may_touch(b, origin, gap):
                     continue
                 rows = a.right.keys() & b.left.keys()
                 if not rows:

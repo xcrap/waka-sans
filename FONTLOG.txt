@@ -5,6 +5,24 @@ This file documents modifications to DM Sans. It is intended to satisfy the
 SIL Open Font License recommendation that derivative fonts clearly describe
 their changes and origin.
 
+Waka Sans 1.0.3 (2026-12-27)
+---------------------------
+
+Adjusted punctuation spacing in upright and italic text, including
+(já), (Índice), Q&A and sexta-feira. Improved lower mark placement and
+centered tabular figures against their final advance widths. Preserved
+the compact W design and the existing default tracking.
+
+Completed the superscript digits with six new variable glyphs and
+Unicode mappings. Symbol shortcuts such as arrow_down now require
+discretionary ligatures (dlig). Retired stylistic variants are no longer
+available through the alternates menu. Matched italic OTF slope and
+caret metadata to the TrueType files.
+
+Added separate variable, static and web downloads, an installation guide,
+web CSS and SHA256 checksums. Builds validate all packages before replacing
+the existing files.
+
 Waka Sans 1.0.2 (2026-12-16)
 ---------------------------
 
