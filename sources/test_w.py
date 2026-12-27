@@ -29,6 +29,18 @@ class ThinJoinsTest(unittest.TestCase):
                                 self.assertGreater(width, 0)
                                 self.assertGreater(pts[join][1] - pts[left][1], width)
 
+    def test_left_bearings(self):
+        # The default and all desktop cuts must report the same left edge
+        # as the drawn outline, including W/w with an accent.
+        for folder in ("variable", "ttf"):
+            for path in (FONTS.parent / folder).glob("*.ttf"):
+                with TTFont(path) as font:
+                    for base in ("W", "w"):
+                        for suffix in ("", "grave", "acute", "dieresis", "circumflex"):
+                            name = base + suffix
+                            with self.subTest(path=path.name, glyph=name):
+                                self.assertEqual(font["hmtx"][name][1], font["glyf"][name].xMin)
+
     def test_spacing(self):
         for path in sorted(FONTS.glob("*.ttf")):
             with TTFont(path) as font:

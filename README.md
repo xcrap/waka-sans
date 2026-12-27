@@ -1,7 +1,7 @@
-# Waka Sans 1.0.3
+# Waka Sans 1.0.4
 
 Waka Sans is a compact geometric sans serif with true italics, weights from
-100 to 1000, optical sizes from 9 to 40 and 409 mapped characters.
+100 to 1000, optical sizes from 9 to 40 and 424 mapped characters.
 
 [Try Waka Sans](https://xcrap.github.io/waka-sans/) ·
 [Compare with DM Sans](https://xcrap.github.io/waka-sans/compare.html) ·
@@ -14,11 +14,11 @@ several sets can make applications select a different copy than intended.
 
 | Kit | Contents |
 | --- | --- |
-| [Variable](WakaSans-1.0.3-Variable.zip) | Two TTFs with continuous weight and optical size controls |
-| [Static TTF](WakaSans-1.0.3-TTF.zip) | Ten upright and ten italic styles at optical size 14 |
-| [Static OTF](WakaSans-1.0.3-OTF.zip) | The same 20 styles with CFF outlines |
-| [Web](WakaSans-1.0.3-Web.zip) | Two variable WOFF2 files and a stylesheet |
-| [Complete family](WakaSans-1.0.3.zip) | All four formats and the stylesheet |
+| [Variable](WakaSans-1.0.4-Variable.zip) | Two TTFs with continuous weight and optical size controls |
+| [Static TTF](WakaSans-1.0.4-TTF.zip) | Ten upright and ten italic styles at optical size 14 |
+| [Static OTF](WakaSans-1.0.4-OTF.zip) | The same 20 styles with CFF outlines |
+| [Web](WakaSans-1.0.4-Web.zip) | Two variable WOFF2 files and a stylesheet |
+| [Complete family](WakaSans-1.0.4.zip) | All four formats and the stylesheet |
 
 Each kit includes the license, font log and installation guide.
 [SHA256SUMS](SHA256SUMS) lists the checksums for all five downloads.
@@ -34,10 +34,17 @@ The original a stays in place. The alternate g and numerals become defaults.
 | OpenType setting | Result |
 | --- | --- |
 | `tnum` | Equal advances with centered figures for tables and schedules |
+| `ss01` | Optional barred capital I and curved lowercase l, including accented forms |
+| `subs` or `sinf` | Lowered digits from 0 to 9, also available as ₀₁₂₃₄₅₆₇₈₉ |
 | `sups` | Superior digits from 0 to 9, also available as ⁰¹²³⁴⁵⁶⁷⁸⁹ |
-| `frac` | Converts 1/2, 1/4 and 3/4 into ½, ¼ and ¾ |
+| `frac` | Typesets fractions like 1/20 and 17/32 while leaving dates like 1/2/2026 alone |
 | `ordn` | Ordinals such as 1a and 2o |
 | `dlig` | Optional symbol shortcuts such as `arrow_down` and `arrow_right_roundel`. Ordinary text stays literal by default. |
+
+The family includes prime and double prime (37°44′26″N), hyphen, nonbreaking
+hyphen, Greek mu (μ) and the micro sign (µ). With fractions enabled, a short
+date such as 1/2 is indistinguishable from a fraction. Apply `frac` only to
+numbers meant as fractions, or type the fraction slash directly (17⁄32).
 
 ## Web use
 
@@ -82,12 +89,16 @@ files without rebuilding, run both commands below.
 ```
 
 The tests use HarfBuzz to shape text in the compiled fonts and Skia PathOps
-to check five punctuation pairs for overlapping ink in both styles at
-ten weights, five optical sizes and the intermediate setting 560 / 37.
+to check punctuation, accents, file names and codes for overlapping ink.
+They cover both variable styles at ten weights, five optical sizes and
+intermediate settings, plus all 40 static fonts.
 
 [sources/build.py](sources/build.py) handles the family, W construction,
 format conversion and packages. [features.py](sources/features.py) handles
-superscripts and optional shortcuts. [spacing.py](sources/spacing.py)
+superscripts and optional shortcuts. [characters.py](sources/characters.py)
+draws the new marks and letterforms. [numbers_ot.py](sources/numbers_ot.py)
+handles fractions, subscripts and ordinals. [desktop.py](sources/desktop.py)
+aligns the variable defaults with the static styles. [spacing.py](sources/spacing.py)
 builds kerning and anchor adjustments. [inventory.py](sources/inventory.py)
 generates the character list for both pages. The original source fonts are
 in [sources/original/](sources/original/). Only the comparison page needs

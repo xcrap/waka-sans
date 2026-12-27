@@ -17,7 +17,7 @@ async function exercise(browserType) {
     const frame = () => page.evaluate(() => new Promise(resolve =>
       requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
     async function checkGrid(id) {
-      assert.equal(await at(id + " button").count(), 409);
+      assert.equal(await at(id + " button").count(), 424);
       const current = at(id + " button[tabindex='0']");
       assert.match(await current.getAttribute("aria-label"), /U\+0067/);
       await current.press("ArrowRight");
@@ -76,7 +76,7 @@ async function exercise(browserType) {
     assert.equal(await at("header a[download]:focus").count(), 1);
     const family = page.waitForEvent("download");
     await page.keyboard.press("Enter");
-    assert.equal((await family).suggestedFilename(), "WakaSans-1.0.3.zip");
+    assert.equal((await family).suggestedFilename(), "WakaSans-1.0.4.zip");
     assert.ok(await at("#poster-canvas").evaluate(c => c.width < 1100));
     await checkWidths();
     await at("#wave-word").scrollIntoViewIfNeeded();
@@ -94,6 +94,27 @@ async function exercise(browserType) {
     await frame();
     assert.equal(await wave(), frozen);
     await page.emulateMedia({reducedMotion:"reduce"});
+    for (const [label, feature] of [["Legibility", "ss01"], ["Subscripts", "subs"]]) {
+      await at("#lab-presets").getByText(label).click();
+      assert.ok((await at("#lab-css").textContent()).includes('"' + feature + '" 1'));
+      await at("#t-" + feature).click();
+      assert.equal(await at("#t-" + feature).getAttribute("aria-pressed"), "false");
+      const toggle = at('[data-feat="' + feature + '"]');
+      await toggle.press("Space");
+      assert.match(await toggle.evaluate(el => el.closest(".ft").querySelector(".demo").style.fontFeatureSettings), new RegExp(feature));
+    }
+    await at("#lab-presets").getByText("Coordinates").click();
+    assert.equal(await at("#coverage").textContent(), "All characters supported");
+    await page.goto(base + "#playground?sups=1&subs=1&text=CO2");
+    await page.waitForFunction(() => document.getElementById("lab-stage").textContent === "CO2");
+    for (const [selected, other] of [["sups", "subs"], ["subs", "sups"], ["sups", "subs"]]) {
+      if (await at("#t-" + selected).getAttribute("aria-pressed") !== "true") {
+        await at("#t-" + selected).click();
+      }
+      assert.equal(await at("#t-" + selected).getAttribute("aria-pressed"), "true");
+      assert.equal(await at("#t-" + other).getAttribute("aria-pressed"), "false");
+      assert.ok((await at("#lab-css").textContent()).includes('font-feature-settings: "' + selected + '" 1;'));
+    }
     await at("#lab-presets").getByText("Fine print").click();
     await at("#t-center").click();
     assert.match(await at("#lab-css").textContent(), /font-size: 12px;[\s\S]*text-align: center;/);

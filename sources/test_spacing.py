@@ -8,9 +8,9 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib.varStore import VarStoreInstancer
 
 if __package__:
-    from .spacing import InkProfile, bounds, pair_adjustments, varied
+    from .spacing import InkProfile, bounds, pair_adjustments, position_subtables, varied
 else:
-    from spacing import InkProfile, bounds, pair_adjustments, varied
+    from spacing import InkProfile, bounds, pair_adjustments, position_subtables, varied
 
 
 FONTS = Path(__file__).resolve().parents[1] / "fonts"
@@ -54,7 +54,7 @@ class SpacingTest(unittest.TestCase):
                 self.assertEqual(len(kern.LookupListIndex), 2)
                 lookup = gpos.LookupList.Lookup[kern.LookupListIndex[1]]
                 additions = {(left, p.SecondGlyph): p.Value1
-                             for sub in lookup.SubTable
+                             for sub in position_subtables(lookup)
                              for left, group in zip(sub.Coverage.glyphs, sub.PairSet)
                              for p in group.PairValueRecord}
                 for (weight, size), pairs in cases.items():
@@ -78,8 +78,8 @@ class SpacingTest(unittest.TestCase):
         for path in (FONTS / "variable").glob("*.ttf"):
             with TTFont(path) as font:
                 cmap = font.getBestCmap()
-                table = next(l.SubTable[0] for l in font["GPOS"].table.LookupList.Lookup
-                             if l.LookupType == 4)
+                table = next(sub for lookup in font["GPOS"].table.LookupList.Lookup
+                             for sub in position_subtables(lookup) if hasattr(sub, "BaseArray"))
                 bases = dict(zip(table.BaseCoverage.glyphs, table.BaseArray.BaseRecord))
                 marks = dict(zip(table.MarkCoverage.glyphs, table.MarkArray.MarkRecord))
                 for weight, size in ((100, 40), (400, 9), (400, 24), (1000, 40)):

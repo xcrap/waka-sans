@@ -5,6 +5,20 @@ This file documents modifications to DM Sans. It is intended to satisfy the
 SIL Open Font License recommendation that derivative fonts clearly describe
 their changes and origin.
 
+Waka Sans 1.0.4 (2026-12-27)
+---------------------------
+
+Aligned the default optical size of the variable fonts with the static
+styles at 14. Retained the full 9 to 40 range. Corrected duplicate desktop
+style names and spacing near accented letters, quotes, dashes and file paths.
+
+Added prime and double prime marks, hyphen and nonbreaking hyphen, Greek mu
+and all ten subscript digits. Completed the numerator and denominator digits.
+Updated fraction and ordinal rules to protect dates and adjacent words.
+
+Added optional stylistic set 1 for a barred capital I and a curved lowercase
+l. The original letterforms remain the default.
+
 Waka Sans 1.0.3 (2026-12-27)
 ---------------------------
 

@@ -40,11 +40,11 @@ class FeatureTest(unittest.TestCase):
                 self.assertEqual(cmap, expected)
                 gsub = font["GSUB"].table
                 features = {r.FeatureTag: r.Feature for r in gsub.FeatureList.FeatureRecord}
-                self.assertFalse(any(tag.startswith("ss") for tag in features))
+                self.assertEqual({tag for tag in features if tag.startswith("ss")}, {"ss01"})
                 self.assertNotIn("calt", features)
-                for tag in ("dlig", "sups", "frac", "ordn", "tnum", "liga", "locl"):
+                for tag in ("dlig", "sups", "subs", "sinf", "ss01", "frac", "ordn", "tnum", "liga", "locl"):
                     self.assertTrue(features[tag].LookupCount, tag)
-                self.assertFalse(any(".ss0" in n and ".ss08" not in n for n in font.getGlyphOrder()))
+                self.assertFalse(any(".ss0" in n and not n.endswith((".ss08", ".ss01")) for n in font.getGlyphOrder()))
                 lookups = gsub.LookupList.Lookup
                 sups = lookups[features["sups"].LookupListIndex[0]].SubTable[0].mapping
                 for digit, raised in zip("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹"):

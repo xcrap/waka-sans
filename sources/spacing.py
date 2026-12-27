@@ -1,7 +1,7 @@
 """Build spacing and attachment data from the actual Waka Sans outlines."""
 
 from math import ceil, floor, hypot, radians, sqrt, tan
-from unicodedata import name as unicode_name, normalize
+from unicodedata import category, name as unicode_name, normalize
 
 from fontTools.misc.roundTools import otRound
 from fontTools.otlLib.builder import buildLookup, buildPairPosGlyphsSubtable, buildValue
@@ -38,10 +38,19 @@ def tabular_deltas(font, mapping, anchor):
     Static TrueType instances get their advances from the phantom points.
     A width in HVAR alone leaves the static files at the default width.
     """
-    model = design_space(font)
+    # After rebasing the optical origin, the extrema of italic 1 and 7
+    # move nonlinearly between Regular and Ultra. Sample the intermediate
+    # SemiBold cut too, for every optical master, before centering.
+    base_model = design_space(font)
+    locations = base_model.origLocations
+    middle = font.normalizeLocation({"wght": 600})["wght"]
+    model = VariationModel(locations + [dict(loc, wght=middle)
+                                        for loc in locations if not loc.get("wght")])
     sets = [font.getGlyphSet(location=loc, normalized=True) for loc in model.origLocations]
     widths = [otRound(gs[anchor].width) for gs in sets]
-    advances = model.getDeltas(widths, round=otRound)
+    # The extra master adjusts ink placement only. Preserve the underlying
+    # HVAR interpolation of the anchor across the entire weight axis.
+    advances = base_model.getDeltas(widths[:len(locations)], round=otRound)
     for digit, twin in mapping.items():
         offsets = []
         for gs, width in zip(sets, widths):
@@ -51,9 +60,11 @@ def tabular_deltas(font, mapping, anchor):
         font["glyf"][twin].components[0].x = shifts[0]
         font["hmtx"][twin] = (advances[0], font["glyf"][digit].xMin + shifts[0])
         font["gvar"].variations[twin] = [
-            TupleVariation(axes, [(dx, 0), (0, 0), (dw, 0), (0, 0), (0, 0)])
-            for axes, dx, dw in zip(model.supports[1:], shifts[1:], advances[1:])
-            if dx or dw
+            TupleVariation(axes, [(dx, 0), (0, 0), (0, 0), (0, 0), (0, 0)])
+            for axes, dx in zip(model.supports[1:], shifts[1:]) if dx
+        ] + [
+            TupleVariation(axes, [(0, 0), (0, 0), (dw, 0), (0, 0), (0, 0)])
+            for axes, dw in zip(base_model.supports[1:], advances[1:]) if dw
         ]
 
 
@@ -245,6 +256,12 @@ class InkProfile(BasePen):
         self._lineTo(self.start)
 
 
+def position_subtables(lookup):
+    """Large kerning tables can make the serializer use ExtensionPos."""
+    for sub in lookup.SubTable:
+        yield sub.ExtSubTable if lookup.LookupType == 9 else sub
+
+
 def pair_adjustments(font, instancer):
     """Read the actual pair and class adjustments in the original kern lookup."""
     gpos = font["GPOS"].table
@@ -257,7 +274,7 @@ def pair_adjustments(font, instancer):
         return varied(value.XAdvance, getattr(value, "XAdvDevice", None), instancer)
 
     pairs = {}
-    for sub in lookup.SubTable:
+    for sub in position_subtables(lookup):
         if sub.Format == 1:
             for first, group in zip(sub.Coverage.glyphs, sub.PairSet):
                 for pair in group.PairValueRecord:
@@ -280,10 +297,18 @@ def pair_adjustments(font, instancer):
 def protect_pairs(font, changes):
     """Apply positive corrections only where the existing kerning crowds ink."""
     cmap = font.getBestCmap()
-    punctuation = {n for c, n in cmap.items() if chr(c) in "()[]{}&-.,:;!?«»“”‘’"}
+    # Include straight quotes, file separators and every dash. Resolve aliases
+    # by glyph so a shared hyphen gets only one correction. A few symbols used
+    # directly beside text (including the ASCII backtick) are outside Unicode P.
+    punctuation = {n for c, n in cmap.items()
+                   if category(chr(c)).startswith("P") or category(chr(c)) == "Sc"
+                   or chr(c) in "`|ªº°™"}
     letters = {n for c, n in cmap.items()
                if (chr(c).isalpha() and "LATIN" in unicode_name(chr(c), ""))
                or chr(c).isdigit()}
+    # The optional I and l forms and their accented composites have their
+    # own ink profiles and are reached through GSUB, outside the cmap.
+    letters.update(n for n in font.getGlyphOrder() if n.endswith(".ss01"))
     # Keep the W family's dedicated spacing between letters while still
     # checking it on both sides of punctuation.
     glyphs = sorted(letters | punctuation)
@@ -319,6 +344,8 @@ def protect_pairs(font, changes):
             for right in neighbors[left]:
                 b = profiles[right]
                 gap = 32 if right == 'g' and left in ('o', 'p', 'b') else 18
+                if right in ("prime", "doubleprime") and left == "f":
+                    gap = 48
                 origin = advance + kern(left, right)
                 if not a.may_touch(b, origin, gap):
                     continue

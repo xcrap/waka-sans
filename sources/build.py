@@ -41,11 +41,17 @@ from fontTools.ttLib.tables._f_v_a_r import NamedInstance
 from fontTools.varLib import instancer
 
 if __package__:
+    from .characters import add_characters, add_feature, extend_marks
+    from .desktop import prepare_desktop
     from .features import prepare_features
+    from .numbers_ot import prepare_numbers, space_fractions
     from .inventory import write_inventory
     from .spacing import finish_positioning, tabular_deltas
 else:
+    from characters import add_characters, add_feature, extend_marks
+    from desktop import prepare_desktop
     from features import prepare_features
+    from numbers_ot import prepare_numbers, space_fractions
     from inventory import write_inventory
     from spacing import finish_positioning, tabular_deltas
 
@@ -55,8 +61,8 @@ RELEASE_DATE = datetime(2026, 12, 27, tzinfo=timezone.utc)
 FAMILY = "Waka Sans"
 FILE_PREFIX = "WakaSans"
 PS_PREFIX = "WakaSans"
-VERSION = "1.003"
-RELEASE = "1.0.3"
+VERSION = "1.004"
+RELEASE = "1.0.4"
 COPYRIGHT = (
     "Copyright 2014 The DM Sans Project Authors "
     "(https://github.com/googlefonts/dm-fonts). "
@@ -426,6 +432,9 @@ def condense_w(font, src_path):
             new.coordinates[i] = (round(x), round(y))
         new.program = ttProgram.Program()
         new.program.fromBytecode(b"")
+        # Recompute the left phantom point from the condensed outline before
+        # the optical origin moves. Saving the VF used to do this implicitly.
+        new.recalcBounds(glyf)
         glyf.glyphs[gname] = new
         hm[gname] = (round(base_adv), round(min(x for x, _ in base_pts)))
 
@@ -516,6 +525,7 @@ def condense_w(font, src_path):
                 for comp in g.components:
                     if comp.glyphName != base:
                         comp.x = round(comp.x + center_shift)
+                g.recalcBounds(glyf)
 
     # Combining marks use GPOS instead of the precomposed glyphs above.
     # Keep the original variable anchor offsets, adding half the change
@@ -573,7 +583,6 @@ def add_tabular_figures(font):
     LangSys/FeatureVariations index remapped.
     """
     from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphComponent
-    from fontTools.ttLib.tables import otTables as ot
 
     glyf = font["glyf"]
     hmtx = font["hmtx"]
@@ -610,48 +619,7 @@ def add_tabular_figures(font):
     glyf.glyphOrder = order
     tabular_deltas(font, mapping, anchor)
 
-    gsub = font["GSUB"].table
-    st = ot.SingleSubst()
-    st.mapping = mapping
-    lookup = ot.Lookup()
-    lookup.LookupType = 1
-    lookup.LookupFlag = 0
-    lookup.SubTable = [st]
-    lookup.SubTableCount = 1
-    gsub.LookupList.Lookup.append(lookup)
-    gsub.LookupList.LookupCount = len(gsub.LookupList.Lookup)
-
-    feat = ot.Feature()
-    feat.FeatureParams = None
-    feat.LookupListIndex = [gsub.LookupList.LookupCount - 1]
-    feat.LookupCount = 1
-    fr = ot.FeatureRecord()
-    fr.FeatureTag = "tnum"
-    fr.Feature = feat
-
-    recs = gsub.FeatureList.FeatureRecord
-    idx = next((i for i, r in enumerate(recs) if r.FeatureTag > "tnum"), len(recs))
-    recs.insert(idx, fr)
-    gsub.FeatureList.FeatureCount = len(recs)
-
-    def bump(indices):
-        return [i + 1 if i >= idx else i for i in indices]
-
-    for sr in gsub.ScriptList.ScriptRecord:
-        langsys = [lsr.LangSys for lsr in sr.Script.LangSysRecord]
-        if sr.Script.DefaultLangSys:
-            langsys.append(sr.Script.DefaultLangSys)
-        for ls in langsys:
-            ls.FeatureIndex = bump(ls.FeatureIndex)
-            ls.FeatureIndex.append(idx)
-            ls.FeatureCount = len(ls.FeatureIndex)
-            if ls.ReqFeatureIndex != 0xFFFF and ls.ReqFeatureIndex >= idx:
-                ls.ReqFeatureIndex += 1
-    if getattr(gsub, "FeatureVariations", None):
-        for fvr in gsub.FeatureVariations.FeatureVariationRecord:
-            for sub in fvr.FeatureTableSubstitution.SubstitutionRecord:
-                if sub.FeatureIndex >= idx:
-                    sub.FeatureIndex += 1
+    add_feature(font, "tnum", mapping)
 
 
 def strip_kerning(font, targets):
@@ -890,6 +858,7 @@ def build_fonts(root):
         vf = rename_variable(TTFont(src), italic)
         promote_and_strip_features(vf)
         prepare_features(vf)
+        prepare_numbers(vf)
         condense_w(vf, src)
         narrow_glyphs(vf)
         kern_targets = {"W", "w"}
@@ -901,10 +870,14 @@ def build_fonts(root):
         strip_kerning(vf, kern_targets)
         space_w_overhangs(vf)
         tighten_spacing(vf)
+        space_fractions(vf)
+        add_characters(vf)
+        finish_positioning(vf)
+        extend_marks(vf)
+        prepare_desktop(vf, STATIC_OPSZ)
         # Center the tabular figures against their final advance widths.
         add_tabular_figures(vf)
         vf["OS/2"].recalcAvgCharWidth(vf)
-        finish_positioning(vf)
         vf_path = root / FONTS["Variable"][i]
         save_font(vf, vf_path)
         print("VF  ", vf_path.relative_to(root))

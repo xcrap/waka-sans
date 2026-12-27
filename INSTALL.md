@@ -12,6 +12,8 @@ Deactivate older copies before updating, then restart any open design apps.
 1. For applications with variable font support, install both TTF files in
    `fonts/variable/`. One is upright and the other is italic. Use the weight
    control from 100 to 1000 and the optical size control from 9 to 40.
+   The default optical size is 14. For documents that relied on the earlier
+   default with automatic sizing disabled, set the optical size to 9.
 2. If the application requires individual styles, choose either `fonts/ttf/`
    or `fonts/otf/`. Both contain ten weights with matching italics. These
    styles use optical size 14.
@@ -39,6 +41,13 @@ body {
 
 Use `font-weight` for any value from 100 to 1000 and `font-style: italic`
 for the matching italic. The WOFF2 files are intended for web use.
+
+For reference codes and names, turn on stylistic set 1 (Distinct I and l)
+in a compatible app or apply the following CSS.
+
+```css
+.reference { font-feature-settings: "ss01" 1; }
+```
 
 ## License and history
 
