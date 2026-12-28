@@ -42,7 +42,7 @@ class DesktopTest(unittest.TestCase):
                 self.assertEqual(defaults, {"wght": 400, "opsz": 14, "GRAD": 0})
                 self.assertCountEqual(
                     [i.coordinates for i in fvar.instances],
-                    [{"wght": w, "opsz": 14, "GRAD": 0} for w in build.WEIGHTS],
+                    [{"wght": w, "opsz": 14, "GRAD": 0} for w in range(100, 901, 100)],
                 )
                 mac = names.getName(4, 1, 0, 0).toUnicode()
                 self.assertEqual(mac, build.FAMILY)

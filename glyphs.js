@@ -13,6 +13,8 @@
       return blank;
     }
     if (ch === "\r") return "CR";
+    if (ch === "\u2028") return "LS";
+    if (ch === "\u2029") return "PS";
     return /\p{Mark}/u.test(ch) ? "o" + ch : ch;
   }
 

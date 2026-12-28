@@ -1,12 +1,16 @@
-# Waka Sans 1.0.7
+# Waka Sans 1.0.8
 
 Waka Sans is a compact geometric sans serif with true italics, weights from
 100 to 1000, optical sizes from 9 to 40, a grade axis from −100 to +100
-and 449 mapped characters.
+and 476 mapped characters. Version 1.0.8 adds Latin letters including
+Ŧ, Ǥ, Ʒ and their lowercase forms, the Hawaiian ʻokina, a dotted circle
+for displaying isolated marks, and line and paragraph separators.
 
 [Try Waka Sans](https://xcrap.github.io/waka-sans/) ·
 [Compare with DM Sans](https://xcrap.github.io/waka-sans/compare.html) ·
 [Installation guide](INSTALL.md) · [Change history](FONTLOG.txt)
+
+![Waka Sans upright and italic with Portuguese and English samples](docs/waka-sans.png)
 
 ## Downloads
 
@@ -15,11 +19,11 @@ several sets can make applications select a different copy than intended.
 
 | Kit | Contents |
 | --- | --- |
-| [Variable](WakaSans-1.0.7-Variable.zip) | Two TTFs with continuous weight, optical size and grade controls |
-| [Static TTF](WakaSans-1.0.7-TTF.zip) | Ten upright and ten italic styles at optical size 14 |
-| [Static OTF](WakaSans-1.0.7-OTF.zip) | The same 20 styles with CFF outlines |
-| [Web](WakaSans-1.0.7-Web.zip) | Two variable WOFF2 files and a stylesheet |
-| [Complete family](WakaSans-1.0.7.zip) | All four formats and the stylesheet |
+| [Variable](WakaSans-1.0.8-Variable.zip) | Two TTFs with continuous weight, optical size and grade controls |
+| [Static TTF](WakaSans-1.0.8-TTF.zip) | Ten upright and ten italic styles at optical size 14 |
+| [Static OTF](WakaSans-1.0.8-OTF.zip) | The same 20 styles with CFF outlines |
+| [Web](WakaSans-1.0.8-Web.zip) | Two variable WOFF2 files and a stylesheet |
+| [Complete family](WakaSans-1.0.8.zip) | All four formats and the stylesheet |
 
 Each kit includes the license, font log and installation guide.
 [SHA256SUMS](SHA256SUMS) lists the checksums for all five downloads.
@@ -57,6 +61,8 @@ date such as 1/2 is indistinguishable from a fraction. Apply `frac` only to
 numbers meant as fractions, or type the fraction slash directly (17⁄32).
 
 Keyboard and interface symbols are drawn in the font (⌘ ⌥ ⇧ ⌃ ↵ ⏎ ⇥ ⌫ ⌦ ⎋ ✓ ✕ ★ ☆).
+At matching weight and optical size, upright and italic tabular digits
+share the same advance. This also applies to the slashed tabular zero.
 The figure space (U+2007) matches a tabular digit and the punctuation space
 (U+2008) matches a period. Thin space (U+2009) and narrow no-break space
 (U+202F) are each about one sixth of an em.
@@ -88,7 +94,10 @@ Use `font-variation-settings: "GRAD" 75` to darken an active navigation
 label without shifting its neighbors. Negative values lighten the strokes.
 The effect tapers near Thin and Ultra to protect hairlines and counters.
 Grade defaults to zero in both variable styles and is fixed at zero in
-static files. The variable filenames retain `[opsz,wght]` for existing links.
+static files. The variable filenames now list all three axes as `[GRAD,opsz,wght]`.
+When upgrading a self-hosted site, replace the stylesheet and font files
+together. The variable fonts have named weights from Thin to Black.
+For Ultra, use weight 1000 or install the static Ultra styles.
 
 The playground can copy the full style or share it in a link. Text stays out
 of the link unless you enable “Include my text in the link”.
@@ -132,9 +141,31 @@ builds the width-preserving Grade axis. [figures.py](sources/figures.py)
 builds the stable numbers and slashed zero. [alignment.py](sources/alignment.py)
 positions punctuation for capitals and numbers. [spacing.py](sources/spacing.py)
 builds kerning and anchor adjustments. [inventory.py](sources/inventory.py)
-generates the character list for both pages. The original source fonts are
+generates the character list for both pages. [gf_coverage.py](sources/gf_coverage.py)
+builds extended Latin characters and the dotted circle.
+[gf_outlines.py](sources/gf_outlines.py) handles component translations,
+contour direction, vertical alignment and overlap flags.
+[gf_names.py](sources/gf_names.py) finalizes names, axis records and
+supported scripts. The original source fonts are
 in [sources/original/](sources/original/). Only the comparison page needs
 the two reference webfonts in `fonts/reference/`.
+
+## Google Fonts checks
+
+After building, run the Google Fonts profile on the two variable TTFs
+together so the family checks can compare them. Version 1.0.8 was tested
+with [Fontspector](https://github.com/fonttools/fontspector) 1.9.3.
+
+```sh
+fontspector -p googlefonts --full-lists fonts/variable/*.ttf
+```
+
+Review the alignment results against the actual contours. Some points
+near the baseline and cap height are joins within curves or the sides
+of braces. The subsetting results concern Google’s inferred Latin delivery
+ranges. The self-hosted webfonts include the full character set.
+[Google Fonts onboarding](https://googlefonts.github.io/gf-guide/onboarding.html)
+also requires a separate design and source review.
 
 ## Check the specimen locally
 

@@ -8,7 +8,7 @@ Font License 1.1. The OFL permits renamed derivatives; the license and
 copyright notices are preserved in every generated font.
 
 Inputs   : sources/original/DMSans[opsz,wght].ttf, DMSans-Italic[opsz,wght].ttf
-Outputs  : fonts/variable/  WakaSans[opsz,wght].ttf, WakaSans-Italic[opsz,wght].ttf
+Outputs  : fonts/variable/  WakaSans[GRAD,opsz,wght].ttf, WakaSans-Italic[GRAD,opsz,wght].ttf
            fonts/ttf/       20 static TTFs (Thin..Ultra, roman + italic)
            fonts/otf/       20 static OTFs (CFF outlines, for desktop use)
            fonts/webfonts/  variable WOFF2s (roman + italic)
@@ -38,7 +38,6 @@ from fontTools.pens.t2CharStringPen import T2CharStringPen
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables import ttProgram
 from fontTools.ttLib.tables.otBase import USE_HARFBUZZ_REPACKER
-from fontTools.ttLib.tables._f_v_a_r import NamedInstance
 from fontTools.varLib import instancer
 
 if __package__:
@@ -48,12 +47,15 @@ if __package__:
     from .features import prepare_features, refresh_alternates
     from .figures import prepare_figures
     from .optical import prepare_optical
+    from .gf_coverage import add_coverage
+    from .gf_names import prepare_names
+    from .gf_outlines import prepare_outlines
     from .grade import add_grade
     from .letterforms import set_default_letters
     from .symbols import add_symbols
     from .numbers_ot import prepare_numbers, space_fractions
     from .inventory import write_inventory
-    from .spacing import finish_positioning, tabular_deltas
+    from .spacing import finish_positioning, tabular_deltas, tabular_metrics
 else:
     from characters import add_characters, add_feature, extend_marks
     from desktop import prepare_desktop
@@ -61,12 +63,15 @@ else:
     from features import prepare_features, refresh_alternates
     from figures import prepare_figures
     from optical import prepare_optical
+    from gf_coverage import add_coverage
+    from gf_names import prepare_names
+    from gf_outlines import prepare_outlines
     from grade import add_grade
     from letterforms import set_default_letters
     from symbols import add_symbols
     from numbers_ot import prepare_numbers, space_fractions
     from inventory import write_inventory
-    from spacing import finish_positioning, tabular_deltas
+    from spacing import finish_positioning, tabular_deltas, tabular_metrics
 
 ROOT = Path(__file__).resolve().parents[1]
 RELEASE_DATE = datetime(2026, 12, 28, tzinfo=timezone.utc)
@@ -74,8 +79,8 @@ RELEASE_DATE = datetime(2026, 12, 28, tzinfo=timezone.utc)
 FAMILY = "Waka Sans"
 FILE_PREFIX = "WakaSans"
 PS_PREFIX = "WakaSans"
-VERSION = "1.007"
-RELEASE = "1.0.7"
+VERSION = "1.008"
+RELEASE = "1.0.8"
 COPYRIGHT = (
     "Copyright 2014 The DM Sans Project Authors "
     "(https://github.com/googlefonts/dm-fonts). "
@@ -107,13 +112,8 @@ PROMOTE_FEATURES = ["ss03", "ss07"]  # alt g, alt numbers
 REMOVE_FEATURES = ["ss01", "ss02", "ss04", "ss05", "ss06", "ss08"]
 
 DESCRIPTION = (
-    "Waka Sans is a compact, low-contrast geometric sans serif with tightened "
-    "default spacing, a variable weight axis from Thin (100) to Ultra (1000), "
-    "optical size (9-40) and grade (-100 to 100). Waka Sans is a modified "
-    "derivative of DM Sans, Copyright 2014 The DM Sans Project Authors "
-    "(https://github.com/googlefonts/dm-fonts), used and redistributed under "
-    "the SIL Open Font License, Version 1.1. Waka Sans is not affiliated with or "
-    "endorsed by the original authors."
+    "A compact geometric sans serif adapted from DM Sans with custom "
+    "letterforms, spacing, figures, optical sizes and grade."
 )
 
 WEIGHTS = {
@@ -146,8 +146,8 @@ REFERENCES = tuple(f"fonts/reference/DMSans{s}.woff2" for s in SUFFIXES)
 DOCS = ("INSTALL.md", "OFL.txt", "FONTLOG.txt")
 CSS = "WakaSans.css"
 FONTS = {
-    "Variable": tuple(f"fonts/variable/{FILE_PREFIX}{s}[opsz,wght].ttf" for s in SUFFIXES),
-    "Web": tuple(f"fonts/webfonts/{FILE_PREFIX}{s}[opsz,wght].woff2" for s in SUFFIXES),
+    "Variable": tuple(f"fonts/variable/{FILE_PREFIX}{s}[GRAD,opsz,wght].ttf" for s in SUFFIXES),
+    "Web": tuple(f"fonts/webfonts/{FILE_PREFIX}{s}[GRAD,opsz,wght].woff2" for s in SUFFIXES),
 }
 for ext in ("ttf", "otf"):
     FONTS[ext.upper()] = tuple(
@@ -209,7 +209,7 @@ def set_name(name_table, string, name_id):
 
 
 def rename_variable(font, italic):
-    """Rebrand a DM Sans VF as Waka Sans and add the Ultra (1000) instance."""
+    """Rebrand a DM Sans variable font and retain the standard weight presets."""
     name = font["name"]
 
     # Blind rebrand of every record (covers IDs 3, 25, STAT names, etc.),
@@ -236,23 +236,6 @@ def rename_variable(font, italic):
     set_name(name, FAMILY, 16)
     set_name(name, sub, 17)
     set_name(name, PS_PREFIX, 25)  # variations PostScript name prefix
-
-    # Named instance for wght=1000 ("Ultra"), matching the existing pattern
-    # of pinning opsz at 14 for named instances.
-    target = "Ultra Italic" if italic else "Ultra"
-    ultra_id = None
-    for rec in name.names:
-        if rec.platformID == 3 and rec.toUnicode() == target:
-            ultra_id = rec.nameID
-            break
-    if ultra_id is None:
-        ultra_id = name.addName(target)
-    fvar = font["fvar"]
-    if not any(i.coordinates.get("wght") == 1000 for i in fvar.instances):
-        inst = NamedInstance()
-        inst.subfamilyNameID = ultra_id
-        inst.coordinates = {"opsz": float(STATIC_OPSZ), "wght": 1000.0}
-        fvar.instances.append(inst)
 
     font["head"].fontRevision = float(VERSION)
     return font
@@ -585,28 +568,15 @@ def condense_w(font, src_path):
         mark_store.VarDataCount = len(mark_store.VarData)
 
 
-def add_tabular_figures(font):
-    """Author a real `tnum` feature.
-
-    Each default figure gets a composite twin centred inside a common
-    advance (the widest digit's), so columns of numbers align. The twins
-    borrow the widest digit's HVAR entry, so the tabular width tracks the
-    weight axis like every other advance. A single-substitution lookup is
-    appended and a `tnum` FeatureRecord inserted tag-sorted, with every
-    LangSys/FeatureVariations index remapped.
-    """
+def add_tabular_figures(font, metrics):
+    """Center the ten digit alternates in matching upright and italic cells."""
     from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphComponent
 
     glyf = font["glyf"]
     hmtx = font["hmtx"]
     cmap = font.getBestCmap()
     digits = [cmap[ord(c)] for c in "0123456789"]
-    tw = max(hmtx[g][0] for g in digits)
-    anchor = max(digits, key=lambda g: hmtx[g][0])
-    awm = None
-    if "HVAR" in font and getattr(font["HVAR"].table, "AdvWidthMap", None):
-        awm = font["HVAR"].table.AdvWidthMap.mapping
-
+    tw = metrics[0]
     order = list(font.getGlyphOrder())
     mapping = {}
     for g in digits:
@@ -625,12 +595,10 @@ def add_tabular_figures(font):
         glyf.glyphs[new_name] = twin
         order.append(new_name)
         hmtx.metrics[new_name] = (tw, hmtx[g][1] + comp.x)
-        if awm is not None and anchor in awm:
-            awm[new_name] = awm[anchor]
         mapping[g] = new_name
     font.setGlyphOrder(order)
     glyf.glyphOrder = order
-    tabular_deltas(font, mapping, anchor)
+    tabular_deltas(font, mapping, metrics)
 
     add_feature(font, "tnum", mapping)
 
@@ -851,7 +819,7 @@ def ttf_to_otf(ttf, max_err=1.0):
     )
     fb.font["name"] = copy.deepcopy(ttf["name"])
     fb.font["OS/2"] = copy.deepcopy(ttf["OS/2"])
-    for tag in ("GSUB", "GPOS", "GDEF"):
+    for tag in ("GSUB", "GPOS", "GDEF", "meta"):
         if tag in ttf:
             fb.font[tag] = copy.deepcopy(ttf[tag])
     return fb.font
@@ -860,6 +828,7 @@ def ttf_to_otf(ttf, max_err=1.0):
 def build_fonts(root):
     for path in FAMILY_FILES + REFERENCES:
         (root / path).parent.mkdir(parents=True, exist_ok=True)
+    metrics = None
     for i, source in enumerate(SOURCES):
         italic = bool(i)
         src = root / source
@@ -887,11 +856,14 @@ def build_fonts(root):
         add_characters(vf)
         prepare_optical(vf)
         add_symbols(vf)
+        add_coverage(vf)
         finish_positioning(vf)
         extend_marks(vf)
         prepare_desktop(vf, STATIC_OPSZ)
         # Center the tabular figures against their final advance widths.
-        add_tabular_figures(vf)
+        if metrics is None:
+            metrics = tabular_metrics(vf)
+        add_tabular_figures(vf, metrics)
         prepare_figures(vf)
         align_punctuation(vf)
         refresh_alternates(vf)
@@ -902,6 +874,11 @@ def build_fonts(root):
         save_font(vf, encoded)
         vf = TTFont(encoded, recalcTimestamp=False)
         set_default_letters(vf)
+        prepare_outlines(vf)
+        prepare_names(vf)
+        # Allow room for the combining comma at maximum weight and grade.
+        # Windows clipping bounds are independent of the typographic line box.
+        vf["OS/2"].usWinDescent = max(vf["OS/2"].usWinDescent, 320)
         vf["OS/2"].recalcUnicodeRanges(vf)
         vf["OS/2"].recalcAvgCharWidth(vf)
         vf_path = root / FONTS["Variable"][i]
@@ -922,6 +899,7 @@ def build_fonts(root):
                 updateFontNames=False,
             )
             name_static(static, weight, style, italic)
+            prepare_names(static)
             stem = f"{FILE_PREFIX}-{style_file(style, italic)}"
             save_font(static, root / "fonts/ttf" / f"{stem}.ttf")
             save_font(ttf_to_otf(static), root / "fonts/otf" / f"{stem}.otf")

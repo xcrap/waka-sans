@@ -14,6 +14,8 @@ Deactivate older copies before updating, then restart any open design apps.
    control from 100 to 1000 and the optical size control from 9 to 40.
    Grade (−100 to +100) adjusts stroke thickness without changing text
    width. The default grade is zero. Static fonts use this same grade.
+   Named presets cover Thin through Black. For Ultra, move the weight
+   control to 1000 or use the static Ultra and Ultra Italic files.
    The default optical size is 14. For documents that relied on the earlier
    default with automatic sizing disabled, set the optical size to 9.
 2. If the application requires individual styles, choose either `fonts/ttf/`
@@ -25,6 +27,10 @@ Deactivate older copies before updating, then restart any open design apps.
    refresh the font cache with `fc-cache -f` if needed.
 
 ## Web
+
+Starting with 1.0.8 the filenames include all three axes as
+`[GRAD,opsz,wght]`. Replace both the stylesheet and the font files
+when upgrading. If you wrote your own CSS, update the URLs there too.
 
 Copy `WakaSans.css` and the `fonts/webfonts/` directory together, keeping
 their relative paths. Link the stylesheet from your page, adjusting its

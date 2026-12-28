@@ -128,14 +128,15 @@ class SpacingTest(unittest.TestCase):
             self.assertEqual(len(paths), 20)
             for path in paths:
                 suffix = "-Italic" if "Italic" in path.name else ""
-                variable = FONTS / "variable" / f"WakaSans{suffix}[opsz,wght].ttf"
+                variable = FONTS / "variable" / f"WakaSans{suffix}[GRAD,opsz,wght].ttf"
                 with self.subTest(font=path.name), TTFont(path) as static, TTFont(variable) as vf:
                     loc = {"wght": static["OS/2"].usWeightClass, "opsz": 14}
                     glyphs = vf.getGlyphSet(location=loc)
                     static_glyphs = static.getGlyphSet()
                     names = [name for name in static.getGlyphOrder() if name.endswith(".tnum")]
                     self.assertEqual(len(names), 10)
-                    expected = otRound(glyphs["zero"].width)
+                    with TTFont(FONTS / "variable" / "WakaSans[GRAD,opsz,wght].ttf") as upright:
+                        expected = otRound(upright.getGlyphSet(location=loc)["zero"].width)
                     for name in names:
                         self.assertEqual(static["hmtx"][name][0], expected)
                         self.assertEqual(otRound(glyphs[name].width), expected)

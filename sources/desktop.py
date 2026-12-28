@@ -27,10 +27,3 @@ def prepare_desktop(font, optical_size):
         else:
             style = names.getDebugName(instance.subfamilyNameID)
             instance.postscriptNameID = names.addName(prefix + "-" + style.replace(" ", ""))
-
-    # Omit the default size from style labels synthesized from STAT.
-    stat = font["STAT"].table
-    for value in stat.AxisValueArray.AxisValue:
-        if (value.Format == 1 and value.Value == optical_size
-                and stat.DesignAxisRecord.Axis[value.AxisIndex].AxisTag == "opsz"):
-            value.Flags |= 0x02  # ELIDABLE_AXIS_VALUE_NAME

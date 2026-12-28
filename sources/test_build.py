@@ -8,6 +8,7 @@ from urllib.parse import unquote
 from zipfile import ZipFile
 
 from fontTools.misc.timeTools import timestampSinceEpoch
+from fontTools.pens.boundsPen import BoundsPen
 from fontTools.ttLib import TTFont
 
 if __package__:
@@ -27,7 +28,22 @@ class ReleaseTest(unittest.TestCase):
                 self.assertEqual(font["head"].modified, modified)
                 self.assertAlmostEqual(font["head"].fontRevision, float(build.VERSION), places=4)
                 self.assertEqual(font["name"].getDebugName(5), "Version " + build.VERSION)
-                self.assertEqual(font["name"].getDebugName(16), build.FAMILY)
+                family = font["name"].getDebugName(16) or font["name"].getDebugName(1)
+                self.assertEqual(family, build.FAMILY)
+                self.assertEqual(font["hhea"].descent, -310)
+                self.assertEqual(font["OS/2"].sTypoDescender, -310)
+                self.assertTrue(font["OS/2"].fsSelection & (1 << 7))
+
+    def test_windows_clipping_bounds(self):
+        for path in build.FONTS["Variable"]:
+            with self.subTest(path=path), TTFont(ROOT / path) as font:
+                mark = font.getBestCmap()[0x326]
+                for size in (9, 14, 40):
+                    loc = {"wght": 1000, "GRAD": 100, "opsz": size}
+                    glyphs = font.getGlyphSet(location=loc)
+                    pen = BoundsPen(glyphs)
+                    glyphs[mark].draw(pen)
+                    self.assertGreaterEqual(font["OS/2"].usWinDescent, -pen.bounds[1])
 
     def test_release_manifest_and_hashes(self):
         build.check_release(ROOT)

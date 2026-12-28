@@ -10,7 +10,7 @@ from fontTools.pens.boundsPen import BoundsPen
 from fontTools.ttLib.tables import otTables as ot
 from fontTools.ttLib.tables.TupleVariation import TupleVariation
 from fontTools.varLib.builder import buildVarData, buildVarDevTable, buildVarRegion
-from fontTools.varLib.models import VariationModel
+from fontTools.varLib.models import VariationModel, supportScalar
 from fontTools.varLib.varStore import VarStoreInstancer
 
 
@@ -32,7 +32,24 @@ def bounds(glyphs, name):
     return pen.bounds
 
 
-def tabular_deltas(font, mapping, anchor):
+def tabular_metrics(font):
+    """Use upright zero as the width reference in both styles.
+
+    Copy variation supports and deltas, since HVAR indices are local to
+    each file. Both styles share the same normalized design coordinates.
+    """
+    hvar = font["HVAR"].table
+    index = hvar.AdvWidthMap.mapping["zero"]
+    data = hvar.VarStore.VarData[index >> 16]
+    regions = hvar.VarStore.VarRegionList.Region
+    changes = [
+        (regions[i].get_support(font["fvar"].axes), delta)
+        for i, delta in zip(data.VarRegionIndex, data.Item[index & 0xFFFF]) if delta
+    ]
+    return font["hmtx"]["zero"][0], changes
+
+
+def tabular_deltas(font, mapping, metrics):
     """Match the HVAR width in gvar and recenter each digit at every master.
 
     Static TrueType instances get their advances from the phantom points.
@@ -47,24 +64,32 @@ def tabular_deltas(font, mapping, anchor):
     model = VariationModel(locations + [dict(loc, wght=middle)
                                         for loc in locations if not loc.get("wght")])
     sets = [font.getGlyphSet(location=loc, normalized=True) for loc in model.origLocations]
-    widths = [otRound(gs[anchor].width) for gs in sets]
-    # The extra master adjusts ink placement only. Preserve the underlying
-    # HVAR interpolation of the anchor across the entire weight axis.
-    advances = base_model.getDeltas(widths[:len(locations)], round=otRound)
+    width, changes = metrics
+    widths = [otRound(width + sum(dw * supportScalar(loc, axes) for axes, dw in changes))
+              for loc in model.origLocations]
+    hvar = font["HVAR"].table
+    store = hvar.VarStore
+    regions = store.VarRegionList.Region
+    tags = [axis.axisTag for axis in font["fvar"].axes]
+    indices = [regions.index(buildVarRegion(axes, tags)) for axes, _ in changes]
+    index = len(store.VarData) << 16
+    store.VarData.append(buildVarData(indices, [[dw for _, dw in changes]]))
+    store.VarDataCount = len(store.VarData)
     for digit, twin in mapping.items():
+        hvar.AdvWidthMap.mapping[twin] = index
         offsets = []
-        for gs, width in zip(sets, widths):
+        for gs, advance in zip(sets, widths):
             left, _, right, _ = bounds(gs, digit)
-            offsets.append(otRound((width - left - right) / 2))
+            offsets.append(otRound((advance - left - right) / 2))
         shifts = model.getDeltas(offsets, round=otRound)
         font["glyf"][twin].components[0].x = shifts[0]
-        font["hmtx"][twin] = (advances[0], font["glyf"][digit].xMin + shifts[0])
+        font["hmtx"][twin] = (width, font["glyf"][digit].xMin + shifts[0])
         font["gvar"].variations[twin] = [
             TupleVariation(axes, [(dx, 0), (0, 0), (0, 0), (0, 0), (0, 0)])
             for axes, dx in zip(model.supports[1:], shifts[1:]) if dx
         ] + [
             TupleVariation(axes, [(0, 0), (0, 0), (dw, 0), (0, 0), (0, 0)])
-            for axes, dw in zip(base_model.supports[1:], advances[1:]) if dw
+            for axes, dw in changes
         ]
 
 

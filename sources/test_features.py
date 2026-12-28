@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class FeatureTest(unittest.TestCase):
     def test_inventory(self):
-        path = ROOT / "fonts/variable/WakaSans[opsz,wght].ttf"
+        path = ROOT / "fonts/variable/WakaSans[GRAD,opsz,wght].ttf"
         with TTFont(path) as font:
             groups, _ = inventory(font)
             chars = "".join(chars for _, chars in groups)
@@ -32,7 +32,7 @@ class FeatureTest(unittest.TestCase):
             self.assertEqual(output.read_bytes(), (ROOT / output.name).read_bytes())
 
     def test_features(self):
-        with TTFont(ROOT / "fonts/variable/WakaSans[opsz,wght].ttf") as regular:
+        with TTFont(ROOT / "fonts/variable/WakaSans[GRAD,opsz,wght].ttf") as regular:
             expected = regular.getBestCmap()
         for filename in FAMILY_FILES:
             with self.subTest(path=filename), TTFont(ROOT / filename) as font:

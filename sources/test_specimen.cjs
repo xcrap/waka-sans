@@ -25,8 +25,8 @@ async function exercise(browserType) {
       assert.equal(Number(await at("#o-grad").textContent()), value);
     }
     async function checkGrid(id) {
-      assert.equal(await at(id + " button").count(), 449);
-      assert.equal(await at(id + ' [aria-label="Spaces & controls"] button').count(), 7);
+      assert.equal(await at(id + " button").count(), 476);
+      assert.equal(await at(id + ' [aria-label="Spaces & controls"] button').count(), 9);
       assert.equal(await at(id + ' [aria-label="Keyboard & interface"] button').count(), 14);
       const current = at(id + " button[tabindex='0']");
       assert.match(await current.getAttribute("aria-label"), /U\+0067/);
@@ -73,6 +73,14 @@ async function exercise(browserType) {
     assert.match(await at("#advance-w").evaluate(e => getComputedStyle(e).fontVariationSettings), /GRAD. 100/);
     await setGrade(0);
     await checkGrid("#gsets");
+    for (const [code, label] of [["2028", "LS"], ["2029", "PS"]]) {
+      const button = at('#gsets button[aria-label^="U+' + code + '"]');
+      assert.ok((await button.textContent()).includes(label));
+      await button.click();
+      await frame();
+      assert.equal(await at("#m-waka").textContent(), "Control");
+      assert.equal(await at("#m-dm").textContent(), "Unavailable");
+    }
     await at('#gsets button[aria-label^="U+2079"]').click();
     await frame();
     assert.equal(await at("#m-dm").textContent(), "Unavailable");
@@ -100,7 +108,7 @@ async function exercise(browserType) {
     assert.equal(await at("header a[download]:focus").count(), 1);
     const family = page.waitForEvent("download");
     await page.keyboard.press("Enter");
-    assert.equal((await family).suggestedFilename(), "WakaSans-1.0.7.zip");
+    assert.equal((await family).suggestedFilename(), "WakaSans-1.0.8.zip");
     assert.ok(await at("#poster-canvas").evaluate(c => c.width < 1100));
     await checkWidths();
     await at("#wave-word").scrollIntoViewIfNeeded();

@@ -9,7 +9,7 @@ import uharfbuzz as hb
 
 
 VARIABLE = Path(__file__).resolve().parents[1] / "fonts" / "variable"
-STYLES = ("WakaSans[opsz,wght].ttf", "WakaSans-Italic[opsz,wght].ttf")
+STYLES = ("WakaSans[GRAD,opsz,wght].ttf", "WakaSans-Italic[GRAD,opsz,wght].ttf")
 
 
 def shape(font, text, **features):

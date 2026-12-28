@@ -13,7 +13,7 @@ FONTS = Path(__file__).resolve().parents[1] / "fonts" / "variable"
 class ThinJoinsTest(unittest.TestCase):
     def test_w_feet(self):
         for suffix in ("", "-Italic"):
-            with TTFont(FONTS / f"WakaSans{suffix}[opsz,wght].ttf") as font:
+            with TTFont(FONTS / f"WakaSans{suffix}[GRAD,opsz,wght].ttf") as font:
                 for size in (9, 14, 24, 32, 40):
                     glyphs = font.getGlyphSet(location={"wght": 100, "opsz": size})
                     for name in ("W", "w"):

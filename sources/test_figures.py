@@ -27,6 +27,22 @@ def advances(font, text, **features):
 
 
 class FiguresTest(unittest.TestCase):
+    def test_matching_tabular_columns(self):
+        for extension, folder in (("ttf", VARIABLE), ("woff2", ROOT / "fonts/webfonts")):
+            upright, italic = (load_font(folder / Path(name).with_suffix("." + extension))
+                               for name in STYLES)
+            for weight, size, grade in product(range(100, 1001, 100), (9, 14, 24, 37, 40),
+                                                (-100, 0, 100)):
+                loc = {"wght": weight, "opsz": size, "GRAD": grade}
+                upright.set_variations(loc)
+                italic.set_variations(loc)
+                with self.subTest(format=extension, location=loc):
+                    expected = advances(upright, "0")[0]
+                    for face in (upright, italic):
+                        for zero in (False, True):
+                            widths = advances(face, "0123456789\u2007", tnum=True, zero=zero)
+                            self.assertEqual(widths, [expected] * 11)
+
     def test_numeric_spaces(self):
         spaces = "\u2007\u2008\u2009\u202f"
         for path in FAMILY_FILES:
