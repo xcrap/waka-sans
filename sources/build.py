@@ -23,6 +23,7 @@ import argparse
 import copy
 from datetime import datetime, timezone
 from hashlib import sha256
+from io import BytesIO
 from pathlib import Path
 import shutil
 import subprocess
@@ -48,6 +49,7 @@ if __package__:
     from .figures import prepare_figures
     from .optical import prepare_optical
     from .grade import add_grade
+    from .letterforms import set_default_letters
     from .symbols import add_symbols
     from .numbers_ot import prepare_numbers, space_fractions
     from .inventory import write_inventory
@@ -60,6 +62,7 @@ else:
     from figures import prepare_figures
     from optical import prepare_optical
     from grade import add_grade
+    from letterforms import set_default_letters
     from symbols import add_symbols
     from numbers_ot import prepare_numbers, space_fractions
     from inventory import write_inventory
@@ -71,8 +74,8 @@ RELEASE_DATE = datetime(2026, 12, 28, tzinfo=timezone.utc)
 FAMILY = "Waka Sans"
 FILE_PREFIX = "WakaSans"
 PS_PREFIX = "WakaSans"
-VERSION = "1.006"
-RELEASE = "1.0.6"
+VERSION = "1.007"
+RELEASE = "1.0.7"
 COPYRIGHT = (
     "Copyright 2014 The DM Sans Project Authors "
     "(https://github.com/googlefonts/dm-fonts). "
@@ -100,7 +103,7 @@ W_CONDENSE = 0.80
 PROMOTE_FEATURES = ["ss03", "ss07"]  # alt g, alt numbers
 
 # Detach upstream sets before prepare_features cleans up alternate access.
-# The classic double-storey a stays the default.
+# The new double-storey a is drawn on the finished design space.
 REMOVE_FEATURES = ["ss01", "ss02", "ss04", "ss05", "ss06", "ss08"]
 
 DESCRIPTION = (
@@ -893,6 +896,12 @@ def build_fonts(root):
         align_punctuation(vf)
         refresh_alternates(vf)
         add_grade(vf)
+        # Work on the exact F2DOT14 coordinates and rounded glyph deltas
+        # used by a reader of the finished variable font.
+        encoded = BytesIO()
+        save_font(vf, encoded)
+        vf = TTFont(encoded, recalcTimestamp=False)
+        set_default_letters(vf)
         vf["OS/2"].recalcUnicodeRanges(vf)
         vf["OS/2"].recalcAvgCharWidth(vf)
         vf_path = root / FONTS["Variable"][i]

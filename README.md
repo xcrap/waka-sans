@@ -1,4 +1,4 @@
-# Waka Sans 1.0.6
+# Waka Sans 1.0.7
 
 Waka Sans is a compact geometric sans serif with true italics, weights from
 100 to 1000, optical sizes from 9 to 40, a grade axis from −100 to +100
@@ -15,11 +15,11 @@ several sets can make applications select a different copy than intended.
 
 | Kit | Contents |
 | --- | --- |
-| [Variable](WakaSans-1.0.6-Variable.zip) | Two TTFs with continuous weight, optical size and grade controls |
-| [Static TTF](WakaSans-1.0.6-TTF.zip) | Ten upright and ten italic styles at optical size 14 |
-| [Static OTF](WakaSans-1.0.6-OTF.zip) | The same 20 styles with CFF outlines |
-| [Web](WakaSans-1.0.6-Web.zip) | Two variable WOFF2 files and a stylesheet |
-| [Complete family](WakaSans-1.0.6.zip) | All four formats and the stylesheet |
+| [Variable](WakaSans-1.0.7-Variable.zip) | Two TTFs with continuous weight, optical size and grade controls |
+| [Static TTF](WakaSans-1.0.7-TTF.zip) | Ten upright and ten italic styles at optical size 14 |
+| [Static OTF](WakaSans-1.0.7-OTF.zip) | The same 20 styles with CFF outlines |
+| [Web](WakaSans-1.0.7-Web.zip) | Two variable WOFF2 files and a stylesheet |
+| [Complete family](WakaSans-1.0.7.zip) | All four formats and the stylesheet |
 
 Each kit includes the license, font log and installation guide.
 [SHA256SUMS](SHA256SUMS) lists the checksums for all five downloads.
@@ -30,7 +30,11 @@ Waka Sans adapts [DM Sans](https://github.com/googlefonts/dm-fonts).
 The build tightens nonzero advances by 12 units per 1,000 and corrects
 local collisions between letters, accents, punctuation and figures. The
 W and w have a 20% narrower skeleton with stroke weights matched to V and v.
-The original a stays in place. The alternate g and numerals become defaults.
+The double-storey **a** has a rising bowl, the **k** joins lower on the stem
+and the **t** has a straight upper stem. A short hook finishes the **y**.
+The **R** shares its bowl with **P**. These five shapes are the defaults
+across the full weight range in upright and italic. The alternate **g**
+and numerals remain the defaults.
 
 | OpenType setting | Result |
 | --- | --- |
@@ -116,7 +120,8 @@ They cover both variable styles at ten weights, five optical sizes and
 intermediate settings, plus all 40 static fonts.
 
 [sources/build.py](sources/build.py) handles the family, W construction,
-format conversion and packages. [features.py](sources/features.py) handles
+format conversion and packages. [letterforms.py](sources/letterforms.py)
+draws the default a, k, t, y and R across the three axes. [features.py](sources/features.py) handles
 superscripts and optional shortcuts. [characters.py](sources/characters.py)
 draws the new marks and letterforms. [numbers_ot.py](sources/numbers_ot.py)
 handles fractions, subscripts and ordinals. [desktop.py](sources/desktop.py)

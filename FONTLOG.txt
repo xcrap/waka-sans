@@ -5,6 +5,18 @@ This file documents modifications to DM Sans. It is intended to satisfy the
 SIL Open Font License recommendation that derivative fonts clearly describe
 their changes and origin.
 
+Waka Sans 1.0.7 (2026-12-28)
+---------------------------
+
+Redrew five default letters across all weights in upright and italic.
+The double-storey a has a rising bowl, k has a lower join, t has a straight
+upper stem, y ends in a short hook and R shares the bowl of P.
+
+Updated accented forms, raised combining marks above the taller t and
+adjusted spacing around the new diagonals and descenders at display
+sizes. The family name, 449 mapped characters,
+weight range, optical size and Grade controls are unchanged.
+
 Waka Sans 1.0.6 (2026-12-28)
 ---------------------------
 

@@ -20,24 +20,30 @@ def drawing(font, char):
     return pen.value
 
 
-def s_apertures(font, char):
-    """Measure from each inner tip to the actual curve of the spine."""
+def slice_bounds(font, char, x):
     path = pathops.Path()
     font.draw_glyph_with_pen(font.get_nominal_glyph(ord(char)), path.getPen())
+    strip = pathops.Path()
+    strip.moveTo(x, 0)
+    strip.lineTo(x, 520)
+    strip.lineTo(x + 1, 520)
+    strip.lineTo(x + 1, 0)
+    strip.close()
+    cut = pathops.op(path, strip, pathops.PathOp.INTERSECTION)
+    return [c.bounds for c in cut.contours]
+
+
+def a_aperture(font, char):
+    """Measure directly below the terminal, since the bowl rises to the right."""
+    x, y = [pts[0] for op, pts in drawing(font, char) if op == "lineTo"][1]
+    return y - max(t for _, _, _, t in slice_bounds(font, char, x - 1) if t < y)
+
+
+def s_apertures(font, char):
+    """Measure from each inner tip to the actual curve of the spine."""
     lower, upper = [pts[0] for op, pts in drawing(font, char) if op == "lineTo"][:2]
-
-    def slice_bounds(x):
-        strip = pathops.Path()
-        strip.moveTo(x, 0)
-        strip.lineTo(x, 520)
-        strip.lineTo(x + 1, 520)
-        strip.lineTo(x + 1, 0)
-        strip.close()
-        cut = pathops.op(path, strip, pathops.PathOp.INTERSECTION)
-        return [c.bounds for c in cut.contours]
-
-    bottom = min(b for _, b, _, _ in slice_bounds(lower[0] - 1) if b > lower[1])
-    top = max(t for _, _, _, t in slice_bounds(upper[0]) if t < upper[1])
+    bottom = min(b for _, b, _, _ in slice_bounds(font, char, lower[0] - 1) if b > lower[1])
+    top = max(t for _, _, _, t in slice_bounds(font, char, upper[0]) if t < upper[1])
     return bottom - lower[1], upper[1] - top
 
 
@@ -45,18 +51,18 @@ class OpticalTest(unittest.TestCase):
     def test_text_apertures(self):
         for style in STYLES:
             font = hb.Font(hb.Face((VARIABLE / style).read_bytes()))
-            # Measured openings of a, €, 5 and the tighter of the two s tips.
+            # Measured openings of a (upright, italic), €, 5 and the tighter s tip.
             for weight, size, a, euro, five, s in (
-                (400, 14, 47, 91, 149, 90), (700, 14, 62, 90, 122, 82),
-                (1000, 9, 85, 82, 102, 76), (1000, 14, 65, 82, 95, 71),
-                (1000, 19, 50, 69, 82, 59), (1000, 24, 34, 56, 69, 47),
-                (1000, 40, 34, 56, 69, 47),
+                (400, 14, (148, 113), 91, 149, 90), (700, 14, (148, 117), 90, 122, 82),
+                (1000, 9, (154, 130), 82, 102, 76), (1000, 14, (142, 115), 82, 95, 71),
+                (1000, 19, (134, 105), 69, 82, 59), (1000, 24, (125, 95), 56, 69, 47),
+                (1000, 40, (125, 98), 56, 69, 47),
             ):
                 font.set_variations({"wght": weight, "opsz": size})
                 with self.subTest(style=style, weight=weight, size=size):
                     for char in "aàáâãäåāăą":
-                        edges = [p[0][1] for op, p in drawing(font, char) if op == "lineTo"]
-                        self.assertAlmostEqual(edges[1] - edges[0], a, delta=1, msg=char)
+                        self.assertAlmostEqual(a_aperture(font, char), a[STYLES.index(style)],
+                                               delta=1, msg=char)
                     for char in "sśşšș":
                         gaps = s_apertures(font, char)
                         self.assertGreaterEqual(min(gaps), s - 1, char)

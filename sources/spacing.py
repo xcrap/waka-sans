@@ -71,8 +71,8 @@ def tabular_deltas(font, mapping, anchor):
 class Adjustments:
     """Share identical kerning and anchor deltas in one GDEF variation block."""
 
-    def __init__(self, font):
-        self.model = design_space(font)
+    def __init__(self, font, model=None):
+        self.model = model if model is not None else design_space(font)
         self.store = font["GDEF"].table.VarStore
         self.axes = [axis.axisTag for axis in font["fvar"].axes]
         self.rows = {}

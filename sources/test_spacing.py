@@ -51,12 +51,15 @@ class SpacingTest(unittest.TestCase):
                 gpos = font["GPOS"].table
                 kern = next(f.Feature for f in gpos.FeatureList.FeatureRecord
                             if f.FeatureTag == "kern")
-                self.assertEqual(len(kern.LookupListIndex), 2)
-                lookup = gpos.LookupList.Lookup[kern.LookupListIndex[1]]
-                additions = {(left, p.SecondGlyph): p.Value1
-                             for sub in position_subtables(lookup)
-                             for left, group in zip(sub.Coverage.glyphs, sub.PairSet)
-                             for p in group.PairValueRecord}
+                # The inherited kerning is followed by local corrections and
+                # display-size adjustments. Both can apply to the same pair.
+                self.assertEqual(len(kern.LookupListIndex), 3)
+                additions = {}
+                for index in kern.LookupListIndex[1:]:
+                    for sub in position_subtables(gpos.LookupList.Lookup[index]):
+                        for left, group in zip(sub.Coverage.glyphs, sub.PairSet):
+                            for p in group.PairValueRecord:
+                                additions.setdefault((left, p.SecondGlyph), []).append(p.Value1)
                 for (weight, size), pairs in cases.items():
                     loc = font.normalizeLocation({"wght": weight, "opsz": size})
                     glyphs = font.getGlyphSet(location=loc, normalized=True)
@@ -66,8 +69,7 @@ class SpacingTest(unittest.TestCase):
                         with self.subTest(font=path.name, pair=pair, weight=weight, size=size):
                             a, b = [cmap[ord(c)] for c in pair]
                             advance = glyphs[a].width + original(a, b)
-                            value = additions.get((a, b))
-                            if value:
+                            for value in additions.get((a, b), ()):
                                 advance += varied(value.XAdvance, getattr(value, "XAdvDevice", None), delta)
                             end = InkProfile(glyphs, a).right
                             start = InkProfile(glyphs, b).left
