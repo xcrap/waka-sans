@@ -1,4 +1,4 @@
-"""Extend the raised figures to fractions and subscripts in both variable fonts."""
+"""Build the small figures, fractions and ordinal rules in both variable fonts."""
 
 from unicodedata import category
 
@@ -12,8 +12,10 @@ from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables.TupleVariation import TupleVariation
 
 if __package__:
+    from .characters import _add_drawings
     from .spacing import Adjustments, InkProfile, masters, pair_adjustments
 else:
+    from characters import _add_drawings
     from spacing import Adjustments, InkProfile, masters, pair_adjustments
 
 
@@ -119,7 +121,8 @@ def _rules(font, digits):
         feature ordn {{
             ignore sub @suffix' [@letters @digit underscore];
             {' '.join(ordinals)}
-            sub @digit @suffix' by @ordinal;
+            # Bare uppercase suffixes are common in seats and product codes.
+            sub @digit [a o]' by [ordfeminine ordmasculine];
             sub @digit period @suffix' by @ordinal;
         }} ordn;
 
@@ -131,6 +134,10 @@ def _rules(font, digits):
 
 def prepare_numbers(font):
     """Compile the new rules separately to preserve unrelated layout tables."""
+    # NFC converts the ohm sign to capital omega.
+    for table in font["cmap"].tables:
+        if table.isUnicode():
+            table.cmap[0x03A9] = table.cmap[0x2126]
     digits = _small_digits(font)
     extra = TTFont()
     extra.setGlyphOrder(font.getGlyphOrder())
@@ -165,6 +172,31 @@ def prepare_numbers(font):
         dst.FeatureVariations.subset_features(order)
     font["GSUB"].prune_lookups()
     font["OS/2"].usMaxContext = maxCtxFont(font)
+
+
+def _add_fractions(font, digits, model, pairs):
+    """Reuse the shaped fraction's components and pair spacing at each master."""
+    fractions = {"⅓": (1, 3), "⅔": (2, 3), "⅛": (1, 8),
+                 "⅜": (3, 8), "⅝": (5, 8), "⅞": (7, 8)}
+    cmap = {ord(ch): f"uni{ord(ch):04X}" for ch in fractions}
+    drawings = []
+    for i, loc in enumerate(model.origLocations):
+        gs = font.getGlyphSet(location=loc, normalized=True)
+        master = {}
+        for ch, (numerator, denominator) in fractions.items():
+            left = digits[numerator] + ".numr"
+            right = digits[denominator] + ".dnom"
+            slash_x = otRound(gs[left].width) + pairs[left, "fraction"][i]
+            right_x = slash_x + otRound(gs["fraction"].width) + pairs["fraction", right][i]
+            pen = TTGlyphPen(gs)
+            for name, x in ((left, 0), ("fraction", slash_x), (right, right_x)):
+                pen.addComponent(name, (1, 0, 0, 1, x, 0))
+            master[cmap[ord(ch)]] = (pen.glyph(), right_x + otRound(gs[right].width), 0)
+        drawings.append(master)
+    _add_drawings(font, model, drawings)
+    for table in font["cmap"].tables:
+        if table.isUnicode():
+            table.cmap.update(cmap)
 
 
 def space_fractions(font):
@@ -202,3 +234,4 @@ def space_fractions(font):
     lookup = gpos.LookupList.Lookup[kern.LookupListIndex[0]]
     lookup.SubTable.insert(0, buildPairPosGlyphsSubtable(rules, font.getReverseGlyphMap()))
     lookup.SubTableCount = len(lookup.SubTable)
+    _add_fractions(font, digits, changes.model, pairs)

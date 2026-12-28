@@ -117,3 +117,39 @@ def _complete_superscripts(font):
 def prepare_features(font):
     _retire_alternates(font)
     _complete_superscripts(font)
+
+
+def refresh_alternates(font):
+    """Expose the completed figure sets and stylistic forms in alternate pickers."""
+    from fontTools.otlLib.builder import buildAlternateSubstSubtable, buildSingleSubstSubtable
+
+    table = font["GSUB"].table
+    features = {r.FeatureTag: r.Feature for r in table.FeatureList.FeatureRecord}
+    lookups = table.LookupList.Lookup
+    choices = {}
+
+    def add(source, alternate):
+        options = choices.setdefault(source, [])
+        if alternate not in options:
+            options.append(alternate)
+
+    # Keep the original localized, ordinal and case choices and their order.
+    # Include only explicit single substitutions, never entire word shortcuts.
+    for tag in ("aalt", "dnom", "numr", "sups", "subs", "ss01", "tnum", "ss02", "zero"):
+        for i in features[tag].LookupListIndex:
+            for sub in lookups[i].SubTable:
+                for source, target in getattr(sub, "mapping", {}).items():
+                    add(source, target)
+                for source, targets in getattr(sub, "alternates", {}).items():
+                    for target in targets:
+                        add(source, target)
+
+    # The source dedicates the first two lookups to aalt. Keep them disjoint
+    # so choosing an alternate cannot trigger a second substitution.
+    single, multiple = features["aalt"].LookupListIndex
+    lookups[single].SubTable = [buildSingleSubstSubtable(
+        {g: options[0] for g, options in choices.items() if len(options) == 1}
+    )]
+    lookups[multiple].SubTable = [buildAlternateSubstSubtable(
+        {g: options for g, options in choices.items() if len(options) > 1}
+    )]

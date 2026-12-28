@@ -25,7 +25,7 @@ class FeatureTest(unittest.TestCase):
             chars = "".join(chars for _, chars in groups)
             self.assertCountEqual(map(ord, chars), font.getBestCmap().keys())
             self.assertIn("Ω", chars)
-            self.assertNotIn("Ω", chars)
+            self.assertIn("Ω", dict(groups)["Currency & math"])
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / "glyph-data.js"
             write_inventory(path, output)
@@ -40,14 +40,39 @@ class FeatureTest(unittest.TestCase):
                 self.assertEqual(cmap, expected)
                 gsub = font["GSUB"].table
                 features = {r.FeatureTag: r.Feature for r in gsub.FeatureList.FeatureRecord}
-                self.assertEqual({tag for tag in features if tag.startswith("ss")}, {"ss01"})
+                self.assertEqual({tag for tag in features if tag.startswith("ss")}, {"ss01", "ss02"})
                 self.assertNotIn("calt", features)
-                for tag in ("dlig", "sups", "subs", "sinf", "ss01", "frac", "ordn", "tnum", "liga", "locl"):
+                for tag in ("dlig", "sups", "subs", "sinf", "ss01", "ss02", "zero", "frac", "ordn", "tnum", "liga", "locl"):
                     self.assertTrue(features[tag].LookupCount, tag)
-                self.assertFalse(any(".ss0" in n and not n.endswith((".ss08", ".ss01")) for n in font.getGlyphOrder()))
+                self.assertFalse(any(".ss0" in n and not n.endswith((".ss08", ".ss01", ".ss02", ".ss02.zero")) for n in font.getGlyphOrder()))
                 lookups = gsub.LookupList.Lookup
                 sups = lookups[features["sups"].LookupListIndex[0]].SubTable[0].mapping
                 for digit, raised in zip("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹"):
                     self.assertEqual(sups[cmap[ord(digit)]], cmap[ord(raised)])
                 icons = lookups[features["dlig"].LookupListIndex[0]].SubTable[0].ligatures
                 self.assertTrue(any(l.LigGlyph == "arrowdown" for l in icons["a"]))
+
+    def test_alternate_picker(self):
+        for path in FAMILY_FILES:
+            with self.subTest(path=path), TTFont(ROOT / path) as font:
+                gsub = font["GSUB"].table
+                features = {r.FeatureTag: r.Feature for r in gsub.FeatureList.FeatureRecord}
+
+                def options(tag):
+                    choices = {}
+                    for i in features[tag].LookupListIndex:
+                        for sub in gsub.LookupList.Lookup[i].SubTable:
+                            for name, alt in getattr(sub, "mapping", {}).items():
+                                choices[name] = [alt]
+                            for name, alts in getattr(sub, "alternates", {}).items():
+                                self.assertNotIn(name, choices)
+                                self.assertEqual(len(alts), len(set(alts)))
+                                choices[name] = alts
+                    return choices
+
+                picker = options("aalt")
+                self.assertEqual(picker["one"][:3], ["one.dnom", "one.numr", "uni00B9"])
+                for tag in ("numr", "dnom", "sups", "subs", "tnum", "ss01", "ss02", "zero"):
+                    for base, alts in options(tag).items():
+                        self.assertTrue(set(alts).issubset(picker[base]), (base, tag))
+                self.assertFalse(any(".ss08" in g for alts in picker.values() for g in alts))

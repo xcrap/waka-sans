@@ -5,6 +5,22 @@ This file documents modifications to DM Sans. It is intended to satisfy the
 SIL Open Font License recommendation that derivative fonts clearly describe
 their changes and origin.
 
+Waka Sans 1.0.5 (2026-12-28)
+---------------------------
+
+Opened the bold lowercase e and deepened tildes at small optical sizes.
+Increased the clearance above the tail of the heavy display g in upright
+and italic styles.
+
+Added optional slashed zeros and stable numbers (ss02) for weights from
+Thin to Ultra. Centered time and ratio colons and numeric operators with
+contextual positioning. Extended case-sensitive forms to guillemets,
+hyphens and dashes. Updated alternate menus for letters and figures.
+
+Added six native fractions (⅓ ⅔ ⅛ ⅜ ⅝ ⅞) and mapped Greek capital omega
+to the ohm sign. Uppercase ordinal suffixes now require a period so that
+codes like 12A remain intact.
+
 Waka Sans 1.0.4 (2026-12-27)
 ---------------------------
 

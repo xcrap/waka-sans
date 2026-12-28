@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/webfonts/WakaSans%5Bopsz,wght%5D.woff2?v=1.0.4" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/webfonts/WakaSans%5Bopsz,wght%5D.woff2?v=1.0.5" as="font" type="font/woff2" crossorigin>
 <title>Waka Sans | Interactive type specimen and font downloads</title>
 <meta name="description" content="Try Waka Sans in 20 styles, check character coverage, compare it with DM Sans and download the complete desktop and web font family.">
 <style>
   @font-face {
     font-family: "Waka Sans";
-    src: url("fonts/webfonts/WakaSans%5Bopsz,wght%5D.woff2?v=1.0.4") format("woff2");
+    src: url("fonts/webfonts/WakaSans%5Bopsz,wght%5D.woff2?v=1.0.5") format("woff2");
     font-weight: 100 1000;
     font-style: normal;
     font-display: swap;
   }
   @font-face {
     font-family: "Waka Sans";
-    src: url("fonts/webfonts/WakaSans-Italic%5Bopsz,wght%5D.woff2?v=1.0.4") format("woff2");
+    src: url("fonts/webfonts/WakaSans-Italic%5Bopsz,wght%5D.woff2?v=1.0.5") format("woff2");
     font-weight: 100 1000;
     font-style: italic;
     font-display: swap;
@@ -377,12 +377,12 @@
 <!-- ================= HERO (white) ================= -->
 <section class="s-white hero">
   <header class="bar micro">
-    <span>Waka Sans</span><span class="release">v 1.0.4 · OFL · 20 styles</span>
+    <span>Waka Sans</span><span class="release">v 1.0.5 · OFL · 20 styles</span>
     <nav aria-label="Specimen">
       <a href="#playground">Playground</a>
       <a href="compare.html">Compare</a>
       <a href="#download">Formats</a>
-      <a class="btn" href="WakaSans-1.0.4.zip" download>Download ↓</a>
+      <a class="btn" href="WakaSans-1.0.5.zip" download>Download ↓</a>
     </nav>
   </header>
   <div class="hero-mid">
@@ -467,6 +467,10 @@
       <button class="pill" id="t-caps" aria-pressed="false">caps</button>
       <button class="pill" id="t-center" aria-pressed="false">centered</button>
       <button class="pill" id="t-tnum" aria-pressed="false">tabular 11</button>
+      <button class="pill" id="t-ss02" aria-pressed="false">stable numbers</button>
+      <button class="pill" id="t-zero" aria-pressed="false">slashed zero</button>
+      <button class="pill" id="t-case" aria-pressed="false">cap punctuation</button>
+      <button class="pill" id="t-calt" aria-pressed="true">numeric alignment</button>
       <button class="pill" id="t-frac" aria-pressed="false">fractions ½</button>
       <button class="pill" id="t-ordn" aria-pressed="false">ordinals 1a</button>
       <button class="pill" id="t-sups" aria-pressed="false">superiors ¹</button>
@@ -564,7 +568,7 @@
           <tr><td>Weight axis</td><td>100 to 1000</td></tr>
           <tr><td>Optical axis</td><td>9 to 40</td></tr>
           <tr><td>Styles</td><td>20 + variable</td></tr>
-          <tr><td>Characters</td><td id="info-count">424</td></tr>
+          <tr><td>Characters</td><td id="info-count">431</td></tr>
           <tr><td>Licence</td><td>OFL 1.1</td></tr>
         </table>
       </div>
@@ -627,14 +631,26 @@
         <div class="demo">1/2 · 5/8 · 17/32</div>
         <p>Set complete fractions with any digit from 0 to 9. Dates like 1/2/2026 stay intact.</p></div>
       <div class="ft"><div class="hd"><span class="tag">ordn</span><label class="switch"><input type="checkbox" data-feat="ordn" aria-label="Ordinals"><span class="knob"></span></label></div>
-        <div class="demo">1a edição, 2o volume</div>
-        <p>Raise the a or o at the end of an ordinal. Words and times like 1AM stay intact.</p></div>
+        <div class="demo">1a · 2.O · Seat 12A</div>
+        <p>Use a or o for ordinals. Uppercase A and O need a period, so seat numbers stay intact.</p></div>
       <div class="ft"><div class="hd"><span class="tag">sups</span><label class="switch"><input type="checkbox" data-feat="sups" aria-label="Superior figures"><span class="knob"></span></label></div>
         <div class="demo">E = mc2 · km2 · x9</div>
         <p>Raise any digit from 0 to 9 for exponents and footnote markers.</p></div>
       <div class="ft"><div class="hd"><span class="tag">tnum</span><label class="switch"><input type="checkbox" data-feat="tnum" aria-label="Tabular figures"><span class="knob"></span></label></div>
         <div class="demo tnum-demo">11.111,11<br>90.807,64</div>
-        <p>Tabular figures share one width, so columns of numbers stack clean.</p></div>
+        <p>Align digits within a column at the same weight. Use stable numbers when weights change.</p></div>
+      <div class="ft"><div class="hd"><span class="tag">ss02</span><label class="switch"><input type="checkbox" data-feat="ss02" aria-label="Stable numbers"><span class="knob"></span></label></div>
+        <div class="demo"><span style="font-weight:400">12:34:56<br><b style="font-weight:700">12:34:56</b></span></div>
+        <p>Keep timers, prices and percentages the same width when a row turns bold.</p></div>
+      <div class="ft"><div class="hd"><span class="tag">zero</span><label class="switch"><input type="checkbox" data-feat="zero" aria-label="Slashed zero"><span class="knob"></span></label></div>
+        <div class="demo">AZ-O7 · AZ-07</div>
+        <p>Distinguish zero from capital O in codes. Combine with ss01 for a distinct I and l.</p></div>
+      <div class="ft"><div class="hd"><span class="tag">case</span><label class="switch"><input type="checkbox" data-feat="case" aria-label="Capital punctuation"><span class="knob"></span></label></div>
+        <div class="demo">«PDL–LIS»</div>
+        <p>Center guillemets, hyphens and dashes on capital letters in headings and labels.</p></div>
+      <div class="ft"><div class="hd"><span class="tag">calt</span><label class="switch"><input type="checkbox" data-feat="calt" checked aria-label="Numeric alignment"><span class="knob"></span></label></div>
+        <div class="demo">08:45 · 12 − 5 = 7</div>
+        <p>Center colons and operators between numbers. Enabled by default for times, ratios and arithmetic.</p></div>
     </div>
   </div>
 </section>
@@ -646,19 +662,19 @@
     <div class="get-head reveal">Get Waka Sans.</div>
     <p class="download-intro">Waka Sans grew from <a href="https://github.com/googlefonts/dm-fonts">DM Sans</a> with rebuilt letterforms, closer spacing and new figures. For desktop use, install just one set. Choose Variable for both axes or static TTF or OTF for older apps. For a site, use the Web kit with CSS.</p>
     <div class="download-row" role="group" aria-label="Font downloads">
-      <a class="btn primary" href="WakaSans-1.0.4-Variable.zip" download>Variable TTF</a>
-      <a class="btn" href="WakaSans-1.0.4-TTF.zip" download>Static TTF</a>
-      <a class="btn" href="WakaSans-1.0.4-OTF.zip" download>Static OTF</a>
-      <a class="btn" href="WakaSans-1.0.4-Web.zip" download>Web kit</a>
-      <a class="btn" href="WakaSans-1.0.4.zip" download>Download complete family</a>
+      <a class="btn primary" href="WakaSans-1.0.5-Variable.zip" download>Variable TTF</a>
+      <a class="btn" href="WakaSans-1.0.5-TTF.zip" download>Static TTF</a>
+      <a class="btn" href="WakaSans-1.0.5-OTF.zip" download>Static OTF</a>
+      <a class="btn" href="WakaSans-1.0.5-Web.zip" download>Web kit</a>
+      <a class="btn" href="WakaSans-1.0.5.zip" download>Download complete family</a>
     </div>
     <details class="download-options">
       <summary>Individual files and checksums</summary>
       <div class="download-row">
-        <a class="btn" href="fonts/variable/WakaSans%5Bopsz,wght%5D.ttf?v=1.0.4" download>Variable TTF</a>
-        <a class="btn" href="fonts/variable/WakaSans-Italic%5Bopsz,wght%5D.ttf?v=1.0.4" download>Variable italic TTF</a>
-        <a class="btn" href="fonts/webfonts/WakaSans%5Bopsz,wght%5D.woff2?v=1.0.4" download>Web WOFF2</a>
-        <a class="btn" href="fonts/webfonts/WakaSans-Italic%5Bopsz,wght%5D.woff2?v=1.0.4" download>Web italic WOFF2</a>
+        <a class="btn" href="fonts/variable/WakaSans%5Bopsz,wght%5D.ttf?v=1.0.5" download>Variable TTF</a>
+        <a class="btn" href="fonts/variable/WakaSans-Italic%5Bopsz,wght%5D.ttf?v=1.0.5" download>Variable italic TTF</a>
+        <a class="btn" href="fonts/webfonts/WakaSans%5Bopsz,wght%5D.woff2?v=1.0.5" download>Web WOFF2</a>
+        <a class="btn" href="fonts/webfonts/WakaSans-Italic%5Bopsz,wght%5D.woff2?v=1.0.5" download>Web italic WOFF2</a>
         <a class="btn" href="SHA256SUMS" download>SHA256 checksums</a>
       </div>
     </details>
@@ -682,7 +698,7 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
     </div>
     <div class="famline reveal" id="famline"></div>
     <div class="footer reveal">
-      <span><span class="mark">Waka Sans</span> v1.0.4</span>
+      <span><span class="mark">Waka Sans</span> v1.0.5</span>
       <span>Free to use, modify &amp; redistribute under the <a href="OFL.txt">SIL Open Font License 1.1</a></span>
       <span><a href="compare.html">Compare with DM Sans →</a></span>
     </div>
@@ -691,8 +707,8 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
 
 <div id="toast" role="status"></div>
 
-<script src="glyph-data.js?v=1.0.4"></script>
-<script src="glyphs.js?v=1.0.4"></script>
+<script src="glyph-data.js?v=1.0.5"></script>
+<script src="glyphs.js?v=1.0.5"></script>
 <script>
 (function () {
   "use strict";
@@ -826,7 +842,9 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
   const ins = { wght: gid("i-wght"), opsz: gid("i-opsz"), size: gid("i-size"), track: gid("i-track"), lead: gid("i-lead") };
   const outs = { wght: gid("o-wght"), opsz: gid("o-opsz"), size: gid("o-size"), track: gid("o-track"), lead: gid("o-lead") };
   const tog = {};
-  ["italic", "auto", "caps", "center", "tnum", "frac", "ordn", "sups", "subs", "ss01", "dlig"].forEach((k) => { tog[k] = gid("t-" + k); });
+  const features = ["tnum", "ss02", "zero", "case", "calt", "frac", "ordn", "sups", "subs", "ss01", "dlig"];
+  const defaultOn = k => k === "calt";
+  ["italic", "auto", "caps", "center", ...features].forEach((k) => { tog[k] = gid("t-" + k); });
   const labCss = gid("lab-css");
   let labPlain = "";
 
@@ -840,8 +858,8 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
     const w = ins.wght.value, o = ins.opsz.value, s = ins.size.value, t = ins.track.value, l = ins.lead.value;
     const auto = on(tog.auto);
     const varSet = auto ? '"wght" ' + w : '"wght" ' + w + ', "opsz" ' + o;
-    const feats = ["tnum", "frac", "ordn", "sups", "subs", "ss01", "dlig"]
-      .filter(k => on(tog[k])).map(k => '"' + k + '" 1').join(", ");
+    const feats = features.filter(k => on(tog[k]) !== defaultOn(k))
+      .map(k => '"' + k + '" ' + Number(on(tog[k]))).join(", ");
     // Use one declaration list for both the live preview and the clipboard.
     const styles = {
       "font-family": '"Waka Sans", sans-serif',
@@ -897,14 +915,17 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
     ["Pangram", "Quick jets of black lava vex the calm Azorean sky.", { wght: 500, opsz: 40, size: 44, track: -0.01, lead: 1.15 }, {}],
     ["Paragraph", "Nine islands anchor the mid-Atlantic ridge, and every one of them is written in basalt. Walls, wells, harbour steps, the frames of white churches. The Azores set their world in black stone on lime, the way a page sets ink on paper. Waka Sans grew up reading those walls, tight and dark for the loud words, open and calm for the long ones, with the fog of Furnas somewhere in between.", { wght: 400, opsz: 9, size: 22, track: 0, lead: 1.55 }, { auto: true }],
     ["Tabular", "06:45 · 11:20 · 17:50 · 38,7°N 25,7°W · €1.249,90", { wght: 640, opsz: 40, size: 44, track: 0, lead: 1.1 }, { tnum: true }],
-    ["Fractions", "1/2 · 5/8 · 1/20 · 17/32 · 1/2/2026", { wght: 600, opsz: 40, size: 48, track: 0, lead: 1.15 }, { frac: true }],
-    ["Ordinals", "1a edição · 2o volume · 3a tiragem · Rua 1o de Maio", { wght: 560, opsz: 40, size: 44, track: 0, lead: 1.15 }, { ordn: true }],
+    ["Stable", "12:34:56 · €1.249,90 · 24,5%", { wght: 400, opsz: 14, size: 46, track: 0, lead: 1.15 }, { ss02: true }],
+    ["Codes", "AZ-O7 · AZ-07 · Il1 · PDL-001", { wght: 580, opsz: 40, size: 52, track: 0, lead: 1.1 }, { zero: true, ss01: true }],
+    ["Alignment", "08:45 · 12 − 5 = 7 · 2 × 4 ÷ 8 = 1", { wght: 600, opsz: 40, size: 48, track: 0, lead: 1.1 }, {}],
+    ["Fractions", "⅓ · ⅔ · ⅛ · ⅜ · ⅝ · ⅞ · 17/32 · 1/2/2026", { wght: 600, opsz: 40, size: 48, track: 0, lead: 1.15 }, { frac: true }],
+    ["Ordinals", "1a edição · 2o volume · 3.A fila · Lugar 12A", { wght: 560, opsz: 40, size: 44, track: 0, lead: 1.15 }, { ordn: true }],
     ["Superiors", "E = mc2 · km2 de basalto · x9 · 0123456789", { wght: 560, opsz: 40, size: 48, track: 0, lead: 1.15 }, { sups: true }],
     ["Subscripts", "CO2 · H2O · C6H12O6 · 0123456789", { wght: 500, opsz: 32, size: 52, track: 0, lead: 1.2 }, { subs: true }],
     ["Legibility", "AZ-I7 · AZ-l7 · Il1 · Ilha do Pico · Índice", { wght: 480, opsz: 40, size: 52, track: 0, lead: 1.2 }, { ss01: true }],
-    ["Coordinates", "37°44′26″N 25°40′12″W · 10 μm · CO₂", { wght: 500, opsz: 24, size: 44, track: 0, lead: 1.2 }, {}],
+    ["Coordinates", "37°44′26″N 25°40′12″W · 10 μm · 4,7 kΩ · CO₂", { wght: 500, opsz: 24, size: 44, track: 0, lead: 1.2 }, {}],
     ["Arrows", "arrow_left Horta    Pico arrow_right", { wght: 600, opsz: 32, size: 52, track: 0, lead: 1.2 }, { dlig: true }],
-    ["Caps", "CALDEIRA · FUMAROLA · ATLÂNTICO", { wght: 900, opsz: 40, size: 52, track: 0.04, lead: 1.1 }, { caps: true }],
+    ["Caps", "«PDL–LIS» · SÃO MIGUEL — AÇORES", { wght: 900, opsz: 40, size: 52, track: 0.04, lead: 1.1 }, { caps: true, case: true }],
     ["Fine print", "Art. 7º · The lava fields of Capelinhos meet the Atlantic on the western coast of Faial. This sample is set at nine points.", { wght: 450, opsz: 9, size: 12, track: 0.01, lead: 1.5 }, {}],
   ];
   const presetRow = gid("lab-presets");
@@ -918,7 +939,7 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
       stage.textContent = text;
       checkCoverage();
       ins.wght.value = v.wght; ins.opsz.value = v.opsz; ins.size.value = v.size; ins.track.value = v.track; ins.lead.value = v.lead;
-      Object.keys(tog).forEach((k) => tog[k].setAttribute("aria-pressed", String(!!flags[k])));
+      Object.keys(tog).forEach((k) => tog[k].setAttribute("aria-pressed", String(flags[k] ?? defaultOn(k))));
       labApply();
     });
     presetRow.appendChild(b);
@@ -944,7 +965,7 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
   gid("lab-share").addEventListener("click", () => {
     const params = new URLSearchParams();
     for (const [k, el] of Object.entries(ins)) params.set(k, el.value);
-    for (const [k, el] of Object.entries(tog)) if (on(el)) params.set(k, "1");
+    for (const [k, el] of Object.entries(tog)) if (on(el) !== defaultOn(k)) params.set(k, on(el) ? "1" : "0");
     if (gid("lab-include-text").checked) params.set("text", stage.textContent);
     const url = new URL(location.href);
     url.search = "";
@@ -958,7 +979,7 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
       const value = params.get(k);
       el.value = value && Number.isFinite(+value) ? value : el.defaultValue;
     }
-    for (const [k, el] of Object.entries(tog)) el.setAttribute("aria-pressed", String(params.get(k) === "1"));
+    for (const [k, el] of Object.entries(tog)) el.setAttribute("aria-pressed", String(params.has(k) ? params.get(k) === "1" : defaultOn(k)));
     stage.textContent = params.get("text") ?? LAB_PRESETS[0][1];
     gid("lab-include-text").checked = false;
     clearPreset();
@@ -1476,7 +1497,7 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
     const input = card.querySelector("input[data-feat]");
     const demo = card.querySelector(".demo");
     input.addEventListener("change", () => {
-      demo.style.fontFeatureSettings = input.checked ? '"' + input.dataset.feat + '" 1' : "normal";
+      demo.style.fontFeatureSettings = '"' + input.dataset.feat + '" ' + Number(input.checked);
     });
   });
 

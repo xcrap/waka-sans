@@ -20,24 +20,30 @@ else:
 
 def add_feature(font, tag, mapping, label=None):
     """Expose a single substitution in every language, retaining feature indices."""
-    gsub = font["GSUB"].table
+    lookup = buildLookup([buildSingleSubstSubtable(mapping)])
+    register_feature(font, "GSUB", tag, lookup, label)
+
+
+def register_feature(font, table, tag, lookup, label=None):
+    """Add a top-level GSUB or GPOS lookup for every supported language."""
+    layout = font[table].table
     feature = ot.Feature()
     feature.FeatureParams = None
     if label:
         params = feature.FeatureParams = ot.FeatureParamsStylisticSet()
         params.Version = 0
         params.UINameID = font["name"].addName(label)
-    feature.LookupListIndex = [len(gsub.LookupList.Lookup)]
+    feature.LookupListIndex = [len(layout.LookupList.Lookup)]
     feature.LookupCount = 1
-    gsub.LookupList.Lookup.append(buildLookup([buildSingleSubstSubtable(mapping)]))
-    gsub.LookupList.LookupCount = len(gsub.LookupList.Lookup)
+    layout.LookupList.Lookup.append(lookup)
+    layout.LookupList.LookupCount = len(layout.LookupList.Lookup)
     record = ot.FeatureRecord()
     record.FeatureTag, record.Feature = tag, feature
-    records = gsub.FeatureList.FeatureRecord
+    records = layout.FeatureList.FeatureRecord
     index = next((i for i, r in enumerate(records) if r.FeatureTag > tag), len(records))
     records.insert(index, record)
-    gsub.FeatureList.FeatureCount = len(records)
-    for sr in gsub.ScriptList.ScriptRecord:
+    layout.FeatureList.FeatureCount = len(records)
+    for sr in layout.ScriptList.ScriptRecord:
         for ls in [sr.Script.DefaultLangSys] + [r.LangSys for r in sr.Script.LangSysRecord]:
             if ls is None:
                 continue
@@ -45,8 +51,8 @@ def add_feature(font, tag, mapping, label=None):
             ls.FeatureCount = len(ls.FeatureIndex)
             if index <= ls.ReqFeatureIndex < 0xFFFF:
                 ls.ReqFeatureIndex += 1
-    if getattr(gsub, "FeatureVariations", None):
-        for rec in gsub.FeatureVariations.FeatureVariationRecord:
+    if getattr(layout, "FeatureVariations", None):
+        for rec in layout.FeatureVariations.FeatureVariationRecord:
             for sub in rec.FeatureTableSubstitution.SubstitutionRecord:
                 if sub.FeatureIndex >= index:
                     sub.FeatureIndex += 1

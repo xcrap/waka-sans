@@ -43,26 +43,32 @@ from fontTools.varLib import instancer
 if __package__:
     from .characters import add_characters, add_feature, extend_marks
     from .desktop import prepare_desktop
-    from .features import prepare_features
+    from .alignment import align_punctuation
+    from .features import prepare_features, refresh_alternates
+    from .figures import prepare_figures
+    from .optical import prepare_optical
     from .numbers_ot import prepare_numbers, space_fractions
     from .inventory import write_inventory
     from .spacing import finish_positioning, tabular_deltas
 else:
     from characters import add_characters, add_feature, extend_marks
     from desktop import prepare_desktop
-    from features import prepare_features
+    from alignment import align_punctuation
+    from features import prepare_features, refresh_alternates
+    from figures import prepare_figures
+    from optical import prepare_optical
     from numbers_ot import prepare_numbers, space_fractions
     from inventory import write_inventory
     from spacing import finish_positioning, tabular_deltas
 
 ROOT = Path(__file__).resolve().parents[1]
-RELEASE_DATE = datetime(2026, 12, 27, tzinfo=timezone.utc)
+RELEASE_DATE = datetime(2026, 12, 28, tzinfo=timezone.utc)
 
 FAMILY = "Waka Sans"
 FILE_PREFIX = "WakaSans"
 PS_PREFIX = "WakaSans"
-VERSION = "1.004"
-RELEASE = "1.0.4"
+VERSION = "1.005"
+RELEASE = "1.0.5"
 COPYRIGHT = (
     "Copyright 2014 The DM Sans Project Authors "
     "(https://github.com/googlefonts/dm-fonts). "
@@ -872,11 +878,15 @@ def build_fonts(root):
         tighten_spacing(vf)
         space_fractions(vf)
         add_characters(vf)
+        prepare_optical(vf)
         finish_positioning(vf)
         extend_marks(vf)
         prepare_desktop(vf, STATIC_OPSZ)
         # Center the tabular figures against their final advance widths.
         add_tabular_figures(vf)
+        prepare_figures(vf)
+        align_punctuation(vf)
+        refresh_alternates(vf)
         vf["OS/2"].recalcAvgCharWidth(vf)
         vf_path = root / FONTS["Variable"][i]
         save_font(vf, vf_path)

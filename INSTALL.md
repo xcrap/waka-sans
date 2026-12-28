@@ -46,8 +46,23 @@ For reference codes and names, turn on stylistic set 1 (Distinct I and l)
 in a compatible app or apply the following CSS.
 
 ```css
-.reference { font-feature-settings: "ss01" 1; }
+.reference { font-feature-settings: "ss01" 1, "zero" 1; }
+.timer, .price { font-feature-settings: "ss02" 1; }
+.uppercase-heading { font-feature-settings: "case" 1; }
 ```
+
+The reference style also adds a slash to zero. Use set 2 (Stable numbers)
+on numeric fields to keep times and prices aligned when their weight
+changes. It covers digits, common currency signs, separators and spaces.
+For a table set at one weight, `font-variant-numeric: tabular-nums` uses
+the more compact tabular figures.
+
+The `case` feature centers guillemets, hyphens and dashes on capital letters.
+Colons between digits and arithmetic signs between numbers align automatically
+in apps with contextual positioning. To disable it, set
+`font-feature-settings: "calt" 0`. The `ordn` feature accepts 1a, 2o, 1.A
+and 2.O. Use the period with uppercase letters to distinguish ordinals
+from seat or product codes.
 
 ## License and history
 

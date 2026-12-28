@@ -17,7 +17,7 @@ def _group(ch):
         return "Ligatures & extras"
     if "ARROW" in name(ch, ""):
         return "Arrows"
-    if kind in {"Sm", "Sc"} or ch in "ƒ%‰µμπΩ∆":
+    if kind in {"Sm", "Sc"} or ch in "ƒ%‰µμπΩΩ∆":
         return "Currency & math"
     if kind.startswith("M"):
         return "Combining marks"
@@ -38,7 +38,7 @@ def inventory(font):
     for cp in sorted(font.getBestCmap()):
         ch = chr(cp)
         groups[_group(ch)].append(ch)
-        if ch.isspace() or category(ch).startswith("M") or ch in "Ωμµ‐‑′″":
+        if ch.isspace() or category(ch).startswith("M") or ch in "ΩΩμµ‐‑′″":
             labels[ch] = name(ch, "CARRIAGE RETURN").lower()
     return [(label, "".join(chars)) for label, chars in groups.items() if chars], labels
 
