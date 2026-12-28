@@ -5,6 +5,22 @@ This file documents modifications to DM Sans. It is intended to satisfy the
 SIL Open Font License recommendation that derivative fonts clearly describe
 their changes and origin.
 
+Waka Sans 1.0.6 (2026-12-28)
+---------------------------
+
+Added a Grade axis from −100 to +100 to both variable styles. It adjusts
+stroke thickness while keeping glyph advances and positioning fixed.
+The default and all static styles use grade 0.
+
+Opened the a, s, euro sign and 5 in heavy text. Refined headline spacing,
+accented italic pairs and dashes before italic tabular zeros. Extended
+numeric positioning to prefix signs and capital alignment to brackets.
+
+Added keyboard and interface symbols, figure space, punctuation space,
+thin space and narrow no-break space. Stable numbers now include primes
+for coordinates and timing. Added English ordinal suffixes alongside
+Portuguese ordinals and kept identifiers intact.
+
 Waka Sans 1.0.5 (2026-12-28)
 ---------------------------
 

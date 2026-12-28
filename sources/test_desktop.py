@@ -39,10 +39,10 @@ class DesktopTest(unittest.TestCase):
             with self.subTest(path=path), TTFont(ROOT / path) as font:
                 names, fvar = font["name"], font["fvar"]
                 defaults = {a.axisTag: a.defaultValue for a in fvar.axes}
-                self.assertEqual(defaults, {"wght": 400, "opsz": 14})
+                self.assertEqual(defaults, {"wght": 400, "opsz": 14, "GRAD": 0})
                 self.assertCountEqual(
                     [i.coordinates for i in fvar.instances],
-                    [{"wght": w, "opsz": 14} for w in build.WEIGHTS],
+                    [{"wght": w, "opsz": 14, "GRAD": 0} for w in build.WEIGHTS],
                 )
                 mac = names.getName(4, 1, 0, 0).toUnicode()
                 self.assertEqual(mac, build.FAMILY)

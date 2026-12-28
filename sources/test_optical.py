@@ -5,6 +5,7 @@ from unicodedata import normalize
 import unittest
 
 from fontTools.pens.recordingPen import RecordingPen
+import pathops
 import uharfbuzz as hb
 
 if __package__:
@@ -19,7 +20,59 @@ def drawing(font, char):
     return pen.value
 
 
+def s_apertures(font, char):
+    """Measure from each inner tip to the actual curve of the spine."""
+    path = pathops.Path()
+    font.draw_glyph_with_pen(font.get_nominal_glyph(ord(char)), path.getPen())
+    lower, upper = [pts[0] for op, pts in drawing(font, char) if op == "lineTo"][:2]
+
+    def slice_bounds(x):
+        strip = pathops.Path()
+        strip.moveTo(x, 0)
+        strip.lineTo(x, 520)
+        strip.lineTo(x + 1, 520)
+        strip.lineTo(x + 1, 0)
+        strip.close()
+        cut = pathops.op(path, strip, pathops.PathOp.INTERSECTION)
+        return [c.bounds for c in cut.contours]
+
+    bottom = min(b for _, b, _, _ in slice_bounds(lower[0] - 1) if b > lower[1])
+    top = max(t for _, _, _, t in slice_bounds(upper[0]) if t < upper[1])
+    return bottom - lower[1], upper[1] - top
+
+
 class OpticalTest(unittest.TestCase):
+    def test_text_apertures(self):
+        for style in STYLES:
+            font = hb.Font(hb.Face((VARIABLE / style).read_bytes()))
+            # Measured openings of a, €, 5 and the tighter of the two s tips.
+            for weight, size, a, euro, five, s in (
+                (400, 14, 47, 91, 149, 90), (700, 14, 62, 90, 122, 82),
+                (1000, 9, 85, 82, 102, 76), (1000, 14, 65, 82, 95, 71),
+                (1000, 19, 50, 69, 82, 59), (1000, 24, 34, 56, 69, 47),
+                (1000, 40, 34, 56, 69, 47),
+            ):
+                font.set_variations({"wght": weight, "opsz": size})
+                with self.subTest(style=style, weight=weight, size=size):
+                    for char in "aàáâãäåāăą":
+                        edges = [p[0][1] for op, p in drawing(font, char) if op == "lineTo"]
+                        self.assertAlmostEqual(edges[1] - edges[0], a, delta=1, msg=char)
+                    for char in "sśşšș":
+                        gaps = s_apertures(font, char)
+                        self.assertGreaterEqual(min(gaps), s - 1, char)
+                        if weight == 1000 and size >= 14:
+                            self.assertLessEqual(max(gaps), s + 5, char)
+
+                    bars = [p[0][1] for op, p in drawing(font, "€") if op == "lineTo"]
+                    self.assertAlmostEqual(bars[6] - bars[0], euro, delta=1)
+                    for features in ({}, {"tnum": True}, {"ss02": True}):
+                        info, = shape(font, "5", **features).glyph_infos
+                        pen = RecordingPen()
+                        font.draw_glyph_with_pen(info.codepoint, pen)
+                        flag = [p[0][1] for op, p in pen.value if op == "lineTo"][4]
+                        shoulder = max(y for op, p in pen.value if op == "qCurveTo" for _, y in p)
+                        self.assertAlmostEqual(flag - shoulder, five, delta=1)
+
     def test_e_aperture(self):
         for style in STYLES:
             font = hb.Font(hb.Face((VARIABLE / style).read_bytes()))

@@ -6,6 +6,7 @@ from unicodedata import normalize
 import unittest
 
 from fontTools.ttLib import TTFont
+import pathops
 import uharfbuzz as hb
 
 if __package__:
@@ -33,6 +34,48 @@ def load_font(path):
 
 
 class NumbersTest(unittest.TestCase):
+    def test_english_ordinals(self):
+        examples = "1st 2nd 3rd 4th 10th 11th 12th 13th 21st 22nd 23rd 101st 112th 1000th"
+        untouched = ("1stPlace A21st 3rd_party 12A 2nd2 2ndÉ Ì3rd 4th\u0301 1/2nd "
+                     "SKU_101st 1ST 11st 12nd 13rd 21th 2rd 3th 4st A123456789012345678th")
+        for filename in FAMILY_FILES:
+            font = load_font(ROOT / filename)
+            with self.subTest(font=filename), TTFont(ROOT / filename) as tt:
+                raised = {c: tt.getGlyphID(c + ".ordn") for c in "stndrh"}
+                self.assertTrue(set(raised.values()).isdisjoint(
+                    tt.getGlyphID(g) for g in tt.getBestCmap().values()))
+
+                def ids(text, **features):
+                    return [g.codepoint for g in shape(font, text, **features).glyph_infos]
+
+                self.assertEqual(ids(examples), [font.get_nominal_glyph(ord(c)) for c in examples])
+                for features in ({}, {"tnum": True, "ss01": True, "zero": True},
+                                 {"ss02": True, "tnum": True, "zero": True, "frac": True}):
+                    text = f"({examples}), 30th."
+                    expected = [raised.get(c, gid) for c, gid in zip(text, ids(text, **features))]
+                    self.assertEqual(ids(text, ordn=True, **features), expected)
+                    self.assertEqual(ids(untouched, ordn=True, **features), ids(untouched, **features))
+                    self.assertEqual(ids("1a 2o 15.O 6.a 1.º 2.ª", ordn=True, **features),
+                                     ids("1ª 2º 15.º 6.ª 1.º 2.ª", **features))
+
+    def test_superior_letter_outlines(self):
+        for style in STYLES:
+            font = load_font(VARIABLE / style)
+            for weight, size, grade in ((100, 9, -100), (300, 24, 100), (400, 14, 0),
+                                        (560, 37, -100), (1000, 9, 0), (1000, 40, 100)):
+                font.set_variations({"wght": weight, "opsz": size, "GRAD": grade})
+                for text in ("1st", "2nd", "3rd", "4th", "0th", "7th", "8th", "9th"):
+                    with self.subTest(style=style, weight=weight, size=size, grade=grade, text=text):
+                        for features in ({}, {"tnum": True}, {"ss02": True, "zero": True}):
+                            buf = shape(font, text, ordn=True, **features)
+                            paths = list(outlines(font, buf))
+                            for path in paths[1:]:
+                                self.assertGreater(path.area, 0)
+                                self.assertAlmostEqual(path.bounds[1], 352, delta=8)
+                                self.assertLessEqual(path.bounds[3], 706)
+                            for left, right in zip(paths, paths[1:]):
+                                self.assertEqual(pathops.op(left, right, pathops.PathOp.INTERSECTION).area, 0)
+
     def test_features(self):
         for filename in FAMILY_FILES:
             font = load_font(ROOT / filename)

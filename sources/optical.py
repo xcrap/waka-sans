@@ -48,9 +48,9 @@ def prepare_optical(font):
 
     # Reach full strength at Bold, then keep the opening through Ultra. Fade
     # these text details from 14 to 24, leaving the display master intact.
-    def text(regular):
+    def text(regular, bold=1):
         return {(w, s): amount if s <= 14 else 0
-                for w, amount in ((100, 0), (400, regular), (700, 1), (1000, 1))
+                for w, amount in ((100, 0), (400, regular), (700, bold), (1000, 1))
                 for s in (9, 14, 24, 40)}
 
     # Move the underside of the bar up slightly, leaving the eye intact.
@@ -60,6 +60,48 @@ def prepare_optical(font):
         bar - 1: (0, 1), bar: (0, 3), bar + 1: (0, 3),
         tip - 1: (-7, -8), tip: (-10, -15), tip + 1: (-5, -15), tip + 2: (-5, -6),
     }, text(0))
+
+    # Leave Regular alone and keep opening these forms as their strokes
+    # thicken past Bold. The accents inherit the base except for italic š.
+    heavy = text(0, .75)
+
+    # Share the extra space between the terminal and the top of the bowl.
+    # Deepen the enclosed counter too, preserving its upper right join.
+    _adjust(font, ("a",), {
+        6: (0, -4), 7: (0, -8), 8: (0, -8), 9: (0, -8),
+        10: (0, -3), 11: (0, 5), 12: (0, 8), 13: (0, 8), 14: (0, 8),
+        15: (-3, 12), 16: (-5, 17), 17: (2, 17), 18: (2, 9), 19: (0, 3),
+        34: (0, -8), 35: (0, -8), 36: (0, -6), 37: (0, -3),
+        43: (-3, 0), 44: (-4, -1), 45: (-4, -3), 46: (-4, -6),
+        47: (-2, -8), **({} if italic else {48: (0, -8)}),
+    }, heavy)
+
+    # Ease the spine back slightly and shorten both terminals. Retain the
+    # bowl extrema and horizontal tangents on the inside of each curve.
+    _adjust(font, ("s", "scaron"), {
+        2: (0, -4), 3: (1, -9), 4: (1, -16), 5: (-5, -16),
+        6: (-4, -12), 7: (-2, -8), 8: (0, -6), 9: (0, -6), 10: (0, -6),
+        11: (0, -4), 15: (0, 2), 16: (0, 4), 17: (0, 4),
+        18: (0, 4), 19: (0, 3), 20: (0, 1),
+        28: (-1, 8), 29: (-2, 16), 30: (5, 16), 31: (4, 12),
+        32: (0, 7), 33: (0, 7), 34: (0, 7), 35: (0, 4),
+        38: (0, -2), 39: (0, -4), 40: (0, -4), 41: (0, -4), 42: (0, -2),
+    }, heavy)
+
+    # Separate the euro bars without crowding the outer curves.
+    _adjust(font, ("Euro",), {
+        0: (0, -4), 1: (0, -13), 2: (0, -13), 3: (0, -4),
+        4: (0, 13), 5: (0, 4), 6: (0, 4), 7: (0, 13),
+    }, heavy)
+
+    # Open the notch under the flag of 5 and the mouth of its lower bowl.
+    # Tabular and stable forms use the same outline via components.
+    _adjust(font, ("five",), {
+        3: (0, -5), 4: (0, -11), 5: (-3, -11), 6: (-2, -6),
+        18: (0, 2), 19: (-2, 5), 20: (1, 5),
+        23: (0, 14), 24: (2, 14), 25: (0, -7), 26: (0, -8),
+        27: (0, -9), 28: (0, -9), 29: (0, -9), 30: (0, -6), 31: (0, -2),
+    }, heavy)
 
     # Deepen the wave without thinning it. The italic starts its contour
     # eight points later, at the left extremity of the stroke.

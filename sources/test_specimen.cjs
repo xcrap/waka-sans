@@ -16,8 +16,18 @@ async function exercise(browserType) {
     const at = selector => page.locator(selector);
     const frame = () => page.evaluate(() => new Promise(resolve =>
       requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    async function setGrade(value) {
+      await at("#i-grad").evaluate((input, grade) => {
+        input.value = grade;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      }, value);
+      await frame();
+      assert.equal(Number(await at("#o-grad").textContent()), value);
+    }
     async function checkGrid(id) {
-      assert.equal(await at(id + " button").count(), 431);
+      assert.equal(await at(id + " button").count(), 449);
+      assert.equal(await at(id + ' [aria-label="Spaces & controls"] button').count(), 7);
+      assert.equal(await at(id + ' [aria-label="Keyboard & interface"] button').count(), 14);
       const current = at(id + " button[tabindex='0']");
       assert.match(await current.getAttribute("aria-label"), /U\+0067/);
       await current.press("ArrowRight");
@@ -57,10 +67,24 @@ async function exercise(browserType) {
       }
     }
     assert.equal(fonts.length, 4);
+    const measured = await at("#m-waka").textContent();
+    await setGrade(100);
+    assert.equal(await at("#m-waka").textContent(), measured);
+    assert.match(await at("#advance-w").evaluate(e => getComputedStyle(e).fontVariationSettings), /GRAD. 100/);
+    await setGrade(0);
     await checkGrid("#gsets");
     await at('#gsets button[aria-label^="U+2079"]').click();
     await frame();
     assert.equal(await at("#m-dm").textContent(), "Unavailable");
+    for (const code of ["2007", "2008", "2009", "202F"]) {
+      await at('#gsets button[aria-label^="U+' + code + '"]').click();
+      await frame();
+      assert.equal(await at("#m-dm").textContent(), "Unavailable");
+      const units = parseInt(await at("#m-waka").textContent());
+      const shown = await at("#insp-pair .fw .space-mark").evaluate(el =>
+        1000 * el.getBoundingClientRect().width / parseFloat(getComputedStyle(el).fontSize));
+      assert.ok(Math.abs(units - shown) < 2, code);
+    }
     await at('#gsets button[aria-label^="U+0328"]').click();
     await frame();
     assert.equal(await at("#m-waka").textContent(), "0 /em");
@@ -76,7 +100,7 @@ async function exercise(browserType) {
     assert.equal(await at("header a[download]:focus").count(), 1);
     const family = page.waitForEvent("download");
     await page.keyboard.press("Enter");
-    assert.equal((await family).suggestedFilename(), "WakaSans-1.0.5.zip");
+    assert.equal((await family).suggestedFilename(), "WakaSans-1.0.6.zip");
     assert.ok(await at("#poster-canvas").evaluate(c => c.width < 1100));
     await checkWidths();
     await at("#wave-word").scrollIntoViewIfNeeded();
@@ -104,7 +128,26 @@ async function exercise(browserType) {
       await toggle.press("Space");
       assert.match(await toggle.evaluate(el => el.closest(".ft").querySelector(".demo").style.fontFeatureSettings), new RegExp(feature));
     }
+    await at("#lab-presets").getByText("Shortcuts").click();
+    assert.equal(await at("#coverage").textContent(), "All characters supported");
+    await at("#lab-presets").getByText("Grade").click();
+    await at("#lab-stage").fill("Projetos");
+    const textWidth = () => at("#lab-stage").evaluate(el => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getBoundingClientRect().width;
+    });
+    const dark = await textWidth();
+    assert.match(await at("#lab-css").textContent(), /"GRAD" 100/);
+    const darkImage = await at("#lab-stage").screenshot({caret: "hide"});
+    await setGrade(-100);
+    assert.equal(await textWidth(), dark);
+    assert.ok(!darkImage.equals(await at("#lab-stage").screenshot({caret: "hide"})));
+    await at("#t-auto").click();
+    assert.match(await at("#lab-css").textContent(), /"GRAD" -100/);
+    assert.doesNotMatch(await at("#lab-css").textContent(), /"opsz"/);
     await at("#lab-presets").getByText("Alignment").click();
+    assert.equal(await at("#i-grad").inputValue(), "0");
     assert.equal(await at("#t-calt").getAttribute("aria-pressed"), "true");
     await at("#t-calt").click();
     assert.match(await at("#lab-css").textContent(), /"calt" 0/);
@@ -142,6 +185,7 @@ async function exercise(browserType) {
     }));
     await at("#lab-share").click();
     assert.doesNotMatch(await page.evaluate(() => window.copied), /[?&]text=/);
+    await setGrade(-45);
     await at("#lab-include-text").check();
     await at("#lab-share").click();
     const shared = await page.evaluate(() => window.copied);
@@ -149,6 +193,7 @@ async function exercise(browserType) {
     await page.goto(shared);
     await page.waitForFunction(() => document.getElementById("lab-stage").textContent === "Ω");
     assert.equal(await at("#lab-include-text").isChecked(), false);
+    assert.equal(await at("#i-grad").inputValue(), "-45");
     assert.match(await at("#lab-css").textContent(), /font-size: 12px;[\s\S]*text-align: center;/);
     for (const tag of ["ss02", "zero", "case", "calt"]) {
       const expected = tag === "calt" ? "0" : "1";
@@ -158,6 +203,9 @@ async function exercise(browserType) {
     await at("#lab-presets").getByText("Arrows").click();
     assert.match(await at("#lab-css").textContent(), /"dlig" 1/);
     await checkGrid("#gmap");
+    await at('#gmap button[aria-label^="U+202F"]').click();
+    await at("#gi-copy").click();
+    assert.equal(await page.evaluate(() => window.copied), "\u202f");
     await at("#dep-pt").click();
     assert.equal(await at("#dep-table").getAttribute("lang"), "pt");
     await at("#dep-tnum").click();

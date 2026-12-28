@@ -294,8 +294,69 @@ def pair_adjustments(font, instancer):
     return kern
 
 
+def _accent_pairs(groups, kern, samples, index, count):
+    """Fill holes at italic masters before testing the actual accented ink."""
+    for left, first in groups.items():
+        for right, second in groups.items():
+            if len(first) == len(second) == 1:
+                continue
+            amount = kern(left, right)
+            if amount >= 0:
+                continue
+            # The source has class kerning on accented pairs in its middle
+            # optical master, but many of those pairs drop to zero at either
+            # end. Leave every existing nonzero adjustment in place.
+            for a in first:
+                for b in second:
+                    if not kern(a, b):
+                        samples.setdefault((a, b), [0] * count)[index] = amount
+
+
+def _display_gaps(groups):
+    # Display headlines use up to 42 units of negative tracking. Leave a
+    # little ink clearance on the affected joins only, fading to the normal
+    # spacing by the middle optical master. Include their accented forms.
+    targets = {
+        56: "ri it re tu tf",
+        54: "Az",
+        49: "es od go ca as ta rm Ap ps ed ms st bs us at",
+        47: "th os",
+        44: "t’",
+        37: "eg",
+        32: "AI tw rw yw",
+    }
+    return {(a, b): gap for gap, pairs in targets.items() for left, right in pairs.split()
+            for a in groups[left] for b in groups[right]}
+
+
+def _grade_clearance(font, samples, locations):
+    """Reserve ink room at the affected masters without varying any advances by grade."""
+    # Measured at positive grade in both slopes. At Light the top of an
+    # accent can cross the edge of a bar, and the descender of j can reach
+    # the opening delimiter. These joins change abruptly between masters.
+    margins = {
+        (100, 9): {"Tī": 46, "fī": 26, "Tĩ": 6, "Tï": 5},
+        (100, 24): {"Tī": 16, "fī": 12, "Tĭ": 6, "fĭ": 6},
+        (100, 40): {"Tī": 34, "fī": 34, "Tĭ": 12, "fĭ": 10, "Tï": 12, "fï": 8},
+        (300, 9): {"(j": 6, "Tī": 16, "fī": 24, "Tî": 8, "fî": 9, "Tĩ": 4},
+        (300, 24): {"(j": 12, "Tī": 18, "fī": 26, "Tî": 18},
+        (300, 40): {"(j": 66, "[j": 60, "{j": 34, "[ì": 26, "{ì": 24, "í]": 30, "í}": 30,
+                    "Tí": 32, "fí": 22, "Tî": 32, "fî": 44,
+                    "Tī": 38, "fī": 38, "Tï": 16, "fï": 14, "Tĩ": 12, "fĩ": 14},
+        (400, 40): {"(j": 5, "[j": 8, "Tí": 4, "fí": 3, "Tî": 4, "fî": 4},
+    }
+    cmap = font.getBestCmap()
+    for (weight, size), pairs in margins.items():
+        loc = font.normalizeLocation({"wght": weight, "opsz": size})
+        index = next(i for i, node in enumerate(locations)
+                     if all(abs(loc[k] - node.get(k, 0)) < .0001 for k in loc))
+        for pair, amount in pairs.items():
+            names = tuple(cmap[ord(ch)] for ch in pair)
+            samples.setdefault(names, [0] * len(locations))[index] += amount
+
+
 def protect_pairs(font, changes):
-    """Apply positive corrections only where the existing kerning crowds ink."""
+    """Restore missing kerning, then keep close pairs clear across the grid."""
     cmap = font.getBestCmap()
     # Include straight quotes, file separators and every dash. Resolve aliases
     # by glyph so a shared hyphen gets only one correction. A few symbols used
@@ -309,8 +370,16 @@ def protect_pairs(font, changes):
     # The optional I and l forms and their accented composites have their
     # own ink profiles and are reached through GSUB, outside the cmap.
     letters.update(n for n in font.getGlyphOrder() if n.endswith(".ss01"))
-    # Keep the W family's dedicated spacing between letters while still
-    # checking it on both sides of punctuation.
+    groups = {}
+    for c, name in cmap.items():
+        base = normalize("NFD", chr(c))[0]
+        if base.isascii() and base.isalpha():
+            groups.setdefault(base, []).append(name)
+    groups["’"] = [cmap[ord("’")]]
+    display = _display_gaps(groups)
+
+    # Keep the redesigned W family's dedicated spacing except for the
+    # three crowded joins at the left tip of lowercase w.
     glyphs = sorted(letters | punctuation)
     regular = [n for n in glyphs if not n.startswith(("W", "w"))]
     neighbors = {n: regular for n in regular}
@@ -319,6 +388,9 @@ def protect_pairs(font, changes):
             neighbors[n] = glyphs
         elif n.startswith(("W", "w")):
             neighbors[n] = sorted(punctuation)
+    for base in "try":
+        for n in groups[base]:
+            neighbors[n] = regular + groups["w"]
     model = changes.model
     count = len(model.origLocations)
     samples = {}
@@ -337,6 +409,9 @@ def protect_pairs(font, changes):
         instancer = VarStoreInstancer(changes.store, font["fvar"].axes, loc)
         profiles = {name: InkProfile(gs, name) for name in glyphs}
         kern = pair_adjustments(font, instancer)
+        if index < count and font["post"].italicAngle:
+            _accent_pairs(groups, kern, samples, index, count)
+        headline = loc.get("opsz") == 1
         active = [(i, scalar) for i, scalar in enumerate(model.getMasterScalars(loc))
                   if scalar > 0.0001]
         for left, a in profiles.items():
@@ -346,26 +421,30 @@ def protect_pairs(font, changes):
                 gap = 32 if right == 'g' and left in ('o', 'p', 'b') else 18
                 if right in ("prime", "doubleprime") and left == "f":
                     gap = 48
+                if headline:
+                    gap = display.get((left, right), gap)
                 origin = advance + kern(left, right)
+                values = samples.get((left, right))
+                if values:
+                    origin += sum(values[i] * scale for i, scale in active)
                 if not a.may_touch(b, origin, gap):
                     continue
                 rows = a.right.keys() & b.left.keys()
                 if not rows:
                     continue
                 overlap = max(a.right[row] - b.left[row] for row in rows) - origin
-                needed = ceil(overlap + gap)
+                needed = ceil(overlap + gap - (0 if index < count else 0.1))
                 if needed <= 0:
                     continue
                 values = samples.setdefault((left, right), [0] * count)
                 if index < count:
-                    values[index] = needed
+                    values[index] += needed
                 else:
                     # Raise only the contributing corners by the shortfall.
-                    extra = ceil(needed - sum(values[i] * scale for i, scale in active) - 0.1)
-                    if extra > 0:
-                        for i, scale in active:
-                            values[i] += extra
+                    for i, scale in active:
+                        values[i] += needed
 
+    _grade_clearance(font, samples, model.origLocations)
     pairs = {}
     for pair, values in samples.items():
         amount, device = changes.encode(values)

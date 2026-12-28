@@ -6,6 +6,11 @@ from unicodedata import category, name
 
 from fontTools.ttLib import TTFont
 
+if __package__:
+    from .symbols import SYMBOLS
+else:
+    from symbols import SYMBOLS
+
 
 def _group(ch):
     kind = category(ch)
@@ -15,7 +20,9 @@ def _group(ch):
         return "Figures & fractions"
     if ch in "ﬁﬂℓ℮":
         return "Ligatures & extras"
-    if "ARROW" in name(ch, ""):
+    if ch in SYMBOLS:
+        return "Keyboard & interface"
+    if "ARROW" in name(ch, "").split():
         return "Arrows"
     if kind in {"Sm", "Sc"} or ch in "ƒ%‰µμπΩΩ∆":
         return "Currency & math"
@@ -31,14 +38,14 @@ def _group(ch):
 def inventory(font):
     groups = {label: [] for label in (
         "Uppercase", "Lowercase", "Figures & fractions", "Currency & math",
-        "Punctuation & symbols", "Arrows", "Uppercase, extended",
+        "Punctuation & symbols", "Arrows", "Keyboard & interface", "Uppercase, extended",
         "Lowercase, extended", "Ligatures & extras", "Combining marks", "Spaces & controls",
     )}
     labels = {}
     for cp in sorted(font.getBestCmap()):
         ch = chr(cp)
         groups[_group(ch)].append(ch)
-        if ch.isspace() or category(ch).startswith("M") or ch in "ΩΩμµ‐‑′″":
+        if ch.isspace() or category(ch).startswith("M") or ch in SYMBOLS or ch in "ΩΩμµ‐‑′″":
             labels[ch] = name(ch, "CARRIAGE RETURN").lower()
     return [(label, "".join(chars)) for label, chars in groups.items() if chars], labels
 

@@ -27,6 +27,31 @@ def advances(font, text, **features):
 
 
 class FiguresTest(unittest.TestCase):
+    def test_numeric_spaces(self):
+        spaces = "\u2007\u2008\u2009\u202f"
+        for path in FAMILY_FILES:
+            font = load_font(ROOT / path)
+            samples = [(100, 9, -100), (400, 14, 0), (560, 37, 100),
+                       (700, 24, -100), (1000, 40, 100)]
+            for loc in samples if font.face.has_var_data else [None]:
+                if loc:
+                    font.set_variations(dict(zip(("wght", "opsz", "GRAD"), loc)))
+                with self.subTest(path=path, location=loc):
+                    nominal = [font.get_nominal_glyph(ord(c)) for c in spaces]
+                    self.assertTrue(all(nominal))
+                    self.assertEqual(len(set(nominal)), 4)
+                    for stable, tabular in product((False, True), repeat=2):
+                        options = {"ss02": stable, "tnum": tabular}
+                        buf = shape(font, spaces, **options)
+                        self.assertTrue(all(p.area == 0 for p in outlines(font, buf)))
+                        self.assertEqual(advances(font, spaces, **options),
+                                         advances(font, "0.", tnum=True, ss02=stable) + [167, 167])
+                        if stable:
+                            self.assertEqual(advances(font, "37°44′26″", **options),
+                                             [700, 700, 360, 700, 700, 300, 700, 700, 520])
+                        else:
+                            self.assertEqual([g.codepoint for g in buf.glyph_infos], nominal)
+
     def test_feature_combinations(self):
         for path in FAMILY_FILES:
             with self.subTest(path=path), TTFont(ROOT / path) as tt:
@@ -68,7 +93,9 @@ class FiguresTest(unittest.TestCase):
                 with self.subTest(style=style, weight=weight, size=size):
                     for text, expected in (("12:34:56", 4740), ("08:00:00", 4740),
                                            ("€1.200,50", 5560), ("$1,200.50", 5560),
-                                           ("1.200,50\u00A0€", 5810)):
+                                           ("1.200,50\u00A0€", 5810), ("37°44′26″", 5380),
+                                           ("12′30″", 3620), ("1\u202F200,50\u2009€", 5624),
+                                           ("\u20071\u2008200,50", 5440)):
                         for zero in (False, True):
                             widths = advances(font, text, ss02=True, tnum=True, zero=zero)
                             self.assertEqual(sum(widths), expected, text)
@@ -81,7 +108,8 @@ class FiguresTest(unittest.TestCase):
                         _, first, second = cut.contours
                         self.assertGreater(min(first.area, second.area), 0)
                         self.assertEqual(pathops.op(first, second, pathops.PathOp.INTERSECTION).area, 0)
-                    for text in ("08:30", "($1.200,50)(€1.300,99)", "±5% 10/20"):
+                    for text in ("08:30", "($1.200,50)(€1.300,99)", "±5% 10/20",
+                                 "37°44′26″", "12′30″", "0′0″0"):
                         paths = list(outlines(font, shape(font, text, ss02=True, zero=True)))
                         for a, b in zip(paths, paths[1:]):
                             self.assertEqual(pathops.op(a, b, pathops.PathOp.INTERSECTION).area, 0)

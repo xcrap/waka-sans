@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/webfonts/WakaSans%5Bopsz,wght%5D.woff2?v=1.0.5" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/webfonts/WakaSans%5Bopsz,wght%5D.woff2?v=1.0.6" as="font" type="font/woff2" crossorigin>
 <title>Waka Sans | Interactive type specimen and font downloads</title>
 <meta name="description" content="Try Waka Sans in 20 styles, check character coverage, compare it with DM Sans and download the complete desktop and web font family.">
 <style>
   @font-face {
     font-family: "Waka Sans";
-    src: url("fonts/webfonts/WakaSans%5Bopsz,wght%5D.woff2?v=1.0.5") format("woff2");
+    src: url("fonts/webfonts/WakaSans%5Bopsz,wght%5D.woff2?v=1.0.6") format("woff2");
     font-weight: 100 1000;
     font-style: normal;
     font-display: swap;
   }
   @font-face {
     font-family: "Waka Sans";
-    src: url("fonts/webfonts/WakaSans-Italic%5Bopsz,wght%5D.woff2?v=1.0.5") format("woff2");
+    src: url("fonts/webfonts/WakaSans-Italic%5Bopsz,wght%5D.woff2?v=1.0.6") format("woff2");
     font-weight: 100 1000;
     font-style: italic;
     font-display: swap;
@@ -191,7 +191,10 @@
     color: inherit; caret-color: var(--ink);
     border-bottom: 1px solid var(--line); padding-bottom: 1.4rem;
   }
-  .ctl-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1.4rem 2.6rem; margin-top: 2rem; }
+  .ctl-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.4rem 2.1rem; margin-top: 2rem; }
+  @media (max-width: 76rem) { .ctl-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 41rem) { .ctl-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.6rem; } }
+  @media (max-width: 23rem) { .ctl-row { grid-template-columns: 1fr; } }
   .presetrow { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.6rem; }
   .preset {
     font-size: 0.78rem; font-weight: 700; padding: 0.5rem 1.05rem;
@@ -227,6 +230,11 @@
   .pill.save { box-shadow: inset 0 0 0 1px var(--mint); color: var(--mint); }
 
   /* ================= 06 GLYPH FURNACE ================= */
+  .space-mark {
+    display: inline-block; white-space: pre; line-height: .7;
+    background: color-mix(in oklch, currentColor 11%, transparent);
+    box-shadow: inset 1px 0 currentColor, inset -1px 0 currentColor;
+  }
   .gi-grid { display: grid; grid-template-columns: minmax(18rem, 0.9fr) minmax(0, 1.5fr); gap: clamp(2rem, 4.5vw, 4rem); align-items: start; }
   @media (max-width: 60rem) { .gi-grid { grid-template-columns: 1fr; } }
   .gi-panel { position: sticky; top: 2rem; border: 1px solid var(--line); padding: 1.6rem; }
@@ -377,12 +385,12 @@
 <!-- ================= HERO (white) ================= -->
 <section class="s-white hero">
   <header class="bar micro">
-    <span>Waka Sans</span><span class="release">v 1.0.5 · OFL · 20 styles</span>
+    <span>Waka Sans</span><span class="release">v 1.0.6 · OFL · 20 styles</span>
     <nav aria-label="Specimen">
       <a href="#playground">Playground</a>
       <a href="compare.html">Compare</a>
       <a href="#download">Formats</a>
-      <a class="btn" href="WakaSans-1.0.5.zip" download>Download ↓</a>
+      <a class="btn" href="WakaSans-1.0.6.zip" download>Download ↓</a>
     </nav>
   </header>
   <div class="hero-mid">
@@ -446,7 +454,7 @@
     <div class="presetrow reveal" id="lab-presets"></div>
     <div class="stage reveal" id="lab-stage" contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="Playground text" aria-describedby="coverage" spellcheck="false">Basalto</div>
     <div class="lab-status">
-      <span>Type or paste text to check font coverage.</span>
+      <span>Type to check coverage. Adjust Grade to change stroke thickness at a fixed width.</span>
       <span id="coverage" role="status"></span>
     </div>
     <div class="ctl-row reveal">
@@ -454,6 +462,8 @@
         <input type="range" id="i-wght" min="100" max="1000" value="840" step="1"></div>
       <div class="ctl"><div class="ctl-head"><label class="micro" for="i-opsz">Optical</label><output id="o-opsz">40</output></div>
         <input type="range" id="i-opsz" min="9" max="40" value="40" step="0.5"></div>
+      <div class="ctl"><div class="ctl-head"><label class="micro" for="i-grad">Grade</label><output id="o-grad" class="tnum">0</output></div>
+        <input type="range" id="i-grad" min="-100" max="100" value="0" step="1"></div>
       <div class="ctl"><div class="ctl-head"><label class="micro" for="i-size">Size</label><output id="o-size">110</output></div>
         <input type="range" id="i-size" min="12" max="280" value="110" step="1"></div>
       <div class="ctl"><div class="ctl-head"><label class="micro" for="i-track">Tracking</label><output id="o-track">-0.02</output></div>
@@ -563,12 +573,13 @@
         <div class="info-head">Waka Sans typeface info</div>
         <table class="info-table">
           <tr><td>Capital height</td><td>700</td></tr>
-          <tr><td>x-height</td><td>526</td></tr>
+          <tr><td>x-height at optical size 14</td><td>504</td></tr>
           <tr><td>Units per em</td><td>1000</td></tr>
           <tr><td>Weight axis</td><td>100 to 1000</td></tr>
           <tr><td>Optical axis</td><td>9 to 40</td></tr>
+          <tr><td>Grade axis</td><td>−100 to +100</td></tr>
           <tr><td>Styles</td><td>20 + variable</td></tr>
-          <tr><td>Characters</td><td id="info-count">431</td></tr>
+          <tr><td>Characters</td><td id="info-count">449</td></tr>
           <tr><td>Licence</td><td>OFL 1.1</td></tr>
         </table>
       </div>
@@ -610,7 +621,7 @@
 <!-- ================= 09 MATRIX (black) ================= -->
 <section class="interactive s-black">
   <div class="wrap">
-    <div class="sec-head micro reveal"><span class="no">09</span><h2>Weight × Optical</h2><span>the whole design space · click → copy</span></div>
+    <div class="sec-head micro reveal"><span class="no">09</span><h2>Weight × Optical</h2><span>grade 0 · click → copy</span></div>
     <div class="mx-scroll reveal"><div class="mx" id="mx"></div></div>
     <div class="mx-read micro reveal" id="mx-read">hover a cell to read its coordinates</div>
   </div>
@@ -631,8 +642,8 @@
         <div class="demo">1/2 · 5/8 · 17/32</div>
         <p>Set complete fractions with any digit from 0 to 9. Dates like 1/2/2026 stay intact.</p></div>
       <div class="ft"><div class="hd"><span class="tag">ordn</span><label class="switch"><input type="checkbox" data-feat="ordn" aria-label="Ordinals"><span class="knob"></span></label></div>
-        <div class="demo">1a · 2.O · Seat 12A</div>
-        <p>Use a or o for ordinals. Uppercase A and O need a period, so seat numbers stay intact.</p></div>
+        <div class="demo">1a · 2.O · 12A<br>1st · 2nd · 3rd · 11th</div>
+        <p>Raise Portuguese and English ordinal endings. Uppercase A and O need a period so seat numbers stay intact.</p></div>
       <div class="ft"><div class="hd"><span class="tag">sups</span><label class="switch"><input type="checkbox" data-feat="sups" aria-label="Superior figures"><span class="knob"></span></label></div>
         <div class="demo">E = mc2 · km2 · x9</div>
         <p>Raise any digit from 0 to 9 for exponents and footnote markers.</p></div>
@@ -640,17 +651,17 @@
         <div class="demo tnum-demo">11.111,11<br>90.807,64</div>
         <p>Align digits within a column at the same weight. Use stable numbers when weights change.</p></div>
       <div class="ft"><div class="hd"><span class="tag">ss02</span><label class="switch"><input type="checkbox" data-feat="ss02" aria-label="Stable numbers"><span class="knob"></span></label></div>
-        <div class="demo"><span style="font-weight:400">12:34:56<br><b style="font-weight:700">12:34:56</b></span></div>
-        <p>Keep timers, prices and percentages the same width when a row turns bold.</p></div>
+        <div class="demo"><span style="font-weight:400">12′30″<br><b style="font-weight:700">12′30″</b></span></div>
+        <p>Keep timers, coordinates and prices the same width when a row turns bold.</p></div>
       <div class="ft"><div class="hd"><span class="tag">zero</span><label class="switch"><input type="checkbox" data-feat="zero" aria-label="Slashed zero"><span class="knob"></span></label></div>
         <div class="demo">AZ-O7 · AZ-07</div>
         <p>Distinguish zero from capital O in codes. Combine with ss01 for a distinct I and l.</p></div>
       <div class="ft"><div class="hd"><span class="tag">case</span><label class="switch"><input type="checkbox" data-feat="case" aria-label="Capital punctuation"><span class="knob"></span></label></div>
-        <div class="demo">«PDL–LIS»</div>
-        <p>Center guillemets, hyphens and dashes on capital letters in headings and labels.</p></div>
+        <div class="demo">«PDL–LIS»<br>(TER) [PIX]</div>
+        <p>Center guillemets, brackets, hyphens and dashes on capital letters in headings and labels.</p></div>
       <div class="ft"><div class="hd"><span class="tag">calt</span><label class="switch"><input type="checkbox" data-feat="calt" checked aria-label="Numeric alignment"><span class="knob"></span></label></div>
-        <div class="demo">08:45 · 12 − 5 = 7</div>
-        <p>Center colons and operators between numbers. Enabled by default for times, ratios and arithmetic.</p></div>
+        <div class="demo">08:45 · −5 °C<br>+351 · ±2</div>
+        <p>Center time colons, prefix signs and arithmetic operators. Enabled by default for times, ratios and arithmetic.</p></div>
     </div>
   </div>
 </section>
@@ -660,21 +671,21 @@
   <div class="wrap">
     <div class="sec-head micro reveal"><span class="no">11</span><h2>Use it</h2><span>variable · TTF · OTF · WOFF2</span></div>
     <div class="get-head reveal">Get Waka Sans.</div>
-    <p class="download-intro">Waka Sans grew from <a href="https://github.com/googlefonts/dm-fonts">DM Sans</a> with rebuilt letterforms, closer spacing and new figures. For desktop use, install just one set. Choose Variable for both axes or static TTF or OTF for older apps. For a site, use the Web kit with CSS.</p>
+    <p class="download-intro">Waka Sans grew from <a href="https://github.com/googlefonts/dm-fonts">DM Sans</a> with rebuilt letterforms, closer spacing and new figures. For desktop use, install just one set. Choose Variable for weight, optical size and grade or static TTF or OTF for older apps. For a site, use the Web kit with CSS.</p>
     <div class="download-row" role="group" aria-label="Font downloads">
-      <a class="btn primary" href="WakaSans-1.0.5-Variable.zip" download>Variable TTF</a>
-      <a class="btn" href="WakaSans-1.0.5-TTF.zip" download>Static TTF</a>
-      <a class="btn" href="WakaSans-1.0.5-OTF.zip" download>Static OTF</a>
-      <a class="btn" href="WakaSans-1.0.5-Web.zip" download>Web kit</a>
-      <a class="btn" href="WakaSans-1.0.5.zip" download>Download complete family</a>
+      <a class="btn primary" href="WakaSans-1.0.6-Variable.zip" download>Variable TTF</a>
+      <a class="btn" href="WakaSans-1.0.6-TTF.zip" download>Static TTF</a>
+      <a class="btn" href="WakaSans-1.0.6-OTF.zip" download>Static OTF</a>
+      <a class="btn" href="WakaSans-1.0.6-Web.zip" download>Web kit</a>
+      <a class="btn" href="WakaSans-1.0.6.zip" download>Download complete family</a>
     </div>
     <details class="download-options">
       <summary>Individual files and checksums</summary>
       <div class="download-row">
-        <a class="btn" href="fonts/variable/WakaSans%5Bopsz,wght%5D.ttf?v=1.0.5" download>Variable TTF</a>
-        <a class="btn" href="fonts/variable/WakaSans-Italic%5Bopsz,wght%5D.ttf?v=1.0.5" download>Variable italic TTF</a>
-        <a class="btn" href="fonts/webfonts/WakaSans%5Bopsz,wght%5D.woff2?v=1.0.5" download>Web WOFF2</a>
-        <a class="btn" href="fonts/webfonts/WakaSans-Italic%5Bopsz,wght%5D.woff2?v=1.0.5" download>Web italic WOFF2</a>
+        <a class="btn" href="fonts/variable/WakaSans%5Bopsz,wght%5D.ttf?v=1.0.6" download>Variable TTF</a>
+        <a class="btn" href="fonts/variable/WakaSans-Italic%5Bopsz,wght%5D.ttf?v=1.0.6" download>Variable italic TTF</a>
+        <a class="btn" href="fonts/webfonts/WakaSans%5Bopsz,wght%5D.woff2?v=1.0.6" download>Web WOFF2</a>
+        <a class="btn" href="fonts/webfonts/WakaSans-Italic%5Bopsz,wght%5D.woff2?v=1.0.6" download>Web italic WOFF2</a>
         <a class="btn" href="SHA256SUMS" download>SHA256 checksums</a>
       </div>
     </details>
@@ -698,7 +709,7 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
     </div>
     <div class="famline reveal" id="famline"></div>
     <div class="footer reveal">
-      <span><span class="mark">Waka Sans</span> v1.0.5</span>
+      <span><span class="mark">Waka Sans</span> v1.0.6</span>
       <span>Free to use, modify &amp; redistribute under the <a href="OFL.txt">SIL Open Font License 1.1</a></span>
       <span><a href="compare.html">Compare with DM Sans →</a></span>
     </div>
@@ -707,8 +718,8 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
 
 <div id="toast" role="status"></div>
 
-<script src="glyph-data.js?v=1.0.5"></script>
-<script src="glyphs.js?v=1.0.5"></script>
+<script src="glyph-data.js?v=1.0.6"></script>
+<script src="glyphs.js?v=1.0.6"></script>
 <script>
 (function () {
   "use strict";
@@ -839,8 +850,8 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
 
   /* ---------- 04 playground ---------- */
   const stage = gid("lab-stage");
-  const ins = { wght: gid("i-wght"), opsz: gid("i-opsz"), size: gid("i-size"), track: gid("i-track"), lead: gid("i-lead") };
-  const outs = { wght: gid("o-wght"), opsz: gid("o-opsz"), size: gid("o-size"), track: gid("o-track"), lead: gid("o-lead") };
+  const ins = { wght: gid("i-wght"), opsz: gid("i-opsz"), grad: gid("i-grad"), size: gid("i-size"), track: gid("i-track"), lead: gid("i-lead") };
+  const outs = { wght: gid("o-wght"), opsz: gid("o-opsz"), grad: gid("o-grad"), size: gid("o-size"), track: gid("o-track"), lead: gid("o-lead") };
   const tog = {};
   const features = ["tnum", "ss02", "zero", "case", "calt", "frac", "ordn", "sups", "subs", "ss01", "dlig"];
   const defaultOn = k => k === "calt";
@@ -857,7 +868,7 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
     }
     const w = ins.wght.value, o = ins.opsz.value, s = ins.size.value, t = ins.track.value, l = ins.lead.value;
     const auto = on(tog.auto);
-    const varSet = auto ? '"wght" ' + w : '"wght" ' + w + ', "opsz" ' + o;
+    const varSet = '"wght" ' + w + (auto ? "" : ', "opsz" ' + o) + ', "GRAD" ' + ins.grad.value;
     const feats = features.filter(k => on(tog[k]) !== defaultOn(k))
       .map(k => '"' + k + '" ' + Number(on(tog[k]))).join(", ");
     // Use one declaration list for both the live preview and the clipboard.
@@ -877,6 +888,7 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
     stage.style.cssText = labPlain;
     labCss.textContent = labPlain;
     outs.wght.textContent = w;
+    outs.grad.textContent = (+ins.grad.value > 0 ? "+" : "") + ins.grad.value;
     outs.opsz.textContent = auto ? "auto" : o;
     outs.size.textContent = s;
     outs.track.textContent = (+t).toFixed(3).replace(/0+$/, "").replace(/\.$/, "");
@@ -911,21 +923,23 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
 
   const LAB_PRESETS = [
     ["Word", "Basalto", { wght: 840, opsz: 40, size: 110, track: -0.02, lead: 1.05 }, {}],
+    ["Grade", "Projetos   Serviços   Contactos", { wght: 400, opsz: 14, grad: 100, size: 46, track: 0, lead: 1.2 }, {}],
+    ["Shortcuts", "⇧⌘P   ⌥⌘F   ⌃↵   ⏎   ⇥   ⌫   ⌦   ⎋   ✓   ✕   ★☆", { wght: 500, opsz: 14, size: 42, track: 0, lead: 1.2 }, {}],
     ["Headline", "Born on black basalt", { wght: 1000, opsz: 40, size: 72, track: -0.02, lead: 1 }, {}],
     ["Pangram", "Quick jets of black lava vex the calm Azorean sky.", { wght: 500, opsz: 40, size: 44, track: -0.01, lead: 1.15 }, {}],
     ["Paragraph", "Nine islands anchor the mid-Atlantic ridge, and every one of them is written in basalt. Walls, wells, harbour steps, the frames of white churches. The Azores set their world in black stone on lime, the way a page sets ink on paper. Waka Sans grew up reading those walls, tight and dark for the loud words, open and calm for the long ones, with the fog of Furnas somewhere in between.", { wght: 400, opsz: 9, size: 22, track: 0, lead: 1.55 }, { auto: true }],
     ["Tabular", "06:45 · 11:20 · 17:50 · 38,7°N 25,7°W · €1.249,90", { wght: 640, opsz: 40, size: 44, track: 0, lead: 1.1 }, { tnum: true }],
-    ["Stable", "12:34:56 · €1.249,90 · 24,5%", { wght: 400, opsz: 14, size: 46, track: 0, lead: 1.15 }, { ss02: true }],
+    ["Stable", "12′30″ · €1.249,90 · 24,5% · 37°44′26″N", { wght: 400, opsz: 14, size: 46, track: 0, lead: 1.15 }, { ss02: true }],
     ["Codes", "AZ-O7 · AZ-07 · Il1 · PDL-001", { wght: 580, opsz: 40, size: 52, track: 0, lead: 1.1 }, { zero: true, ss01: true }],
-    ["Alignment", "08:45 · 12 − 5 = 7 · 2 × 4 ÷ 8 = 1", { wght: 600, opsz: 40, size: 48, track: 0, lead: 1.1 }, {}],
+    ["Alignment", "08:45 · −5 °C · +351 · ±2 °C · 12 − 5 = 7", { wght: 600, opsz: 40, size: 48, track: 0, lead: 1.1 }, {}],
     ["Fractions", "⅓ · ⅔ · ⅛ · ⅜ · ⅝ · ⅞ · 17/32 · 1/2/2026", { wght: 600, opsz: 40, size: 48, track: 0, lead: 1.15 }, { frac: true }],
-    ["Ordinals", "1a edição · 2o volume · 3.A fila · Lugar 12A", { wght: 560, opsz: 40, size: 44, track: 0, lead: 1.15 }, { ordn: true }],
+    ["Ordinals", "1a edição · 2o lugar · 3.A fila · 12A · 1st 2nd 3rd 11th 21st", { wght: 560, opsz: 40, size: 44, track: 0, lead: 1.15 }, { ordn: true }],
     ["Superiors", "E = mc2 · km2 de basalto · x9 · 0123456789", { wght: 560, opsz: 40, size: 48, track: 0, lead: 1.15 }, { sups: true }],
     ["Subscripts", "CO2 · H2O · C6H12O6 · 0123456789", { wght: 500, opsz: 32, size: 52, track: 0, lead: 1.2 }, { subs: true }],
     ["Legibility", "AZ-I7 · AZ-l7 · Il1 · Ilha do Pico · Índice", { wght: 480, opsz: 40, size: 52, track: 0, lead: 1.2 }, { ss01: true }],
     ["Coordinates", "37°44′26″N 25°40′12″W · 10 μm · 4,7 kΩ · CO₂", { wght: 500, opsz: 24, size: 44, track: 0, lead: 1.2 }, {}],
     ["Arrows", "arrow_left Horta    Pico arrow_right", { wght: 600, opsz: 32, size: 52, track: 0, lead: 1.2 }, { dlig: true }],
-    ["Caps", "«PDL–LIS» · SÃO MIGUEL — AÇORES", { wght: 900, opsz: 40, size: 52, track: 0.04, lead: 1.1 }, { caps: true, case: true }],
+    ["Caps", "«PDL–LIS» · (SÃO MIGUEL) [AÇORES] {PT}", { wght: 900, opsz: 40, size: 52, track: 0.04, lead: 1.1 }, { caps: true, case: true }],
     ["Fine print", "Art. 7º · The lava fields of Capelinhos meet the Atlantic on the western coast of Faial. This sample is set at nine points.", { wght: 450, opsz: 9, size: 12, track: 0.01, lead: 1.5 }, {}],
   ];
   const presetRow = gid("lab-presets");
@@ -938,7 +952,7 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
       presetRow.querySelectorAll(".preset").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
       stage.textContent = text;
       checkCoverage();
-      ins.wght.value = v.wght; ins.opsz.value = v.opsz; ins.size.value = v.size; ins.track.value = v.track; ins.lead.value = v.lead;
+      ins.wght.value = v.wght; ins.opsz.value = v.opsz; ins.grad.value = v.grad ?? 0; ins.size.value = v.size; ins.track.value = v.track; ins.lead.value = v.lead;
       Object.keys(tog).forEach((k) => tog[k].setAttribute("aria-pressed", String(flags[k] ?? defaultOn(k))));
       labApply();
     });
@@ -947,6 +961,7 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
   gid("t-dice").addEventListener("click", () => {
     const words = ["Basalto negro", "Caldeira verde", "Sete Cidades", "Whale watching", "Furnas & vapor", "Pico 2.351 m", "Atlântico Norte", "Hortênsias", "Vigia da baleia", "Waka Sans"];
     ins.wght.value = 100 + Math.round(Math.random() * 900);
+    ins.grad.value = Math.round(Math.random() * 200) - 100;
     ins.opsz.value = 9 + Math.round(Math.random() * 31);
     ins.size.value = 30 + Math.round(Math.random() * 200);
     ins.track.value = (Math.random() * 0.12 - 0.04).toFixed(3);
@@ -1397,7 +1412,7 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
     gid("glyph-count").textContent = gid("info-count").textContent = count;
     WakaGlyphs.grid(gid("gmap"), (ch) => {
       currentGlyph = ch;
-      giGlyph.textContent = WakaGlyphs.display(ch);
+      giGlyph.replaceChildren(WakaGlyphs.display(ch));
       giCp.textContent = WakaGlyphs.label(ch);
     }, { rowClass: "grow", initial: currentGlyph });
   }

@@ -2,12 +2,18 @@
 (() => {
   "use strict";
   const coverage = new Set(window.WAKA_GLYPHS.flatMap(([, chars]) => [...chars]));
-  const spaces = { " ": "␣", "\u00a0": "⍽", "\r": "↵" };
 
   function display(ch) {
-    // Place combining marks on a real base. Selection and copying always
-    // use the original code point, never the display string.
-    return spaces[ch] || (/\p{Mark}/u.test(ch) ? "o" + ch : ch);
+    // Draw the actual width of a space between two rules, in the selected
+    // font and style. Selection and copying always use the original character.
+    if (/^\p{Zs}$/u.test(ch)) {
+      const blank = document.createElement("span");
+      blank.className = "space-mark";
+      blank.textContent = ch;
+      return blank;
+    }
+    if (ch === "\r") return "CR";
+    return /\p{Mark}/u.test(ch) ? "o" + ch : ch;
   }
 
   function label(ch) {

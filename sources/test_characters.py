@@ -26,7 +26,7 @@ class CharacterTest(unittest.TestCase):
         for path in FAMILY_FILES:
             with self.subTest(path=path), TTFont(ROOT / path) as font:
                 cmap = font.getBestCmap()
-                self.assertEqual(len(cmap), 431)
+                self.assertEqual(len(cmap), 449)
                 for char, source in zip("‐‑μ", "--µ"):
                     self.assertEqual(cmap[ord(char)], cmap[ord(source)])
                 self.assertEqual(len({cmap[ord(c)] for c in "′″'\""}), 4)

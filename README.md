@@ -1,7 +1,8 @@
-# Waka Sans 1.0.5
+# Waka Sans 1.0.6
 
 Waka Sans is a compact geometric sans serif with true italics, weights from
-100 to 1000, optical sizes from 9 to 40 and 431 mapped characters.
+100 to 1000, optical sizes from 9 to 40, a grade axis from −100 to +100
+and 449 mapped characters.
 
 [Try Waka Sans](https://xcrap.github.io/waka-sans/) ·
 [Compare with DM Sans](https://xcrap.github.io/waka-sans/compare.html) ·
@@ -14,11 +15,11 @@ several sets can make applications select a different copy than intended.
 
 | Kit | Contents |
 | --- | --- |
-| [Variable](WakaSans-1.0.5-Variable.zip) | Two TTFs with continuous weight and optical size controls |
-| [Static TTF](WakaSans-1.0.5-TTF.zip) | Ten upright and ten italic styles at optical size 14 |
-| [Static OTF](WakaSans-1.0.5-OTF.zip) | The same 20 styles with CFF outlines |
-| [Web](WakaSans-1.0.5-Web.zip) | Two variable WOFF2 files and a stylesheet |
-| [Complete family](WakaSans-1.0.5.zip) | All four formats and the stylesheet |
+| [Variable](WakaSans-1.0.6-Variable.zip) | Two TTFs with continuous weight, optical size and grade controls |
+| [Static TTF](WakaSans-1.0.6-TTF.zip) | Ten upright and ten italic styles at optical size 14 |
+| [Static OTF](WakaSans-1.0.6-OTF.zip) | The same 20 styles with CFF outlines |
+| [Web](WakaSans-1.0.6-Web.zip) | Two variable WOFF2 files and a stylesheet |
+| [Complete family](WakaSans-1.0.6.zip) | All four formats and the stylesheet |
 
 Each kit includes the license, font log and installation guide.
 [SHA256SUMS](SHA256SUMS) lists the checksums for all five downloads.
@@ -35,14 +36,14 @@ The original a stays in place. The alternate g and numerals become defaults.
 | --- | --- |
 | `tnum` | Equal advances with centered figures for tables and schedules |
 | `ss01` | Optional barred capital I and curved lowercase l, including accented forms |
-| `ss02` | Stable numbers for timers, prices and percentages across weights and optical sizes |
+| `ss02` | Stable numbers for timers, coordinates and prices across weights and optical sizes |
 | `zero` | A slashed zero for codes, including tabular and stable forms |
-| `calt` | Center colons between digits and align binary operators in numeric expressions by default |
-| `case` | Align guillemets, hyphens and dashes with capital letters |
+| `calt` | Center colons between digits and align prefix signs and binary operators in numeric expressions by default |
+| `case` | Align guillemets, brackets, hyphens and dashes with capital letters |
 | `subs` or `sinf` | Lowered digits from 0 to 9, also available as ₀₁₂₃₄₅₆₇₈₉ |
 | `sups` | Superior digits from 0 to 9, also available as ⁰¹²³⁴⁵⁶⁷⁸⁹ |
 | `frac` | Typesets fractions like 1/20 and 17/32 while leaving dates like 1/2/2026 alone |
-| `ordn` | Ordinals such as 1a, 2o, 1.A and 2.O, preserving seat codes like 12A |
+| `ordn` | Ordinals such as 1a, 2.O, 1st, 2nd, 3rd and 11th, preserving seat codes like 12A |
 | `dlig` | Optional symbol shortcuts such as `arrow_down` and `arrow_right_roundel`. Ordinary text stays literal by default. |
 
 The family includes prime and double prime (37°44′26″N), hyphen, nonbreaking
@@ -51,8 +52,13 @@ hyphen, Greek mu (μ) and the micro sign (µ). It also covers ⅓, ⅔, ⅛, ⅜
 date such as 1/2 is indistinguishable from a fraction. Apply `frac` only to
 numbers meant as fractions, or type the fraction slash directly (17⁄32).
 
+Keyboard and interface symbols are drawn in the font (⌘ ⌥ ⇧ ⌃ ↵ ⏎ ⇥ ⌫ ⌦ ⎋ ✓ ✕ ★ ☆).
+The figure space (U+2007) matches a tabular digit and the punctuation space
+(U+2008) matches a period. Thin space (U+2009) and narrow no-break space
+(U+202F) are each about one sixth of an em.
+
 Use `ss02` on numeric fields. It also fixes the widths of spaces, common
-separators and currency signs, and takes precedence over `tnum`. Applications
+separators, primes and currency signs, and takes precedence over `tnum`. Applications
 with an OpenType alternate picker can access individual letter and digit
 variants through `aalt`.
 
@@ -74,6 +80,12 @@ body {
 
 Set `font-weight` to any value from 100 to 1000. Use
 `font-variation-settings: "opsz" 40` for a fixed display setting.
+Use `font-variation-settings: "GRAD" 75` to darken an active navigation
+label without shifting its neighbors. Negative values lighten the strokes.
+The effect tapers near Thin and Ultra to protect hairlines and counters.
+Grade defaults to zero in both variable styles and is fixed at zero in
+static files. The variable filenames retain `[opsz,wght]` for existing links.
+
 The playground can copy the full style or share it in a link. Text stays out
 of the link unless you enable “Include my text in the link”.
 
@@ -109,7 +121,9 @@ superscripts and optional shortcuts. [characters.py](sources/characters.py)
 draws the new marks and letterforms. [numbers_ot.py](sources/numbers_ot.py)
 handles fractions, subscripts and ordinals. [desktop.py](sources/desktop.py)
 aligns the variable defaults with the static styles. [optical.py](sources/optical.py)
-refines the e, tilde and g across the axes. [figures.py](sources/figures.py)
+refines openings, joins and accents. [symbols.py](sources/symbols.py)
+draws keyboard and interface signs. [grade.py](sources/grade.py)
+builds the width-preserving Grade axis. [figures.py](sources/figures.py)
 builds the stable numbers and slashed zero. [alignment.py](sources/alignment.py)
 positions punctuation for capitals and numbers. [spacing.py](sources/spacing.py)
 builds kerning and anchor adjustments. [inventory.py](sources/inventory.py)

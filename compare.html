@@ -8,28 +8,28 @@
 <style>
   @font-face {
     font-family: "Waka Sans";
-    src: url("fonts/webfonts/WakaSans%5Bopsz,wght%5D.woff2?v=1.0.5") format("woff2");
+    src: url("fonts/webfonts/WakaSans%5Bopsz,wght%5D.woff2?v=1.0.6") format("woff2");
     font-weight: 100 1000;
     font-style: normal;
     font-display: block;
   }
   @font-face {
     font-family: "Waka Sans";
-    src: url("fonts/webfonts/WakaSans-Italic%5Bopsz,wght%5D.woff2?v=1.0.5") format("woff2");
+    src: url("fonts/webfonts/WakaSans-Italic%5Bopsz,wght%5D.woff2?v=1.0.6") format("woff2");
     font-weight: 100 1000;
     font-style: italic;
     font-display: block;
   }
   @font-face {
     font-family: "DMSansOrig";
-    src: url("fonts/reference/DMSans.woff2?v=1.0.5") format("woff2");
+    src: url("fonts/reference/DMSans.woff2?v=1.0.6") format("woff2");
     font-weight: 100 1000;
     font-style: normal;
     font-display: block;
   }
   @font-face {
     font-family: "DMSansOrig";
-    src: url("fonts/reference/DMSans-Italic.woff2?v=1.0.5") format("woff2");
+    src: url("fonts/reference/DMSans-Italic.woff2?v=1.0.6") format("woff2");
     font-weight: 100 1000;
     font-style: italic;
     font-display: block;
@@ -67,8 +67,9 @@
   .s-white .sec-head .no { color: currentColor; opacity: 0.5; }
 
   /* ================= comparison primitives ================= */
-  /* every sample gets both axes from the global controls */
+  /* Only Waka Sans has a Grade axis. */
   .fw, .fd { font-variation-settings: "wght" var(--cw), "opsz" var(--co); font-optical-sizing: none; }
+  .fw { font-variation-settings: "wght" var(--cw), "opsz" var(--co), "GRAD" var(--cg, 0); }
   .fw { font-family: "Waka Sans", sans-serif; color: var(--ink); }
   .fd { font-family: "DMSansOrig", sans-serif; color: var(--dm); }
   body.it .fw, body.it .fd { font-style: italic; }
@@ -142,6 +143,11 @@
   .insp-meta .row .delta.big { color: var(--dm); }
   .insp-note { margin-top: 0.9rem; font-size: 0.85rem; opacity: 0.8; line-height: 1.6; }
 
+  .space-mark {
+    display: inline-block; white-space: pre; line-height: .7;
+    background: color-mix(in oklch, currentColor 11%, transparent);
+    box-shadow: inset 1px 0 currentColor, inset -1px 0 currentColor;
+  }
   .gsets h4 { font-size: 0.7rem; font-weight: 720; letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.6; margin: 1.8rem 0 0.7rem; }
   .gsets h4:first-child { margin-top: 0; }
   .ggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.4rem, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
@@ -242,7 +248,7 @@
 <header class="s-white head">
   <div class="wrap">
     <h1>Waka Sans <em>over</em> DM Sans.</h1>
-    <p>Waka Sans appears in <b>ink</b> and the original DM Sans in <b style="color:var(--dm)">red</b>. Adjust weight and optical size together, then select a character to measure the difference.</p>
+    <p>Waka Sans appears in <b>ink</b> and the original DM Sans in <b style="color:var(--dm)">red</b>. Adjust weight and optical size for both fonts. Change Waka’s grade to vary stroke thickness at a fixed width.</p>
   </div>
 </header>
 
@@ -258,6 +264,8 @@
     <input type="range" id="i-wght" min="100" max="1000" value="500" step="10"></div>
   <div class="ctl"><div class="ctl-head"><label class="micro" for="i-opsz">Optical size</label><output id="o-opsz" class="tnum">40</output></div>
     <input type="range" id="i-opsz" min="9" max="40" value="40" step="0.5"></div>
+  <div class="ctl"><div class="ctl-head"><label class="micro" for="i-grad">Waka grade</label><output id="o-grad" class="tnum">0</output></div>
+    <input type="range" id="i-grad" min="-100" max="100" value="0" step="1"></div>
   <button class="pill" id="t-italic" aria-pressed="false">italic</button>
   <button class="pill" id="t-mode" aria-pressed="false">stacked view</button>
   <div class="legend"><span class="lw">Waka Sans</span><span class="ld">DM Sans</span></div>
@@ -273,7 +281,7 @@
           <div class="row"><span>DM Sans advance</span><b id="m-dm">—</b></div>
           <div class="row"><span>Width difference</span><b class="delta" id="m-delta">—</b></div>
         </div>
-        <p class="insp-note">Each em contains 1,000 units. The widths reflect the selected weight, optical size and style. Combining marks appear on a lowercase o.</p>
+        <p class="insp-note">Each em contains 1,000 units. The widths reflect the selected weight, optical size and style. Combining marks appear on a lowercase o. Vertical lines show the width of spaces.</p>
       </div>
       <div class="gsets" id="gsets" role="group" aria-label="Character comparison"></div>
     </div>
@@ -330,7 +338,7 @@
       </tr>
     </table>
     <div class="footer">
-      <span><span class="mark">Waka Sans</span> v1.0.5</span>
+      <span><span class="mark">Waka Sans</span> v1.0.6</span>
       <span>DM Sans © The DM Sans Project Authors · <a href="OFL.txt">OFL 1.1</a></span>
       <span><a href="index.html">Specimen</a></span>
     </div>
@@ -338,8 +346,8 @@
 </section>
 
 <div class="measure" aria-hidden="true"><span class="fw" id="advance-w"></span><span class="fd" id="advance-d"></span></div>
-<script src="glyph-data.js?v=1.0.5"></script>
-<script src="glyphs.js?v=1.0.5"></script>
+<script src="glyph-data.js?v=1.0.6"></script>
+<script src="glyphs.js?v=1.0.6"></script>
 <script>
 (function () {
   "use strict";
@@ -347,11 +355,11 @@
   const on = (b) => b.getAttribute("aria-pressed") === "true";
 
   /* ---------- pair builder ---------- */
-  function pair(text, shared = true) {
+  function pair(text, shared = true, render = value => value) {
     const d = document.createElement("div");
     d.className = "pair";
-    const fd = document.createElement("span"); fd.className = "fd"; fd.textContent = text;
-    const fw = document.createElement("span"); fw.className = "fw"; fw.textContent = text;
+    const fd = document.createElement("span"); fd.className = "fd"; fd.append(render(text));
+    const fw = document.createElement("span"); fw.className = "fw"; fw.append(render(text));
     fd.hidden = !shared;
     d.appendChild(fd); d.appendChild(fw);
     return d;
@@ -359,6 +367,7 @@
 
   /* ---------- global controls ---------- */
   const iw = gid("i-wght"), io = gid("i-opsz"), ow = gid("o-wght"), oo = gid("o-opsz");
+  const ig = gid("i-grad"), og = gid("o-grad");
   const tItalic = gid("t-italic"), tMode = gid("t-mode");
   function paintRange(el) {
     const p = ((+el.value - +el.min) / (+el.max - +el.min)) * 100;
@@ -367,14 +376,16 @@
   function applyGlobal() {
     document.documentElement.style.setProperty("--cw", iw.value);
     document.documentElement.style.setProperty("--co", io.value);
+    document.documentElement.style.setProperty("--cg", ig.value);
+    og.textContent = (+ig.value > 0 ? "+" : "") + ig.value;
     ow.textContent = iw.value;
     oo.textContent = io.value;
     document.body.classList.toggle("it", on(tItalic));
     document.body.classList.toggle("stk", on(tMode));
-    paintRange(iw); paintRange(io);
+    paintRange(iw); paintRange(io); paintRange(ig);
     refresh();
   }
-  [iw, io].forEach((el) => el.addEventListener("input", applyGlobal));
+  [iw, io, ig].forEach((el) => el.addEventListener("input", applyGlobal));
   [tItalic, tMode].forEach((b) => b.addEventListener("click", () => {
     b.setAttribute("aria-pressed", String(!on(b)));
     tMode.textContent = on(tMode) ? "overlay view" : "stacked view";
@@ -389,8 +400,7 @@
 
   function select(ch) {
     current = ch;
-    const displayed = WakaGlyphs.display(ch);
-    for (const sample of samples) sample.textContent = displayed;
+    for (const sample of samples) sample.replaceChildren(WakaGlyphs.display(ch));
     samples[0].hidden = window.WAKA_ONLY.includes(ch);
     currentLabel.textContent = WakaGlyphs.label(ch);
     waka.textContent = dm.textContent = ch;
@@ -485,7 +495,7 @@
   /* ---------- boot ---------- */
   WakaGlyphs.grid(gid("gsets"), select, {
     rowClass: "ggrid",
-    render: ch => pair(WakaGlyphs.display(ch), !window.WAKA_ONLY.includes(ch)),
+    render: ch => pair(ch, !window.WAKA_ONLY.includes(ch), WakaGlyphs.display),
   });
   const observer = new ResizeObserver(() => {
     if (loaded.has(on(tItalic) ? "italic" : "normal")) countLines();

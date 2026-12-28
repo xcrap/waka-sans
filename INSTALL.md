@@ -12,6 +12,8 @@ Deactivate older copies before updating, then restart any open design apps.
 1. For applications with variable font support, install both TTF files in
    `fonts/variable/`. One is upright and the other is italic. Use the weight
    control from 100 to 1000 and the optical size control from 9 to 40.
+   Grade (−100 to +100) adjusts stroke thickness without changing text
+   width. The default grade is zero. Static fonts use this same grade.
    The default optical size is 14. For documents that relied on the earlier
    default with automatic sizing disabled, set the optical size to 9.
 2. If the application requires individual styles, choose either `fonts/ttf/`
@@ -46,23 +48,30 @@ For reference codes and names, turn on stylistic set 1 (Distinct I and l)
 in a compatible app or apply the following CSS.
 
 ```css
+.active-label { font-variation-settings: "GRAD" 75; }
 .reference { font-feature-settings: "ss01" 1, "zero" 1; }
 .timer, .price { font-feature-settings: "ss02" 1; }
 .uppercase-heading { font-feature-settings: "case" 1; }
 ```
 
+The active label uses a positive grade for emphasis without moving nearby
+labels. Use a negative grade to lighten text. Grade requires a variable file.
+
 The reference style also adds a slash to zero. Use set 2 (Stable numbers)
-on numeric fields to keep times and prices aligned when their weight
-changes. It covers digits, common currency signs, separators and spaces.
+on numeric fields to keep times, coordinates and prices aligned when their weight
+changes. It covers digits, primes, common currency signs, separators
+and spaces. Use figure space (U+2007) to leave one digit blank and narrow
+no-break space (U+202F) to keep units attached to a value.
 For a table set at one weight, `font-variant-numeric: tabular-nums` uses
 the more compact tabular figures.
 
-The `case` feature centers guillemets, hyphens and dashes on capital letters.
-Colons between digits and arithmetic signs between numbers align automatically
+The `case` feature centers guillemets, brackets, hyphens and dashes on capital letters.
+Time colons, prefix signs (+351, −5, ±2) and binary operators align automatically
 in apps with contextual positioning. To disable it, set
 `font-feature-settings: "calt" 0`. The `ordn` feature accepts 1a, 2o, 1.A
 and 2.O. Use the period with uppercase letters to distinguish ordinals
-from seat or product codes.
+from seat or product codes. Lowercase English suffixes also work for
+standalone numbers of up to 16 digits (1st, 2nd, 3rd, 11th and 21st).
 
 ## License and history
 

@@ -25,10 +25,11 @@ else:
 # Shared cells in a 1000-unit em, sized against both Ultra cuts. Keep the
 # separators compact. The two-letter rupee sign needs a wider cell.
 CELLS = (
-    ("0123456789", 700), (".,:", 270), (" \u00A0", 250),
+    ("0123456789\u2007", 700), (".,:\u2008", 270), (" \u00A0", 250),
     ("€$£¥¢¤₹₺₽", 820), ("₨", 1160),
     ("+-−=×÷±<>≠≤≥", 600), ("/", 464), ("()", 480),
     ("%", 1000), ("‰", 1400), ("°", 360), ("–", 660), ("—", 900),
+    ("′", 300), ("″", 520),
 )
 
 
@@ -45,14 +46,35 @@ def _grid(font):
     return model, [font.getGlyphSet(location=loc, normalized=True) for loc in locations]
 
 
-def _stable_cells(font, model, grid):
+def _number_spaces(font, fixed):
+    """Track tabular figures and full stops even without a feature enabled."""
+    hvar = font["HVAR"].table.AdvWidthMap.mapping
+    gvar = font["gvar"].variations
+    glyf = font["glyf"]
+    names = {}
+    for cp, ref in ((0x2007, "zero.tnum"), (0x2008, "period"),
+                    (0x2009, None), (0x202F, None)):
+        name = names[cp] = f"uni{cp:04X}"
+        glyf.glyphs[name] = TTGlyphPen(glyf).glyph()
+        # Thin space and narrow no-break space share a fixed sixth of an em.
+        width = font["hmtx"][ref][0] if ref else otRound(font["head"].unitsPerEm / 6)
+        font["hmtx"][name] = (width, 0)
+        hvar[name] = hvar[ref] if ref else fixed
+        # Empty glyphs have just the four phantom points. Static instancing
+        # reads their advances from gvar instead of HVAR.
+        gvar[name] = [
+            TupleVariation(tv.axes, [d or (0, 0) for d in tv.coordinates[-4:]])
+            for tv in gvar.get(ref, ()) if any(d and d != (0, 0) for d in tv.coordinates[-4:])
+        ]
+    for table in font["cmap"].tables:
+        if table.isUnicode():
+            table.cmap.update(names)
+    return list(names.values())
+
+
+def _stable_cells(font, model, grid, fixed):
     glyf = font["glyf"]
     hvar = font["HVAR"].table
-    # One shared, constant HVAR advance delta. No advance movement in gvar
-    # either, so static TTF and CFF instances match the variable fonts.
-    fixed = len(hvar.VarStore.VarData) << 16
-    hvar.VarStore.VarData.append(buildVarData([0], [[0]]))
-    hvar.VarStore.VarDataCount = len(hvar.VarStore.VarData)
     mapping = {}
     cmap = font.getBestCmap()
     for chars, width in CELLS:
@@ -175,9 +197,15 @@ def _zero_kerning(font):
 def prepare_figures(font):
     """Install after tnum so ss02 can take precedence and zero can style either."""
     model, grid = _grid(font)
-    stable = _stable_cells(font, model, grid)
+    # One zero HVAR delta serves all constant advances, including thin spaces.
+    store = font["HVAR"].table.VarStore
+    fixed = len(store.VarData) << 16
+    store.VarData.append(buildVarData([0], [[0]]))
+    store.VarDataCount = len(store.VarData)
+    spaces = _number_spaces(font, fixed)
+    stable = _stable_cells(font, model, grid, fixed)
     slashed = _slashed_zeros(font, model, grid)
-    new = list(dict.fromkeys([*stable.values(), *slashed.values()]))
+    new = list(dict.fromkeys([*spaces, *stable.values(), *slashed.values()]))
     order = font.getGlyphOrder() + new
     font.setGlyphOrder(order)
     font["glyf"].glyphOrder = order

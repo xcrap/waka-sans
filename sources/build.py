@@ -47,6 +47,8 @@ if __package__:
     from .features import prepare_features, refresh_alternates
     from .figures import prepare_figures
     from .optical import prepare_optical
+    from .grade import add_grade
+    from .symbols import add_symbols
     from .numbers_ot import prepare_numbers, space_fractions
     from .inventory import write_inventory
     from .spacing import finish_positioning, tabular_deltas
@@ -57,6 +59,8 @@ else:
     from features import prepare_features, refresh_alternates
     from figures import prepare_figures
     from optical import prepare_optical
+    from grade import add_grade
+    from symbols import add_symbols
     from numbers_ot import prepare_numbers, space_fractions
     from inventory import write_inventory
     from spacing import finish_positioning, tabular_deltas
@@ -67,8 +71,8 @@ RELEASE_DATE = datetime(2026, 12, 28, tzinfo=timezone.utc)
 FAMILY = "Waka Sans"
 FILE_PREFIX = "WakaSans"
 PS_PREFIX = "WakaSans"
-VERSION = "1.005"
-RELEASE = "1.0.5"
+VERSION = "1.006"
+RELEASE = "1.0.6"
 COPYRIGHT = (
     "Copyright 2014 The DM Sans Project Authors "
     "(https://github.com/googlefonts/dm-fonts). "
@@ -101,9 +105,9 @@ REMOVE_FEATURES = ["ss01", "ss02", "ss04", "ss05", "ss06", "ss08"]
 
 DESCRIPTION = (
     "Waka Sans is a compact, low-contrast geometric sans serif with tightened "
-    "default spacing, a variable weight axis from Thin (100) to Ultra (1000) "
-    "and an optical size axis (9-40). Waka Sans is a modified derivative of DM "
-    "Sans, Copyright 2014 The DM Sans Project Authors "
+    "default spacing, a variable weight axis from Thin (100) to Ultra (1000), "
+    "optical size (9-40) and grade (-100 to 100). Waka Sans is a modified "
+    "derivative of DM Sans, Copyright 2014 The DM Sans Project Authors "
     "(https://github.com/googlefonts/dm-fonts), used and redistributed under "
     "the SIL Open Font License, Version 1.1. Waka Sans is not affiliated with or "
     "endorsed by the original authors."
@@ -879,6 +883,7 @@ def build_fonts(root):
         space_fractions(vf)
         add_characters(vf)
         prepare_optical(vf)
+        add_symbols(vf)
         finish_positioning(vf)
         extend_marks(vf)
         prepare_desktop(vf, STATIC_OPSZ)
@@ -887,6 +892,8 @@ def build_fonts(root):
         prepare_figures(vf)
         align_punctuation(vf)
         refresh_alternates(vf)
+        add_grade(vf)
+        vf["OS/2"].recalcUnicodeRanges(vf)
         vf["OS/2"].recalcAvgCharWidth(vf)
         vf_path = root / FONTS["Variable"][i]
         save_font(vf, vf_path)
@@ -902,7 +909,7 @@ def build_fonts(root):
         for weight, style in WEIGHTS.items():
             static = instancer.instantiateVariableFont(
                 TTFont(vf_path),
-                {"wght": weight, "opsz": STATIC_OPSZ},
+                {"wght": weight, "opsz": STATIC_OPSZ, "GRAD": 0},
                 updateFontNames=False,
             )
             name_static(static, weight, style, italic)

@@ -1,5 +1,6 @@
 """Build the small figures, fractions and ordinal rules in both variable fonts."""
 
+from math import radians, tan
 from unicodedata import category
 
 from fontTools import subset  # Register GSUB lookup and feature remapping methods.
@@ -7,16 +8,51 @@ from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.misc.roundTools import otRound
 from fontTools.otlLib.builder import buildPairPosGlyphsSubtable, buildValue
 from fontTools.otlLib.maxContextCalc import maxCtxFont
-from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.pens.ttGlyphPen import TTGlyphPen, TTGlyphPointPen
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables.TupleVariation import TupleVariation
 
 if __package__:
     from .characters import _add_drawings
-    from .spacing import Adjustments, InkProfile, masters, pair_adjustments
+    from .spacing import Adjustments, InkProfile, bounds, design_space, masters, pair_adjustments
 else:
     from characters import _add_drawings
-    from spacing import Adjustments, InkProfile, masters, pair_adjustments
+    from spacing import Adjustments, InkProfile, bounds, design_space, masters, pair_adjustments
+
+
+SUPERIOR_LETTERS = "stndrh"
+
+
+def _superior_letters(font):
+    """Draw six unencoded letters aligned with the existing superior figures."""
+    model = design_space(font)
+    slope = tan(radians(-font["post"].italicAngle))
+    # Compensate for small strokes as in the raised figures. Widen slightly
+    # relative to the vertical scale to keep the counters and joins open.
+    weights = {-1.0: -.78, -.21875: .18, 0.0: .45, 1.0: 1.0}
+    drawings = []
+    for loc in model.origLocations:
+        actual = font.getGlyphSet(location=loc, normalized=True)
+        heavier = dict(loc, wght=weights[loc.get("wght", 0)])
+        gs = font.getGlyphSet(location=heavier, normalized=True)
+        baseline = bounds(actual, "uni00B2")[1]
+        top = bounds(actual, "H")[3]
+        sx, sy = .56, (top - baseline) / bounds(gs, "h")[3]
+        # Scale perpendicular to the italic stem, retaining the original
+        # slope and its 45-unit baseline overhang in the slanted source.
+        dx = 10 + slope * baseline - (45 * (1 - sx) if slope else 0)
+        master = {}
+        for letter in SUPERIOR_LETTERS:
+            pen = TTGlyphPointPen(gs)
+            gs[letter].drawPoints(pen)
+            glyph = pen.glyph()
+            for i, (x, y) in enumerate(glyph.coordinates):
+                glyph.coordinates[i] = (otRound(dx + x * sx + slope * y * (sy - sx)),
+                                        otRound(baseline + y * sy))
+            advance = otRound(gs[letter].width * sx) + 20
+            master[letter + ".ordn"] = (glyph, advance, 0)
+        drawings.append(master)
+    _add_drawings(font, model, drawings)
 
 
 def _small_digits(font):
@@ -75,15 +111,23 @@ def _rules(font, digits):
     # Guard the separator, then propagate outwards from it. This avoids
     # enumerating operand lengths, and precomposed halves and quarters only
     # replace the entire fraction. U+2044 unambiguously requests a fraction.
-    letters = sorted({name for cp, name in font.getBestCmap().items()
-                      if category(chr(cp))[0] in "LM"})
-    guards, ordinals = [], []
+    cmap = font.getBestCmap()
+    letters = sorted({name for cp, name in cmap.items() if category(chr(cp))[0] in "LM"})
+    other_numbers = sorted({name for cp, name in cmap.items()
+                            if category(chr(cp))[0] == "N" and name not in digits})
+    guards = []
     # Check nearby token boundaries without limiting valid numeral lengths.
     # Ten places cover a complete date, long identifiers and grouped ratios.
     for n in range(1, 11):
         run = " ".join(["@digit"] * n)
         guards.append(f"ignore sub @edge {run} slash', slash' {run} @edge;")
-        ordinals.append(f"ignore sub @edge {run} @suffix', @edge {run} period @suffix';")
+    # Restrict ordinal substitutions to whole tokens. For runs beyond the
+    # lookbehind limit, leave the suffix alone even in long identifiers.
+    ordinals = []
+    for n in range(1, 18):
+        run = " ".join(["@digit"] * n)
+        prefix = "@ordEdge " if n <= 16 else ""
+        ordinals.append(f"ignore sub {prefix}{run} @initial', {prefix}{run} period @suffix';")
     return f"""
         @digit = [{' '.join(digits)}];
         @num = [{' '.join(d + '.numr' for d in digits)}];
@@ -118,12 +162,26 @@ def _rules(font, digits):
 
         @suffix = [A a O o];
         @ordinal = [ordfeminine ordfeminine ordmasculine ordmasculine];
+        @ordEdge = [@edge @num @den i.loclTRK {' '.join(other_numbers)}];
+        @initial = [@suffix s n r t];
+        lookup Superior {{
+            sub [{' '.join(SUPERIOR_LETTERS)}] by [{' '.join(c + '.ordn' for c in SUPERIOR_LETTERS)}];
+        }} Superior;
         feature ordn {{
-            ignore sub @suffix' [@letters @digit underscore];
+            ignore sub @suffix' [@ordEdge @digit];
+            ignore sub [s n r t]' [t d h] [@ordEdge @digit];
             {' '.join(ordinals)}
             # Bare uppercase suffixes are common in seats and product codes.
             sub @digit [a o]' by [ordfeminine ordmasculine];
             sub @digit period @suffix' by @ordinal;
+            # The final two digits determine the English suffix. Do not
+            # silently turn an incorrect ending (11st, 21th) into an ordinal.
+            ignore sub one [one two three] [s n r]';
+            sub one [one two three] t' lookup Superior h' lookup Superior;
+            sub one s' lookup Superior t' lookup Superior;
+            sub two n' lookup Superior d' lookup Superior;
+            sub three r' lookup Superior d' lookup Superior;
+            sub [zero four five six seven eight nine] t' lookup Superior h' lookup Superior;
         }} ordn;
 
         lookup Lowered {{ sub @digit by [{' '.join(f'uni208{i}' for i in range(10))}]; }} Lowered;
@@ -139,6 +197,7 @@ def prepare_numbers(font):
         if table.isUnicode():
             table.cmap[0x03A9] = table.cmap[0x2126]
     digits = _small_digits(font)
+    _superior_letters(font)
     extra = TTFont()
     extra.setGlyphOrder(font.getGlyphOrder())
     addOpenTypeFeaturesFromString(extra, _rules(font, digits), tables=["GSUB"])

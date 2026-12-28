@@ -14,7 +14,7 @@ else:
 
 
 def _context(lookup_index, before, mark, after):
-    """Apply one single-positioning lookup to the marked glyph only."""
+    """Apply one positioning lookup, or stop on an excluded context."""
     chain = ot.ChainContextPos()
     chain.Format = 3
     chain.BacktrackCoverage = before  # Nearest glyph first.
@@ -23,11 +23,13 @@ def _context(lookup_index, before, mark, after):
     chain.InputGlyphCount = 1
     chain.LookAheadCoverage = after
     chain.LookAheadGlyphCount = len(after)
-    record = ot.PosLookupRecord()
-    record.SequenceIndex = 0
-    record.LookupListIndex = lookup_index
-    chain.PosLookupRecord = [record]
-    chain.PosCount = 1
+    chain.PosLookupRecord = []
+    if lookup_index is not None:
+        record = ot.PosLookupRecord()
+        record.SequenceIndex = 0
+        record.LookupListIndex = lookup_index
+        chain.PosLookupRecord.append(record)
+    chain.PosCount = len(chain.PosLookupRecord)
     return chain
 
 
@@ -70,7 +72,7 @@ def align_punctuation(font):
     index = len(lookups.Lookup)
     lookups.Lookup.append(position(":" + operators, "zero"))
     digits = coverage("0123456789")
-    space = coverage(" \u00a0")
+    space = coverage(" \u00a0\u2007\u2008\u2009\u202f")
     signs = coverage(operators)
     # A clock or ratio requires adjacent digits. A binary expression can
     # have a space on either or both sides of the operator.
@@ -78,7 +80,31 @@ def align_punctuation(font):
     for left in ([digits], [space, digits]):
         for right in ([digits], [space, digits]):
             rules.append(_context(index, left, signs, right))
+
+    # Prefix signs require an adjacent digit. Match binary expressions
+    # first in this same lookup so a sign is never raised twice. Leave
+    # identifiers and language names such as A+1 and C++17 alone.
+    prefix = coverage("+−±")
+    blocked = {name for code, name in cmap.items() if chr(code).isalpha()}
+    blocked.update(name for name in ids if name.endswith(".ss01"))
+    blocked.update(variants("+−±"))
+    rules.append(_context(None, [buildCoverage(blocked, ids)], prefix, [digits]))
+    rules.append(_context(index, [], prefix, [digits]))
+
+    if font["post"].italicAngle:
+        # Centering the italic zero in its tabular cell brings its left
+        # edge into the preceding dash at display sizes. Borrow space from
+        # the dash's left bearing without changing either advance. The
+        # wider stable cells have their own spacing and need no correction.
+        shift, device = changes.encode([-30 if loc.get("opsz") == 1 else 0
+                                        for loc in changes.model.origLocations])
+        value = buildValue({"XPlacement": shift, "XPlaDevice": device})
+        dashes = [cmap[ord(ch)] for ch in "-–—"]
+        zeros = buildCoverage(["zero.tnum", "zero.tnum.zero"], ids)
+        rules.append(_context(len(lookups.Lookup), [], buildCoverage(dashes, ids), [zeros]))
+        lookups.Lookup.append(buildLookup(buildSinglePos(dict.fromkeys(dashes, value), ids)))
+
     register_feature(font, "GPOS", "calt", buildLookup(rules))
-    register_feature(font, "GPOS", "case", position("«»‹›–—-", "H"))
+    register_feature(font, "GPOS", "case", position("«»‹›–—-()[]{}", "H"))
     changes.finish()
     font["OS/2"].usMaxContext = maxCtxFont(font)
