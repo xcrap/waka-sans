@@ -1,0 +1,79 @@
+name: Verify and publish Waka Sans
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - name: Match package to release
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          test "$(node -p "require('./package.json').name")" = waka-sans
+          version=$(node -p "require('./package.json').version")
+          if [[ "$GITHUB_EVENT_NAME" == release ]]; then
+            test "$RELEASE_TAG" = "v$version"
+          fi
+      - name: Verify the checked-in release and Fontsource archive
+        run: |
+          python -m pip install -r requirements.txt
+          python sources/build.py --check
+          python -m unittest discover -s sources -p 'test_*.py'
+      - name: Pack and verify the npm webfonts
+        run: |
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP"
+          python sources/distribution.py "$RUNNER_TEMP"/waka-sans-*.tgz
+      - name: Install and exercise the package in Chromium and WebKit
+        run: |
+          npm install --prefix "$RUNNER_TEMP/tools" --ignore-scripts --no-audit --no-fund playwright@1.61.1
+          "$RUNNER_TEMP/tools/node_modules/.bin/playwright" install --with-deps chromium webkit
+          NODE_PATH="$RUNNER_TEMP/tools/node_modules" node sources/test_npm.cjs "$RUNNER_TEMP"/waka-sans-*.tgz
+      - name: Save the tested tarball
+        if: github.event_name == 'release'
+        uses: actions/upload-artifact@v7
+        with:
+          name: waka-sans
+          path: ${{ runner.temp }}/waka-sans-*.tgz
+          if-no-files-found: error
+          overwrite: true
+
+  publish:
+    needs: verify
+    if: >-
+      github.repository == 'xcrap/waka-sans' &&
+      github.event_name == 'release' &&
+      !github.event.release.prerelease &&
+      vars.NPM_TRUSTED_PUBLISHING == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: waka-sans
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - name: Publish the tested tarball via npm trusted publishing
+        run: npm publish ./waka-sans-*.tgz --ignore-scripts --access public --provenance

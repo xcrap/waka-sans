@@ -1,16 +1,16 @@
-# Waka Sans 1.0.8
+# Waka Sans 1.0.9
 
 Waka Sans is a compact geometric sans serif with true italics, weights from
 100 to 1000, optical sizes from 9 to 40, a grade axis from −100 to +100
-and 476 mapped characters. Version 1.0.8 adds Latin letters including
-Ŧ, Ǥ, Ʒ and their lowercase forms, the Hawaiian ʻokina, a dotted circle
-for displaying isolated marks, and line and paragraph separators.
+and 476 mapped characters. Version 1.0.9 packages the complete webfonts
+for npm and improves CSS bundler compatibility. The letterforms, spacing
+and OpenType features are unchanged from 1.0.8.
 
 [Try Waka Sans](https://xcrap.github.io/waka-sans/) ·
 [Compare with DM Sans](https://xcrap.github.io/waka-sans/compare.html) ·
-[Installation guide](INSTALL.md) · [Change history](FONTLOG.txt)
+[Installation guide](https://github.com/xcrap/waka-sans/blob/v1.0.9/INSTALL.md) · [Change history](https://github.com/xcrap/waka-sans/blob/v1.0.9/FONTLOG.txt)
 
-![Waka Sans upright and italic with Portuguese and English samples](docs/waka-sans.png)
+![Waka Sans upright and italic with Portuguese and English samples](https://raw.githubusercontent.com/xcrap/waka-sans/main/docs/waka-sans.png)
 
 ## Downloads
 
@@ -19,14 +19,14 @@ several sets can make applications select a different copy than intended.
 
 | Kit | Contents |
 | --- | --- |
-| [Variable](WakaSans-1.0.8-Variable.zip) | Two TTFs with continuous weight, optical size and grade controls |
-| [Static TTF](WakaSans-1.0.8-TTF.zip) | Ten upright and ten italic styles at optical size 14 |
-| [Static OTF](WakaSans-1.0.8-OTF.zip) | The same 20 styles with CFF outlines |
-| [Web](WakaSans-1.0.8-Web.zip) | Two variable WOFF2 files and a stylesheet |
-| [Complete family](WakaSans-1.0.8.zip) | All four formats and the stylesheet |
+| [Variable](https://github.com/xcrap/waka-sans/releases/download/v1.0.9/WakaSans-1.0.9-Variable.zip) | Two TTFs with continuous weight, optical size and grade controls |
+| [Static TTF](https://github.com/xcrap/waka-sans/releases/download/v1.0.9/WakaSans-1.0.9-TTF.zip) | Ten upright and ten italic styles at optical size 14 |
+| [Static OTF](https://github.com/xcrap/waka-sans/releases/download/v1.0.9/WakaSans-1.0.9-OTF.zip) | The same 20 styles with CFF outlines |
+| [Web](https://github.com/xcrap/waka-sans/releases/download/v1.0.9/WakaSans-1.0.9-Web.zip) | Two variable WOFF2 files and a stylesheet |
+| [Complete family](https://github.com/xcrap/waka-sans/releases/download/v1.0.9/WakaSans-1.0.9.zip) | All four formats and the stylesheet |
 
 Each kit includes the license, font log and installation guide.
-[SHA256SUMS](SHA256SUMS) lists the checksums for all five downloads.
+[SHA256SUMS](https://github.com/xcrap/waka-sans/releases/download/v1.0.9/SHA256SUMS) lists the checksums for all five downloads.
 
 ## Design
 
@@ -73,6 +73,26 @@ with an OpenType alternate picker can access individual letter and digit
 variants through `aalt`.
 
 ## Web use
+
+For an application with a CSS bundler, install the official `waka-sans`
+package directly from the tagged release.
+
+```sh
+npm install https://github.com/xcrap/waka-sans/releases/download/v1.0.9/waka-sans-1.0.9.tgz
+```
+
+Import the stylesheet once in the application entry point.
+
+```js
+import "waka-sans/WakaSans.css";
+```
+
+The package and Web kit contain identical, complete WOFF2 files. Each
+style has all 476 characters in one font, so the browser can kern pairs
+such as **Tě** and **Wī**. Optional features include `ss01` for clearer
+IDs, `ss02` for stable timers, and `zero` for slashed zeros.
+
+### Self-hosting
 
 Keep [WakaSans.css](WakaSans.css) and `fonts/webfonts/` together. Link the
 stylesheet from your page and apply the family with CSS.
@@ -150,10 +170,46 @@ supported scripts. The original source fonts are
 in [sources/original/](sources/original/). Only the comparison page needs
 the two reference webfonts in `fonts/reference/`.
 
+The [Fontsource archive check](sources/fontsource_archive.py) verifies the
+complete ZIP, its 22 expected TTF names and the standalone OFL notice.
+It preserves the change history separately. This checks our inputs locally.
+Fontsource manages [release tracking](https://github.com/fontsource/font-files/issues/628)
+and [feature retention](https://github.com/fontsource/fontsource/issues/39#issuecomment-8223819760)
+in its own repositories.
+
+## Verify the npm package
+
+After building the fonts, pack the project and exercise a clean install in
+Chromium and WebKit. Run the following in the repository root with Node 26.
+
+```sh
+tools=$(mktemp -d)
+npm pack --ignore-scripts --pack-destination "$tools"
+package="$tools/waka-sans-$(node -p "require('./package.json').version").tgz"
+.venv/bin/python sources/distribution.py "$package"
+npm install --prefix "$tools" --ignore-scripts playwright@1.61.1
+"$tools/node_modules/.bin/playwright" install chromium webkit
+NODE_PATH="$tools/node_modules" node sources/test_npm.cjs "$package"
+```
+
+To try the archive in an application, run `npm install "$package"` in
+that application in the same shell. The verifier checks the shipped CSS,
+licenses, history, font bytes, layout features and actual text shaping.
+
+The [npm workflow](.github/workflows/npm.yml) verifies pull requests, pushes
+to main and published releases. Only a stable GitHub release tagged with
+`v` and the package version can publish the tested tarball. For the first
+release, an authenticated npm owner must claim the package and approve
+publication. For subsequent releases, configure [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/)
+for `xcrap/waka-sans`, workflow `npm.yml`, with direct publish enabled and
+no environment. Set the GitHub repository variable `NPM_TRUSTED_PUBLISHING`
+to `true` when ready. Complete the first trusted publish within two days
+of configuring trust.
+
 ## Google Fonts checks
 
 After building, run the Google Fonts profile on the two variable TTFs
-together so the family checks can compare them. Version 1.0.8 was tested
+together so the family checks can compare them. Version 1.0.9 was tested
 with [Fontspector](https://github.com/fonttools/fontspector) 1.9.3.
 
 ```sh

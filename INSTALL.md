@@ -50,6 +50,27 @@ body {
 Use `font-weight` for any value from 100 to 1000 and `font-style: italic`
 for the matching italic. The WOFF2 files are intended for web use.
 
+### Using the npm package
+
+Install the package from the tagged release in your application directory.
+
+```sh
+npm install https://github.com/xcrap/waka-sans/releases/download/v1.0.9/waka-sans-1.0.9.tgz
+```
+
+Import the stylesheet once in your application entry point.
+
+```js
+import "waka-sans/WakaSans.css";
+```
+
+Use the same CSS family name and settings as above. The package includes
+one complete WOFF2 per style. This keeps optional features available and
+lets the browser kern pairs such as Tě even across different Latin ranges.
+Remove other Waka Sans font imports when switching to this package.
+
+### OpenType and variation settings
+
 For reference codes and names, turn on stylistic set 1 (Distinct I and l)
 in a compatible app or apply the following CSS.
 

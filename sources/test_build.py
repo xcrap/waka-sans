@@ -21,6 +21,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class ReleaseTest(unittest.TestCase):
+    def test_stale_package_version(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "package.json").write_text('{"version":"0.0.0"}', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "package.json"):
+                build.check_release(root)
+
     def test_font_release_metadata(self):
         modified = timestampSinceEpoch(build.RELEASE_DATE.timestamp())
         for path in build.FAMILY_FILES:

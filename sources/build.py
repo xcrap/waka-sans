@@ -24,6 +24,7 @@ import copy
 from datetime import datetime, timezone
 from hashlib import sha256
 from io import BytesIO
+import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -46,6 +47,7 @@ if __package__:
     from .alignment import align_punctuation
     from .features import prepare_features, refresh_alternates
     from .figures import prepare_figures
+    from .fontsource_archive import check_fontsource_archive
     from .optical import prepare_optical
     from .gf_coverage import add_coverage
     from .gf_names import prepare_names
@@ -62,6 +64,7 @@ else:
     from alignment import align_punctuation
     from features import prepare_features, refresh_alternates
     from figures import prepare_figures
+    from fontsource_archive import check_fontsource_archive
     from optical import prepare_optical
     from gf_coverage import add_coverage
     from gf_names import prepare_names
@@ -74,13 +77,13 @@ else:
     from spacing import finish_positioning, tabular_deltas, tabular_metrics
 
 ROOT = Path(__file__).resolve().parents[1]
-RELEASE_DATE = datetime(2026, 12, 28, tzinfo=timezone.utc)
+RELEASE_DATE = datetime(2026, 12, 30, tzinfo=timezone.utc)
 
 FAMILY = "Waka Sans"
 FILE_PREFIX = "WakaSans"
 PS_PREFIX = "WakaSans"
-VERSION = "1.008"
-RELEASE = "1.0.8"
+VERSION = "1.009"
+RELEASE = "1.0.9"
 COPYRIGHT = (
     "Copyright 2014 The DM Sans Project Authors "
     "(https://github.com/googlefonts/dm-fonts). "
@@ -182,6 +185,9 @@ def create_archives(root):
 
 def check_release(root):
     """Check CRCs, exact member names, byte equality and published checksums."""
+    manifest = json.loads((root / "package.json").read_text(encoding="utf-8"))
+    if manifest["version"] != RELEASE:
+        raise ValueError(f"package.json must match Waka Sans {RELEASE}")
     for name, members in ARCHIVES.items():
         with zipfile.ZipFile(root / name) as archive:
             expected = [f"{Path(name).stem}/{path}" for path in members]
@@ -192,6 +198,7 @@ def check_release(root):
                     raise ValueError(f"{name}: stale {path}")
     if (root / "SHA256SUMS").read_bytes() != checksums(root):
         raise ValueError("SHA256SUMS does not match the release archives")
+    check_fontsource_archive(root, RELEASE)
 
 
 def save_font(font, path):
@@ -932,7 +939,7 @@ def publish(stage, root):
 
 def build(root=ROOT):
     # Check every required input before touching any existing release.
-    inputs = SOURCES + DOCS + (CSS,)
+    inputs = SOURCES + DOCS + (CSS, "package.json", "README.md")
     for path in inputs:
         if not (root / path).is_file():
             raise FileNotFoundError(f"Missing build input: {path}")

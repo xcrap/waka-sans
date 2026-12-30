@@ -1,0 +1,31 @@
+{
+  "name": "waka-sans",
+  "version": "1.0.9",
+  "description": "Waka Sans variable webfonts with full OpenType features, true italics, weight, optical size and grade.",
+  "license": "OFL-1.1",
+  "homepage": "https://xcrap.github.io/waka-sans/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xcrap/waka-sans.git"
+  },
+  "keywords": ["font", "variable-font", "woff2", "opentype", "waka-sans"],
+  "main": "./WakaSans.css",
+  "style": "./WakaSans.css",
+  "exports": {
+    ".": "./WakaSans.css",
+    "./WakaSans.css": "./WakaSans.css",
+    "./fonts/webfonts/*": "./fonts/webfonts/*",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": ["*.css"],
+  "files": [
+    "WakaSans.css",
+    "fonts/webfonts/*.woff2",
+    "OFL.txt",
+    "FONTLOG.txt",
+    "INSTALL.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}
