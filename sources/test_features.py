@@ -9,9 +9,13 @@ from fontTools.ttLib import TTFont
 if __package__:
     from .build import FAMILY_FILES
     from .inventory import inventory, write_inventory
+    from .test_numbers_ot import load_font
+    from .test_shaping import shape
 else:
     from build import FAMILY_FILES
     from inventory import inventory, write_inventory
+    from test_numbers_ot import load_font
+    from test_shaping import shape
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,8 +53,27 @@ class FeatureTest(unittest.TestCase):
                 sups = lookups[features["sups"].LookupListIndex[0]].SubTable[0].mapping
                 for digit, raised in zip("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹"):
                     self.assertEqual(sups[cmap[ord(digit)]], cmap[ord(raised)])
-                icons = lookups[features["dlig"].LookupListIndex[0]].SubTable[0].ligatures
-                self.assertTrue(any(l.LigGlyph == "arrowdown" for l in icons["a"]))
+
+    def test_shortcut_boundaries(self):
+        for path in FAMILY_FILES:
+            with self.subTest(path=path), TTFont(ROOT / path) as tt:
+                font = load_font(ROOT / path)
+
+                def ids(text, **features):
+                    return [g.codepoint for g in shape(font, text, ss01=True, **features).glyph_infos]
+
+                for token, name in (("arrow_down", "arrowdown"), ("arrow_up_down", "arrowupdn"),
+                                    ("arrow_left_right_roundel", "arrowboth.ss08"),
+                                    ("quote_open_roundel", "quotedblleft.ss08")):
+                    icon = [tt.getGlyphID(name)]
+                    self.assertNotEqual(ids(token), icon)
+                    self.assertEqual(ids(token, dlig=True), icon)
+                    self.assertEqual(ids(f"({token}),", dlig=True), ids("(") + icon + ids("),"))
+                    self.assertEqual(ids(f"‘{token}’", dlig=True), ids("‘") + icon + ids("’"))
+                for text in ("narrow_down", "arrow_downstream", "foo_arrow_down_bar",
+                             "2arrow_left", "arrow_up3", "arrow_down_roundel_test",
+                             "Éarrow_up", "arrow_upǥ", "quote_open_roundelX"):
+                    self.assertEqual(ids(text, dlig=True), ids(text), text)
 
     def test_alternate_picker(self):
         for path in FAMILY_FILES:

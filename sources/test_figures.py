@@ -109,6 +109,7 @@ class FiguresTest(unittest.TestCase):
                 with self.subTest(style=style, weight=weight, size=size):
                     for text, expected in (("12:34:56", 4740), ("08:00:00", 4740),
                                            ("€1.200,50", 5560), ("$1,200.50", 5560),
+                                           ("≈5", 1300), ("≥5", 1300), ("+€12,50", 4490),
                                            ("1.200,50\u00A0€", 5810), ("37°44′26″", 5380),
                                            ("12′30″", 3620), ("1\u202F200,50\u2009€", 5624),
                                            ("\u20071\u2008200,50", 5440)):
@@ -125,7 +126,7 @@ class FiguresTest(unittest.TestCase):
                         self.assertGreater(min(first.area, second.area), 0)
                         self.assertEqual(pathops.op(first, second, pathops.PathOp.INTERSECTION).area, 0)
                     for text in ("08:30", "($1.200,50)(€1.300,99)", "±5% 10/20",
-                                 "37°44′26″", "12′30″", "0′0″0"):
+                                 "37°44′26″", "12′30″", "0′0″0", "≈5 0≈0 +€12,50"):
                         paths = list(outlines(font, shape(font, text, ss02=True, zero=True)))
                         for a, b in zip(paths, paths[1:]):
                             self.assertEqual(pathops.op(a, b, pathops.PathOp.INTERSECTION).area, 0)

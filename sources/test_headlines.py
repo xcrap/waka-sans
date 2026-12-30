@@ -40,6 +40,57 @@ class HeadlineTest(unittest.TestCase):
                     font.set_variations({"wght": weight, "opsz": 40, "GRAD": grade})
                     self.check_ink(font, text, tracking)
 
+    def test_brand_and_navigation(self):
+        labels = "Reservas Serviços Corvo Surf Activity Story Tokyo"
+        for style in STYLES:
+            font = hb.Font(hb.Face((VARIABLE / style).read_bytes()))
+            for weight, grade in product((*range(100, 1001, 100), 520), (-100, 0, 100)):
+                with self.subTest(style=style, weight=weight, grade=grade):
+                    font.set_variations(dict(wght=weight, opsz=40, GRAD=grade))
+                    self.check_ink(font, "Waka Sans", -40)
+                    self.check_ink(font, labels, -30)
+
+    def test_portuguese_italic_spacing(self):
+        font = hb.Font(hb.Face((VARIABLE / STYLES[1]).read_bytes()))
+        for weight, size in product((100, 300, 400, 700, 1000), (9, 14, 24)):
+            font.set_variations(dict(wght=weight, opsz=size))
+            for word in ("Família", "Brasília", "Bíblia", "proíbe"):
+                with self.subTest(weight=weight, size=size, word=word):
+                    i = word.index("í")
+                    raw = shape(font, word, kern=False).glyph_positions[i].x_advance
+                    for text in (word, normalize("NFD", word)):
+                        advance = shape(font, text).glyph_positions[i].x_advance
+                        self.assertAlmostEqual(advance, raw, delta=1)
+
+    def test_light_grade_clearance(self):
+        text = "Física sao_jorge [PT]já Família Bíblia íĺ"
+        for style in STYLES:
+            font = hb.Font(hb.Face((VARIABLE / style).read_bytes()))
+            weights = (260, 275, 300, 305, 325, 350, 375, 400, 450, 470, 500)
+            for weight, size in product(weights, (24, 32, 38, 39.5, 40)):
+                with self.subTest(style=style, weight=weight, size=size):
+                    widths = set()
+                    for grade in (-100, 0, 100):
+                        font.set_variations(dict(wght=weight, opsz=size, GRAD=grade))
+                        self.check_ink(font, text, 0)
+                        widths.add(tuple(p.x_advance for p in shape(font, text).glyph_positions))
+                    self.assertEqual(len(widths), 1)
+
+    def test_catalan_dot(self):
+        font = hb.Font(hb.Face((VARIABLE / STYLES[1]).read_bytes()))
+        for weight, size, ss01 in product((100, 300, 400, 700, 1000), (9, 14, 24, 40), (False, True)):
+            with self.subTest(weight=weight, size=size, ss01=ss01):
+                font.set_variations(dict(wght=weight, opsz=size, GRAD=100))
+                buf = hb.Buffer()
+                buf.add_str("l·l")
+                buf.guess_segment_properties()
+                buf.language = "ca"
+                hb.shape(font, buf, {"ss01": ss01})
+                first, second = outlines(font, buf)
+                stem, dot = first.contours
+                for neighbor in (stem, second):
+                    self.assertEqual(pathops.op(neighbor, dot, pathops.PathOp.INTERSECTION).area, 0)
+
     def test_lowercase_w(self):
         for style in STYLES:
             font = hb.Font(hb.Face((VARIABLE / style).read_bytes()))

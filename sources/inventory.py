@@ -16,7 +16,7 @@ def _group(ch):
     kind = category(ch)
     if ch.isascii() and ch.isalpha():
         return "Uppercase" if ch.isupper() else "Lowercase"
-    if kind.startswith("N") or ch == "⁄":
+    if kind.startswith("N") or ch in "⁄⁺⁻⁼⁽⁾₊₋₌₍₎":
         return "Figures & fractions"
     if ch in "ﬁﬂℓ℮":
         return "Ligatures & extras"
@@ -24,7 +24,7 @@ def _group(ch):
         return "Keyboard & interface"
     if "ARROW" in name(ch, "").split():
         return "Arrows"
-    if kind in {"Sm", "Sc"} or ch in "ƒ%‰µμπΩΩ∆":
+    if kind in {"Sm", "Sc"} or ch in "ƒ%‰µμπΩΩ∆Δ℃℉":
         return "Currency & math"
     if kind.startswith("M"):
         return "Combining marks"
@@ -45,7 +45,7 @@ def inventory(font):
     for cp in sorted(font.getBestCmap()):
         ch = chr(cp)
         groups[_group(ch)].append(ch)
-        if ch.isspace() or category(ch).startswith("M") or ch in SYMBOLS or ch in "ΩΩμµ‐‑′″◌":
+        if ch.isspace() or category(ch).startswith("M") or ch in SYMBOLS or ch in "ΩΩμµ‐‑′″◌Δ∆ʼ’№℃℉⁺⁻⁼⁽⁾₊₋₌₍₎":
             labels[ch] = name(ch, "CARRIAGE RETURN").lower()
     return [(label, "".join(chars)) for label, chars in groups.items() if chars], labels
 

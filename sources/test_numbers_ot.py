@@ -96,7 +96,7 @@ class NumbersTest(unittest.TestCase):
                 for raw, fraction in (("1/2", "½"), ("1/4", "¼"), ("3/4", "¾")):
                     self.assertEqual(glyphs(raw, frac=True), glyphs(fraction))
                 for raw in ("1/20", "11/24", "5/8", "17/32", "1/1024", "1/20000",
-                            "0123456789/9876543210"):
+                            "0123456789/9876543210", "12345678901234567890/12345678901234567890"):
                     a, b = raw.split("/")
                     expected = glyphs(a, numr=True) + glyphs("⁄") + glyphs(b, dnom=True)
                     self.assertEqual(glyphs(raw, frac=True), expected, raw)
@@ -104,8 +104,13 @@ class NumbersTest(unittest.TestCase):
                     self.assertEqual(glyphs(a + "⁄" + b), expected, raw)
                     self.assertEqual(glyphs(raw), glyphs(a) + glyphs("/") + glyphs(b))
                 for text in ("1/2/2026", "01/2026", "2026/01", "30/04/1999", "A1/2", "1/2_3",
-                             "1/34567/9"):
-                    self.assertEqual(glyphs(text, frac=True), glyphs(text), text)
+                             "1/34567/9", "1,5/2,5", "1.5/2.5", "12:30/14:00",
+                             "1/2,5", "2.75/3", "12:30/14", "1/14:00", "1,23456/34567",
+                             "1,23456789019/2", "3/12345678901234567890.5",
+                             "1.234.567,890123456789/2", "12:345678901234/14:00"):
+                    for features in ({}, {"ss02": True, "tnum": True, "zero": True}):
+                        self.assertEqual(glyphs(text, frac=True, **features), glyphs(text, **features), text)
+                self.assertEqual(glyphs("1 1/2 (1/2), 1/2–3/4.", frac=True), glyphs("1 ½ (½), ½–¾."))
                 self.assertEqual(glyphs("1/2/2026, 3/4", frac=True), glyphs("1/2/2026, ¾"))
                 self.assertEqual(glyphs("1a 2o 3.o 14.A 15.O 6.a", ordn=True),
                                  glyphs("1ª 2º 3.º 14.ª 15.º 6.ª"))

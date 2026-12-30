@@ -92,6 +92,9 @@ def _small_digits(font):
 
     digits = [font.getBestCmap()[ord(c)] for c in "0123456789"]
     for i, digit in enumerate(digits):
+        # Temporary identities for decimal and clock digits during frac.
+        # Reuse the original glyphs so this adds no new character drawings.
+        component(digit + ".guard", digit, 0, 0)
         raised = sups[digit]
         if digit not in numr:
             numr[digit] = component(digit + ".numr", raised, 0, 0)
@@ -116,8 +119,7 @@ def _rules(font, digits):
     other_numbers = sorted({name for cp, name in cmap.items()
                             if category(chr(cp))[0] == "N" and name not in digits})
     guards = []
-    # Check nearby token boundaries without limiting valid numeral lengths.
-    # Ten places cover a complete date, long identifiers and grouped ratios.
+    # Check nearby identifier and date boundaries.
     for n in range(1, 11):
         run = " ".join(["@digit"] * n)
         guards.append(f"ignore sub @edge {run} slash', slash' {run} @edge;")
@@ -134,8 +136,21 @@ def _rules(font, digits):
         @den = [{' '.join(d + '.dnom' for d in digits)}];
         @letters = [{' '.join(letters)}];
         @edge = [@letters underscore slash fraction];
+        @separator = [comma period colon];
+        @guard = [{' '.join(d + '.guard' for d in digits)}];
 
         feature frac {{
+            # Walk out from separators flanked by digits, in both directions.
+            # This protects arbitrary precision without limiting the length
+            # of real fractions or consuming punctuation in "(1/2), 3/4."
+            lookup ProtectRight {{
+                sub [@digit @guard] @separator @digit' by @guard;
+                sub @guard @digit' by @guard;
+            }} ProtectRight;
+            lookup ProtectLeft {{
+                rsub @digit' @separator @guard by @guard;
+                rsub @digit' @guard by @guard;
+            }} ProtectLeft;
             lookup Separator {{
                 {' '.join(guards)}
                 # Five or more digits cannot be a month/year or year/month.
@@ -146,6 +161,8 @@ def _rules(font, digits):
                 ignore sub one nine @digit @digit slash', two zero @digit @digit slash';
                 sub @digit slash' @digit by fraction;
             }} Separator;
+            # Restore before processing explicit U+2044 and other features.
+            lookup RestoreDigits {{ sub @guard by @digit; }} RestoreDigits;
             lookup ShortFraction {{
                 ignore sub @digit @digit' fraction' @digit', @digit' fraction' @digit' @digit;
                 sub one' fraction' two' by onehalf;

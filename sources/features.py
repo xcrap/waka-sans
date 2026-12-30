@@ -1,7 +1,11 @@
 """Complete the superscripts and keep symbol shortcuts opt-in."""
 
+from unicodedata import category
+
 from fontTools import subset
 from fontTools.misc.roundTools import otRound
+from fontTools.otlLib.builder import ChainContextSubstBuilder, ChainContextualRule, LigatureSubstBuilder
+from fontTools.otlLib.maxContextCalc import maxCtxFont
 from fontTools.pens.ttGlyphPen import TTGlyphPointPen
 from fontTools.ttLib.tables.TupleVariation import TupleVariation
 from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
@@ -119,12 +123,43 @@ def prepare_features(font):
     _complete_superscripts(font)
 
 
+def _guard_shortcuts(font, feature):
+    """Keep the original dlig vocabulary and order, but require complete tokens."""
+    table = font["GSUB"].table.LookupList
+    word = {name for cp, name in font.getBestCmap().items() if category(chr(cp))[0] in "LMN"}
+    # Modifier letters also share the typographic quote glyphs. Quotes
+    # around a shortcut should behave like parentheses around it.
+    word.difference_update(("quoteleft", "quoteright"))
+    word.update(("underscore", "i.loclTRK"))
+    for index in feature.LookupListIndex:
+        original = table.Lookup[index]
+        # Leave the top-level lookup in place ahead of stylistic sets.
+        # Delegate to its original ligatures only after checking both edges.
+        nested = LigatureSubstBuilder(font, None)
+        nested.lookup_index = len(table.Lookup)
+        table.Lookup.append(original)
+        guard = ChainContextSubstBuilder(font, None)
+        for sub in original.SubTable:
+            for first, choices in sub.ligatures.items():
+                guard.rules.append(ChainContextualRule([word], [[first]], [], []))
+                # Longer forms like arrow_left_right_roundel must win
+                # before the trailing-word guard for arrow_left.
+                for lig in sorted(choices, key=lambda x: -len(x.Component)):
+                    glyphs = [[name] for name in (first, *lig.Component)]
+                    guard.rules.append(ChainContextualRule([], glyphs, [word], []))
+                    guard.rules.append(ChainContextualRule([], glyphs, [], [nested]))
+        table.Lookup[index] = guard.build()
+    table.LookupCount = len(table.Lookup)
+    font["OS/2"].usMaxContext = maxCtxFont(font)
+
+
 def refresh_alternates(font):
     """Expose the completed figure sets and stylistic forms in alternate pickers."""
     from fontTools.otlLib.builder import buildAlternateSubstSubtable, buildSingleSubstSubtable
 
     table = font["GSUB"].table
     features = {r.FeatureTag: r.Feature for r in table.FeatureList.FeatureRecord}
+    _guard_shortcuts(font, features["dlig"])
     lookups = table.LookupList.Lookup
     choices = {}
 

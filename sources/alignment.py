@@ -67,7 +67,8 @@ def align_punctuation(font):
             rules[name] = buildValue(rule)
         return buildLookup(buildSinglePos(rules, ids))
 
-    operators = "+−×÷=≠±<>≤≥"
+    unary, thresholds = "+−±", "<>≤≥≈"
+    operators = unary + thresholds + "×÷=≠"
     lookups = font["GPOS"].table.LookupList
     index = len(lookups.Lookup)
     lookups.Lookup.append(position(":" + operators, "zero"))
@@ -81,15 +82,26 @@ def align_punctuation(font):
         for right in ([digits], [space, digits]):
             rules.append(_context(index, left, signs, right))
 
-    # Prefix signs require an adjacent digit. Match binary expressions
-    # first in this same lookup so a sign is never raised twice. Leave
-    # identifiers and language names such as A+1 and C++17 alone.
-    prefix = coverage("+−±")
+    # Match binary expressions first so a sign is never raised twice.
+    # Keep identifiers and language names such as A+1 and C++17 intact.
+    prefix = coverage(unary + thresholds)
     blocked = {name for code, name in cmap.items() if chr(code).isalpha()}
-    blocked.update(name for name in ids if name.endswith(".ss01"))
-    blocked.update(variants("+−±"))
-    rules.append(_context(None, [buildCoverage(blocked, ids)], prefix, [digits]))
+    # Modifier apostrophes share glyphs with quotes around prices.
+    blocked.difference_update(("quoteleft", "quoteright"))
+    blocked.update(name for name in ids if name.endswith((".ss01", ".loclTRK")))
+    blocked.update(variants(unary + "_"))
+    rules.append(_context(None, [buildCoverage(blocked, ids)], prefix, []))
+
+    # An amount can have spaces around its currency symbol, including
+    # non-breaking spaces. Only comparisons accept a spaced bare number
+    # or a signed threshold, keeping a standalone "+ 1" unchanged.
+    currency = coverage("€$£¥¢¤₹₺₽₨")
     rules.append(_context(index, [], prefix, [digits]))
+    for gap in ([], [space]):
+        for amount in ([currency, digits], [currency, space, digits]):
+            rules.append(_context(index, [], prefix, gap + amount))
+        rules.append(_context(index, [], coverage(thresholds), gap + [coverage(unary), digits]))
+    rules.append(_context(index, [], coverage(thresholds), [space, digits]))
 
     if font["post"].italicAngle:
         # Centering the italic zero in its tabular cell brings its left

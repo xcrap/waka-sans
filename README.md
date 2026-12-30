@@ -1,14 +1,14 @@
-# Waka Sans 1.0.9
+# Waka Sans 1.0.10
 
 Waka Sans is a compact geometric sans serif with true italics, weights from
 100 to 1000, optical sizes from 9 to 40, a grade axis from −100 to +100
-and 476 mapped characters. Version 1.0.9 packages the complete webfonts
-for npm and improves CSS bundler compatibility. The letterforms, spacing
-and OpenType features are unchanged from 1.0.8.
+and 491 mapped characters. Version 1.0.10 refines display spacing, Portuguese
+italics and small print. It adds 15 characters, including the signs for
+10⁻³ and Ca²⁺, and aligns prices and thresholds such as +€12,50 and ≥5.
 
 [Try Waka Sans](https://xcrap.github.io/waka-sans/) ·
 [Compare with DM Sans](https://xcrap.github.io/waka-sans/compare.html) ·
-[Installation guide](https://github.com/xcrap/waka-sans/blob/v1.0.9/INSTALL.md) · [Change history](https://github.com/xcrap/waka-sans/blob/v1.0.9/FONTLOG.txt)
+[Installation guide](https://github.com/xcrap/waka-sans/blob/v1.0.10/INSTALL.md) · [Change history](https://github.com/xcrap/waka-sans/blob/v1.0.10/FONTLOG.txt)
 
 ![Waka Sans upright and italic with Portuguese and English samples](https://raw.githubusercontent.com/xcrap/waka-sans/main/docs/waka-sans.png)
 
@@ -19,14 +19,14 @@ several sets can make applications select a different copy than intended.
 
 | Kit | Contents |
 | --- | --- |
-| [Variable](https://github.com/xcrap/waka-sans/releases/download/v1.0.9/WakaSans-1.0.9-Variable.zip) | Two TTFs with continuous weight, optical size and grade controls |
-| [Static TTF](https://github.com/xcrap/waka-sans/releases/download/v1.0.9/WakaSans-1.0.9-TTF.zip) | Ten upright and ten italic styles at optical size 14 |
-| [Static OTF](https://github.com/xcrap/waka-sans/releases/download/v1.0.9/WakaSans-1.0.9-OTF.zip) | The same 20 styles with CFF outlines |
-| [Web](https://github.com/xcrap/waka-sans/releases/download/v1.0.9/WakaSans-1.0.9-Web.zip) | Two variable WOFF2 files and a stylesheet |
-| [Complete family](https://github.com/xcrap/waka-sans/releases/download/v1.0.9/WakaSans-1.0.9.zip) | All four formats and the stylesheet |
+| [Variable](https://github.com/xcrap/waka-sans/releases/download/v1.0.10/WakaSans-1.0.10-Variable.zip) | Two TTFs with continuous weight, optical size and grade controls |
+| [Static TTF](https://github.com/xcrap/waka-sans/releases/download/v1.0.10/WakaSans-1.0.10-TTF.zip) | Ten upright and ten italic styles at optical size 14 |
+| [Static OTF](https://github.com/xcrap/waka-sans/releases/download/v1.0.10/WakaSans-1.0.10-OTF.zip) | The same 20 styles with CFF outlines |
+| [Web](https://github.com/xcrap/waka-sans/releases/download/v1.0.10/WakaSans-1.0.10-Web.zip) | Two variable WOFF2 files and a stylesheet |
+| [Complete family](https://github.com/xcrap/waka-sans/releases/download/v1.0.10/WakaSans-1.0.10.zip) | All four formats and the stylesheet |
 
 Each kit includes the license, font log and installation guide.
-[SHA256SUMS](https://github.com/xcrap/waka-sans/releases/download/v1.0.9/SHA256SUMS) lists the checksums for all five downloads.
+[SHA256SUMS](https://github.com/xcrap/waka-sans/releases/download/v1.0.10/SHA256SUMS) lists the checksums for all five downloads.
 
 ## Design
 
@@ -42,21 +42,23 @@ and numerals remain the defaults.
 
 | OpenType setting | Result |
 | --- | --- |
+| `liga` | Shorter first f in ff, ffi and ffl, alongside the fi and fl ligatures |
 | `tnum` | Equal advances with centered figures for tables and schedules |
 | `ss01` | Optional barred capital I and curved lowercase l, including accented forms |
 | `ss02` | Stable numbers for timers, coordinates and prices across weights and optical sizes |
 | `zero` | A slashed zero for codes, including tabular and stable forms |
 | `calt` | Center colons between digits and align prefix signs and binary operators in numeric expressions by default |
 | `case` | Align guillemets, brackets, hyphens and dashes with capital letters |
-| `subs` or `sinf` | Lowered digits from 0 to 9, also available as ₀₁₂₃₄₅₆₇₈₉ |
-| `sups` | Superior digits from 0 to 9, also available as ⁰¹²³⁴⁵⁶⁷⁸⁹ |
-| `frac` | Typesets fractions like 1/20 and 17/32 while leaving dates like 1/2/2026 alone |
+| `subs` or `sinf` | Lowered digits, operators and parentheses (₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎) |
+| `sups` | Raised digits, operators and parentheses (⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾) |
+| `frac` | Typesets fractions like 1/20 and 17/32 and skips dates, decimal ratios and time ranges |
 | `ordn` | Ordinals such as 1a, 2.O, 1st, 2nd, 3rd and 11th, preserving seat codes like 12A |
-| `dlig` | Optional symbol shortcuts such as `arrow_down` and `arrow_right_roundel`. Ordinary text stays literal by default. |
+| `dlig` | Standalone symbol shortcuts such as `arrow_down` and `arrow_right_roundel`. Ordinary text stays literal by default. |
 
 The family includes prime and double prime (37°44′26″N), hyphen, nonbreaking
 hyphen, Greek mu (μ) and the micro sign (µ). It also covers ⅓, ⅔, ⅛, ⅜,
-⅝ and ⅞ directly. Both Ω and Ω use the same drawing. With fractions enabled, a short
+⅝ and ⅞ directly. New characters include ℃, ℉, №, Δ and the modifier letter
+apostrophe (ʼ). Both Ω and Ω use the same drawing. With fractions enabled, a short
 date such as 1/2 is indistinguishable from a fraction. Apply `frac` only to
 numbers meant as fractions, or type the fraction slash directly (17⁄32).
 
@@ -92,7 +94,7 @@ import "waka-sans/WakaSans.css";
 ```
 
 The package and Web kit contain identical, complete WOFF2 files. Each
-style has all 476 characters in one font, so the browser can kern pairs
+style has all 491 characters in one font, so the browser can kern pairs
 such as **Tě** and **Wī**. Optional features include `ss01` for clearer
 IDs, `ss02` for stable timers, and `zero` for slashed zeros.
 
@@ -154,13 +156,15 @@ intermediate settings, plus all 40 static fonts.
 
 [sources/build.py](sources/build.py) handles the family, W construction,
 format conversion and packages. [letterforms.py](sources/letterforms.py)
-draws the default a, k, t, y and R across the three axes. [features.py](sources/features.py) handles
+draws the default a, k, t, y and R across the three axes.
+[double_f.py](sources/double_f.py) shapes the first f in a pair.
+[features.py](sources/features.py) handles
 superscripts and optional shortcuts. [characters.py](sources/characters.py)
 draws the new marks and letterforms. [numbers_ot.py](sources/numbers_ot.py)
 handles fractions, subscripts and ordinals. [desktop.py](sources/desktop.py)
 aligns the variable defaults with the static styles. [optical.py](sources/optical.py)
 refines openings, joins and accents. [symbols.py](sources/symbols.py)
-draws keyboard and interface signs. [grade.py](sources/grade.py)
+draws keyboard, interface and scientific signs. [grade.py](sources/grade.py)
 builds the width-preserving Grade axis. [figures.py](sources/figures.py)
 builds the stable numbers and slashed zero. [alignment.py](sources/alignment.py)
 positions punctuation for capitals and numbers. [spacing.py](sources/spacing.py)
@@ -213,8 +217,7 @@ of configuring trust.
 ## Google Fonts checks
 
 After building, run the Google Fonts profile on the two variable TTFs
-together so the family checks can compare them. Version 1.0.9 was tested
-with [Fontspector](https://github.com/fonttools/fontspector) 1.9.3.
+together so the family checks can compare them. Use [Fontspector](https://github.com/fonttools/fontspector) 1.9.3.
 
 ```sh
 fontspector -p googlefonts --full-lists fonts/variable/*.ttf

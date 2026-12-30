@@ -52,10 +52,20 @@ for the matching italic. The WOFF2 files are intended for web use.
 
 ### Using the npm package
 
-Install the package from the tagged release in your application directory.
+Choose one command in your application directory.
 
 ```sh
-npm install https://github.com/xcrap/waka-sans/releases/download/v1.0.9/waka-sans-1.0.9.tgz
+bun add waka-sans@1.0.10
+```
+
+```sh
+npm install waka-sans@1.0.10
+```
+
+You can also install the tarball from the tagged release.
+
+```sh
+npm install https://github.com/xcrap/waka-sans/releases/download/v1.0.10/waka-sans-1.0.10.tgz
 ```
 
 Import the stylesheet once in your application entry point.
@@ -93,7 +103,8 @@ For a table set at one weight, `font-variant-numeric: tabular-nums` uses
 the more compact tabular figures.
 
 The `case` feature centers guillemets, brackets, hyphens and dashes on capital letters.
-Time colons, prefix signs (+351, −5, ±2) and binary operators align automatically
+Time colons, prefix signs (+351, −5, ±2), thresholds (≥5, ≈25), price
+changes (+€12,50) and binary operators align automatically
 in apps with contextual positioning. To disable it, set
 `font-feature-settings: "calt" 0`. The `ordn` feature accepts 1a, 2o, 1.A
 and 2.O. Use the period with uppercase letters to distinguish ordinals

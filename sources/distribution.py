@@ -28,7 +28,8 @@ PROBES = (
     ("dlig", "arrow_down"), ("ordn", "1st"), ("sinf", "2"),
     ("ss01", "Il"), ("ss02", "12:34:56"), ("subs", "2"), ("sups", "2"),
     ("zero", "0"), ("tnum", "0123456789"), ("frac", "1/20"),
-    ("kern", "Wī"), ("kern", "Tě"),
+    ("kern", "Wī"), ("kern", "Tě"), ("liga", "ff"), ("calt", "+€12,50"),
+    ("sups", "−"), ("subs", "+"), ("ss02", "≈"),
 )
 
 
@@ -49,8 +50,7 @@ def check_shaping(desktop, web):
         web.set_variations(loc)
         for tag, text in PROBES:
             normal = layout(web, text)
-            # Kerning is the only default-on feature in this probe list.
-            toggle = {tag: tag != "kern"}
+            toggle = {tag: tag not in {"kern", "liga", "calt"}}
             changed = layout(web, text, **toggle)
             if normal == changed:
                 raise ValueError(f"{tag} has no effect on {text!r} at {loc}")

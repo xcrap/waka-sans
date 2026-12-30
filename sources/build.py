@@ -43,6 +43,7 @@ from fontTools.varLib import instancer
 
 if __package__:
     from .characters import add_characters, add_feature, extend_marks
+    from .double_f import prepare_double_f
     from .desktop import prepare_desktop
     from .alignment import align_punctuation
     from .features import prepare_features, refresh_alternates
@@ -60,6 +61,7 @@ if __package__:
     from .spacing import finish_positioning, tabular_deltas, tabular_metrics
 else:
     from characters import add_characters, add_feature, extend_marks
+    from double_f import prepare_double_f
     from desktop import prepare_desktop
     from alignment import align_punctuation
     from features import prepare_features, refresh_alternates
@@ -82,8 +84,8 @@ RELEASE_DATE = datetime(2026, 12, 30, tzinfo=timezone.utc)
 FAMILY = "Waka Sans"
 FILE_PREFIX = "WakaSans"
 PS_PREFIX = "WakaSans"
-VERSION = "1.009"
-RELEASE = "1.0.9"
+VERSION = "1.010"
+RELEASE = "1.0.10"
 COPYRIGHT = (
     "Copyright 2014 The DM Sans Project Authors "
     "(https://github.com/googlefonts/dm-fonts). "
@@ -875,6 +877,7 @@ def build_fonts(root):
         align_punctuation(vf)
         refresh_alternates(vf)
         add_grade(vf)
+        prepare_double_f(vf)
         # Work on the exact F2DOT14 coordinates and rounded glyph deltas
         # used by a reader of the finished variable font.
         encoded = BytesIO()

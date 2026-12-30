@@ -25,7 +25,7 @@ async function exercise(browserType) {
       assert.equal(Number(await at("#o-grad").textContent()), value);
     }
     async function checkGrid(id) {
-      assert.equal(await at(id + " button").count(), 476);
+      assert.equal(await at(id + " button").count(), 491);
       assert.equal(await at(id + ' [aria-label="Spaces & controls"] button').count(), 9);
       assert.equal(await at(id + ' [aria-label="Keyboard & interface"] button').count(), 14);
       const current = at(id + " button[tabindex='0']");
@@ -115,7 +115,7 @@ async function exercise(browserType) {
     assert.equal(await at("header a[download]:focus").count(), 1);
     const family = page.waitForEvent("download");
     await page.keyboard.press("Enter");
-    assert.equal((await family).suggestedFilename(), "WakaSans-1.0.9.zip");
+    assert.equal((await family).suggestedFilename(), "WakaSans-1.0.10.zip");
     assert.ok(await at("#poster-canvas").evaluate(c => c.width < 1100));
     await checkWidths();
     await at("#wave-word").scrollIntoViewIfNeeded();

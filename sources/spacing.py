@@ -321,6 +321,14 @@ def pair_adjustments(font, instancer):
 
 def _accent_pairs(groups, kern, samples, index, count):
     """Fill holes at italic masters before testing the actual accented ink."""
+    # At the italic text master an inherited +60 on í before tall stems
+    # breaks the rhythm of Família and Bíblia. Start with the unkerned
+    # spacing of the stems. The ink pass still protects the acute itself.
+    for base in "bhkl":
+        for right in groups[base]:
+            amount = kern("iacute", right)
+            if amount > 0:
+                samples.setdefault(("iacute", right), [0] * count)[index] = -amount
     for left, first in groups.items():
         for right, second in groups.items():
             if len(first) == len(second) == 1:
@@ -344,9 +352,12 @@ def _display_gaps(groups):
     targets = {
         56: "ri it re tu tf",
         54: "Az",
-        49: "es od go ca as ta rm Ap ps ed ms st bs us at",
+        49: "es od go ca as ta rm Ap ps ed ms st bs us at ns Sa",
         47: "th os",
         44: "t’",
+        42: "rv rf ty ry ky",
+        40: "ff",
+        38: "Re to",
         37: "eg",
         32: "AI tw rw yw",
     }
@@ -359,6 +370,7 @@ def _grade_clearance(font, samples, locations):
     # Measured at positive grade in both slopes. At Light the top of an
     # accent can cross the edge of a bar, and the descender of j can reach
     # the opening delimiter. These joins change abruptly between masters.
+    italic = bool(font["post"].italicAngle)
     margins = {
         (100, 9): {"Tī": 46, "fī": 26, "Tĩ": 6, "Tï": 5},
         (100, 24): {"Tī": 16, "fī": 12, "Tĭ": 6, "fĭ": 6},
@@ -366,10 +378,15 @@ def _grade_clearance(font, samples, locations):
         (300, 9): {"(j": 6, "Tī": 16, "fī": 24, "Tî": 8, "fî": 9, "Tĩ": 4},
         (300, 24): {"(j": 12, "Tī": 18, "fī": 26, "Tî": 18},
         (300, 40): {"(j": 66, "[j": 60, "{j": 34, "[ì": 26, "{ì": 24, "í]": 30, "í}": 30,
+                    "]j": 42, "_j": 54 if italic else 14, "Fí": 12 if italic else 22,
                     "Tí": 32, "fí": 22, "Tî": 32, "fî": 44,
                     "Tī": 38, "fī": 38, "Tï": 16, "fï": 14, "Tĩ": 12, "fĩ": 14},
-        (400, 40): {"(j": 5, "[j": 8, "Tí": 4, "fí": 3, "Tî": 4, "fî": 4},
+        (400, 40): {"(j": 5, "[j": 8, "]j": 8, "_j": 8 if italic else 4,
+                    "Fí": 5, "Tí": 4, "fí": 3, "Tî": 4, "fî": 4},
     }
+    if italic:
+        # The tips of the two acute accents cross near Medium at +100.
+        margins[400, 40]["íĺ"] = 14
     cmap = font.getBestCmap()
     for (weight, size), pairs in margins.items():
         loc = font.normalizeLocation({"wght": weight, "opsz": size})

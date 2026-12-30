@@ -52,14 +52,17 @@ class AlignmentTest(unittest.TestCase):
     def check_alignment(self, font, features):
         for text in ("08:45:00", "12 − 5 = 7", "0+1×2÷3≠4", "0 ±1< 7>0≤2≥1",
                      "3\u00a0+\u00a05", "1\u2007=\u20082", "3\u2009×\u202f4",
-                     "−5 °C", "+351", "+4,8%", "±2", "(−0,5) 1+2"):
+                     "−5 °C", "+351", "+4,8%", "±2", "(−0,5) 1+2",
+                     "≥5 ≤ 0 >5 < 10 ≈25 2≈3 5 ≈ 6", "≤−5 ≥ ±1",
+                     "+€12,50 +12,50 € −$0 ±£ 5 ≈ €\u202f20 ≥¥100",
+                     "−₹5 ≤₽50 >₺0 ±₨6 ≈ 5", "‘≥5’ ‘+€20’"):
             normal = shape(font, text, **features)
             raw = shape(font, text, calt=False, **features)
             self.assertEqual(len(normal.glyph_infos), len(text))
             for ch, info, pos, orig in zip(text, normal.glyph_infos, normal.glyph_positions,
                                            raw.glyph_positions):
                 self.assertEqual(pos.x_advance, orig.x_advance)
-                if ch in ":+−×÷=≠±<>≤≥":
+                if ch in ":+−×÷=≠±<>≤≥≈":
                     ink = font.get_glyph_extents(info.codepoint)
                     self.assertAlmostEqual(ink.y_bearing + ink.height / 2 + pos.y_offset,
                                            350, delta=2, msg=text)
@@ -75,7 +78,8 @@ class AlignmentTest(unittest.TestCase):
                 self.assertAlmostEqual(ink.y_bearing + ink.height / 2 + pos.y_offset,
                                        350, delta=2, msg=ch)
         for text in ("Time: 9", "a:b 1:b a:1", "A+B C = 2 3−A", "B-52", "12: 30",
-                     "A+1 C++17 X−2", "+ 1", "texto (com) [mais] {sinais}"):
+                     "A+1 C++17 X−2", "+ 1", "A≥5 a<5 A+€10 _≈2 €+VAT ≥X",
+                     "texto (com) [mais] {sinais}"):
             self.assertFalse(any(p.y_offset for p in shape(font, text, **features).glyph_positions))
 
     def test_context_and_case(self):

@@ -5,6 +5,22 @@ This file documents modifications to DM Sans. It is intended to satisfy the
 SIL Open Font License recommendation that derivative fonts clearly describe
 their changes and origin.
 
+Waka Sans 1.0.10 (2026-12-30)
+----------------------------
+
+Refined display kerning, accented italic spacing and clearance at positive
+grade. Adjusted the Catalan middle dot in italic. Opened the counters of
+e, degree and percent in heavier text styles. Added a contextual first f
+for ff, ffi and ffl and protected double f when ligatures are disabled.
+
+Aligned signs in thresholds, approximations and prices. Added the
+approximation sign to stable numbers. Protected decimal ratios, time
+ranges and identifiers from partial fraction and arrow substitutions.
+
+Added raised and lowered plus, minus, equals and parentheses, including
+OpenType substitutions. Added Celsius, Fahrenheit, numero, Greek capital
+delta and modifier letter apostrophe, bringing coverage to 491 characters.
+
 Waka Sans 1.0.9 (2026-12-30)
 ---------------------------
 

@@ -8,11 +8,11 @@ from fontTools.ttLib.tables.TupleVariation import TupleVariation
 from fontTools.varLib.models import VariationModel
 
 
-def _adjust(font, names, edits, strengths):
+def _adjust(font, names, edits, strengths, *, upright=False):
     """Add local point movements without rebuilding the source or its metrics."""
     model = VariationModel([font.normalizeLocation({"wght": w, "opsz": s})
                             for w, s in strengths])
-    slope = tan(radians(-font["post"].italicAngle))
+    slope = 0 if upright else tan(radians(-font["post"].italicAngle))
     glyf = font["glyf"]
     for name in names:
         glyph = glyf[name]
@@ -53,7 +53,7 @@ def prepare_optical(font):
                 for w, amount in ((100, 0), (400, regular), (700, bold), (1000, 1))
                 for s in (9, 14, 24, 40)}
 
-    # Move the underside of the bar up slightly, leaving the eye intact.
+    # Move the underside of the bar up slightly.
     # Trim the lower terminal and ease the curves on either side of it.
     bar, tip = (16, 35) if italic else (15, 33)
     _adjust(font, ("e", "ecaron"), {
@@ -64,6 +64,31 @@ def prepare_optical(font):
     # Leave Regular alone and keep opening these forms as their strokes
     # thicken past Bold. The accents inherit the base except for italic š.
     heavy = text(0, .75)
+
+    # Share the extra white in the e between the bar and the inside arch.
+    # Keep the aperture below the bar, the outer curve and the advance fixed.
+    eye = text(0, .45)
+    arch = [(0, -7), (4, -7), (3, 3)]
+    if italic:
+        arch.append((2, 9))
+    arch.extend([(0, 13), (0, 13), (0, 13), (0, 9), (0, 3)])
+    _adjust(font, ("e", "ecaron"), dict(enumerate(arch, bar + 2)), eye)
+
+    # The degree circle stays round in both slopes. Expand just its inner
+    # contour, including the horizontal and vertical tangent handles.
+    circle = [(0, -13), (5, -13), (14, -6), (14, 0), (14, 6), (5, 13)]
+    circle += [(-x, -y) for x, y in circle]
+    _adjust(font, ("degree",), dict(enumerate(circle, 16)), heavy, upright=True)
+
+    # Both percent counters are copies, with a different point order in
+    # the italic. Open them mostly across the narrow horizontal dimension.
+    half = ([(0, -6), (4, -6), (9, -4), (11, 0), (11, 1), (11, 4), (5, 6)]
+            if italic else [(0, -6), (4, -6), (9, -4), (11, -2), (11, 0),
+                            (11, 2), (9, 4), (4, 6)])
+    ring = half + [(-x, -y) for x, y in half]
+    counters = (36, 50) if italic else (20, 52)
+    _adjust(font, ("percent",), {start + i: shift for start in counters
+                                  for i, shift in enumerate(ring)}, eye)
 
     # Share the extra space between the terminal and the top of the bowl.
     # Deepen the enclosed counter too, preserving its upper right join.

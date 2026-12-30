@@ -1,6 +1,6 @@
-"""Keyboard and interface signs, drawn on the Waka Sans arrow grid."""
+"""Interface signs, scientific operators and everyday text symbols."""
 
-from math import cos, radians, sin, sqrt
+from math import cos, radians, sin, sqrt, tan
 
 from fontTools.misc.roundTools import otRound
 from fontTools.pens.reverseContourPen import ReverseContourPen
@@ -10,14 +10,17 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 
 if __package__:
     from .characters import _add_drawings, _points, _polygon
-    from .spacing import design_space
+    from .spacing import bounds, design_space
 else:
     from characters import _add_drawings, _points, _polygon
-    from spacing import design_space
+    from spacing import bounds, design_space
 
 
 SYMBOLS = "⌘⌥⇧⌃↵⏎⇥⌫⌦⎋✓✕★☆"
 CMAP = {ord(c): f"uni{ord(c):04X}" for c in SYMBOLS}
+RAISED = "⁺⁻⁼⁽⁾"
+LOWERED = "₊₋₌₍₎"
+TEXT_CMAP = {ord(c): f"uni{ord(c):04X}" for c in RAISED + LOWERED + "℃℉№"}
 
 
 def _quarter(pen, x, y, dx, dy, clockwise=True):
@@ -263,12 +266,110 @@ def _draw_master(gs, loc, italic):
     return drawings
 
 
+def _small_operators(gs, heavier, slope, subscript):
+    """Match the drawn raised two and four and reuse their subscript shift."""
+    two = _points(gs, "uni00B2")
+    four = _points(gs, "uni2074")
+    advance = otRound(gs["uni00B2"].width)
+    left, _, right, _ = bounds(gs, "uni2070")
+    x = (left + right) / 2
+    y = (two[0][1] + four[5][1]) / 2
+    # The foot of 2 sets the horizontal stroke, the stem of 4 informs
+    # the vertical. Leave clear space between both bars even at Ultra.
+    h = (two[-2][1] - two[-1][1]) / 2
+    v = (four[10][0] - four[0][0] + 2 * h) / 4
+    radius = advance / 2 - 34
+    drawings = {}
+    for sign in RAISED[:3]:
+        pen = TTGlyphPen(gs)
+        target = TransformPen(pen, (1, 0, slope, 1, x, y))
+        if sign == "⁺":
+            # One contour so the join survives even-odd rendering.
+            r = radius
+            _polygon(target, [(-r, h), (-v, h), (-v, r), (v, r), (v, h), (r, h),
+                              (r, -h), (v, -h), (v, -r), (-v, -r), (-v, -h), (-r, -h)])
+        else:
+            r = radius * .88
+            for center in ((0,) if sign == "⁻" else (h + 30, -h - 30)):
+                _polygon(target, [(-r, center + h), (r, center + h),
+                                  (r, center - h), (-r, center - h)])
+        drawings[TEXT_CMAP[ord(sign)]] = pen.glyph(), advance, 0
+
+    # Scale the original parenthesis curves perpendicular to the italic
+    # axis, keeping a little extra weight in the smaller drawings.
+    sx, sy = .58, .50
+    for sign, source in zip(RAISED[3:], ("parenleft", "parenright")):
+        pen = TTGlyphPen(heavier)
+        _, bottom, _, top = bounds(heavier, source)
+        midpoint = (bottom + top) / 2
+        width = otRound(sx * heavier[source].width) + 24
+        dx = x - advance / 2 + 12 + (sx * 45 if slope else 0) - sy * slope * midpoint
+        matrix = (sx, 0, (sy - sx) * slope, sy, dx, y - sy * midpoint)
+        heavier[source].draw(TransformPen(pen, matrix))
+        drawings[TEXT_CMAP[ord(sign)]] = pen.glyph(), width, 0
+
+    for raised, lowered in zip(RAISED, LOWERED):
+        source = TEXT_CMAP[ord(raised)]
+        pen = TTGlyphPen(drawings)
+        pen.addComponent(source, (1, 0, 0, 1, subscript.x, subscript.y))
+        drawings[TEXT_CMAP[ord(lowered)]] = pen.glyph(), drawings[source][1], 0
+    return drawings
+
+
+def _text_symbols(gs, slope):
+    """Reuse the actual components, including their optical and grade changes."""
+    drawings = {}
+    for char, first, second in (("℃", "degree", "C"), ("℉", "degree", "F"),
+                                ("№", "N", "ordmasculine")):
+        pen = TTGlyphPen(gs)
+        offset = otRound(gs[first].width)
+        advance = offset + otRound(gs[second].width)
+        pen.addComponent(first, (1, 0, 0, 1, 0, 0))
+        pen.addComponent(second, (1, 0, 0, 1, offset, 0))
+        if char == "№":
+            # Keep the underline centered under the ordinal's sloping axis.
+            left, bottom, right, top = bounds(gs, second)
+            x0, y0, x1, y1 = bounds(gs, "minus")
+            dy = bottom - 58 - y1
+            descent = (bottom + top - y0 - y1) / 2 - dy
+            dx = (left + right - x0 - x1) / 2 - slope * descent
+            pen.addComponent("minus", (1, 0, 0, 1, offset + dx, dy))
+            advance += 22
+        drawings[TEXT_CMAP[ord(char)]] = pen.glyph(), advance, 0
+    return drawings
+
+
 def add_symbols(font):
     model = design_space(font)
-    italic = bool(font["post"].italicAngle)
-    drawings = [_draw_master(font.getGlyphSet(location=loc, normalized=True), loc, italic)
-                for loc in model.origLocations]
+    slope = tan(radians(-font["post"].italicAngle))
+    subscript = font["glyf"]["uni2082"].components[0]
+    weights = {-1.0: -.92, -.21875: -.02, 0.0: .22, 1.0: 1.0}
+    drawings = []
+    for loc in model.origLocations:
+        gs = font.getGlyphSet(location=loc, normalized=True)
+        heavier = font.getGlyphSet(location=dict(loc, wght=weights[loc.get("wght", 0)]),
+                                   normalized=True)
+        master = _draw_master(gs, loc, bool(slope))
+        master.update(_small_operators(gs, heavier, slope, subscript))
+        master.update(_text_symbols(gs, slope))
+        drawings.append(master)
     _add_drawings(font, model, drawings)
     for table in font["cmap"].tables:
         if table.isUnicode():
             table.cmap.update(CMAP)
+            table.cmap.update(TEXT_CMAP)
+            table.cmap[0x0394] = table.cmap[0x2206]  # Greek delta and increment
+            table.cmap[0x02BC] = table.cmap[0x2019]  # Modifier letter apostrophe
+
+    # Extend the digit lookups in place, before tnum and ss02. This also
+    # exposes the new forms through the existing alternate picker.
+    cmap = font.getBestCmap()
+    gsub = font["GSUB"].table
+    for record in gsub.FeatureList.FeatureRecord:
+        if record.FeatureTag in ("sups", "subs", "sinf"):
+            index, = record.Feature.LookupListIndex
+            mapping = gsub.LookupList.Lookup[index].SubTable[0].mapping
+            signs = RAISED if record.FeatureTag == "sups" else LOWERED
+            for source, target in zip("+−=()", signs):
+                mapping[cmap[ord(source)]] = cmap[ord(target)]
+            mapping[cmap[ord("-")]] = mapping[cmap[ord("−")]]

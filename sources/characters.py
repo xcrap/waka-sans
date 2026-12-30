@@ -168,6 +168,9 @@ def _compounds(font, gs, draws):
         # Caron and middle dot already reserve room to the right of l.
         width = otRound(gs[name].width)
         advance = max(advance, width + 20) if name in ("lcaron", "ldot") else width + growth
+        if name == "ldot" and font["post"].italicAngle:
+            # Keep the dot between both stems as the foot of l.ss01 grows.
+            twin.components[1].x += otRound((advance - width) / 2)
         draws[name + ".ss01"] = (twin, advance, shift)
 
 
@@ -228,9 +231,37 @@ def add_characters(font):
     add_feature(font, "ss01", mapping, "Distinct I and l")
 
 
+def _catalan_dot(font, model):
+    """Keep the italic l·l dot clear at positive grade, with the same advance."""
+    # Size the dot separately inside ŀ. A standalone middle dot (or the
+    # one beside capital L) has considerably more room on either side.
+    name = "periodcentered.loclCAT"
+    drawings = []
+    for loc in model.origLocations:
+        gs = font.getGlyphSet(location=loc, normalized=True)
+        pen = TTGlyphPointPen(gs)
+        gs["periodcentered"].drawPoints(pen)
+        dot = pen.glyph()
+        x0, y0, x1, y1 = dot.coordinates.calcBounds()
+        # A fifth smaller, centred four units closer to the first stem.
+        dot.coordinates = GlyphCoordinates([
+            (otRound(.8 * x + .1 * (x0 + x1)) - 4, otRound(.8 * y + .1 * (y0 + y1)))
+            for x, y in dot.coordinates
+        ])
+        drawings.append({name: (dot, otRound(gs["periodcentered"].width), 0)})
+    _add_drawings(font, model, drawings)
+    for base in ("ldot", "ldot.ss01"):
+        glyph = font["glyf"][base]
+        dot = next(c for c in glyph.components if c.glyphName == "periodcentered")
+        dot.glyphName = name
+        glyph.recalcBounds(font["glyf"])
+
+
 def extend_marks(font):
-    """Retain combining mark attachment on the new, wider alternates."""
+    """Finish the middle dot and combining marks after spacing the alternates."""
     changes = Adjustments(font)
+    if font["post"].italicAngle:
+        _catalan_dot(font, changes.model)
     grid = list(masters(font, changes))
     shifts = []
     for gs, _ in grid:

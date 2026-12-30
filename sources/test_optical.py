@@ -92,6 +92,32 @@ class OpticalTest(unittest.TestCase):
                         edges = [pts[0][1] for op, pts in drawing(font, char) if op == "lineTo"]
                         self.assertAlmostEqual(edges[0] - edges[4], gap, delta=1)
 
+    def test_small_counters(self):
+        # Measure actual white inside the contours, including the join
+        # between the top of the bar and the arch in e.
+        for style in STYLES:
+            font = hb.Font(hb.Face((VARIABLE / style).read_bytes()))
+            for weight, size, height, degree, percent in (
+                (400, 14, 147, 133, 177), (700, 14, 114, 132, 146),
+                (900, 12, 111, 128, 139), (1000, 12, 100, 123, 129),
+                (1000, 14, 96, 123, 129), (1000, 24, 72, 95, 107),
+            ):
+                font.set_variations({"wght": weight, "opsz": size})
+                for char in "eéêě°%":
+                    with self.subTest(style=style, weight=weight, size=size, char=char):
+                        ink = pathops.Path()
+                        font.draw_glyph_with_pen(font.get_nominal_glyph(ord(char)), ink.getPen())
+                        path = pathops.simplify(ink, clockwise=True)
+                        holes = [c.bounds for c in path.contours if not c.clockwise]
+                        self.assertEqual(len(holes), 2 if char == "%" else 1)
+                        for left, bottom, right, top in holes:
+                            if char == "%":
+                                self.assertGreaterEqual(right - left, percent - 1)
+                            elif char == "°":
+                                self.assertAlmostEqual(right - left, degree, delta=1)
+                            else:
+                                self.assertAlmostEqual(top - bottom, height, delta=1)
+
     def test_tilde_wave_and_clearance(self):
         for style in STYLES:
             font = hb.Font(hb.Face((VARIABLE / style).read_bytes()))
