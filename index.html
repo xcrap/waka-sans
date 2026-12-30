@@ -75,12 +75,13 @@
   }
   .copyable:hover .chip, .chip:focus-visible { opacity: 1; pointer-events: auto; }
   #toast {
-    position: fixed; left: 50%; bottom: 1.6rem; transform: translate(-50%, 150%);
+    position: fixed; left: 50%; bottom: 1.6rem; transform: translate(-50%, calc(100% + 2rem));
     background: var(--mint); color: var(--ink);
     padding: 0.8rem 1.5rem; font-size: 0.9rem; font-weight: 600;
     transition: transform 0.3s cubic-bezier(0.16,1,0.3,1); z-index: 99;
     max-width: min(90vw, 42rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
+  #toast:empty { padding: 0; }
   #toast.show { transform: translate(-50%, 0); }
 
   /* ================= HERO ================= */
@@ -354,6 +355,24 @@
     .snippet-box .btn, .css-out .btn { align-self: flex-start; }
   }
   .download-intro { max-width: 61ch; margin: -1rem 0 1.75rem; line-height: 1.65; }
+  h3 + .download-intro { margin-top: .65rem; }
+  .install-head { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; flex-wrap: wrap; margin-bottom: .65rem; }
+  .install-head a { font-size: .9rem; font-weight: 650; }
+  .install-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin-bottom: 2rem; }
+  .install-steps > div { background: var(--ink); color: var(--paper); display: flex; align-items: center; gap: .7rem; padding: 1rem 1.25rem; }
+  .install-steps code { font: 520 1.05rem/1.5 "Waka Sans", sans-serif; overflow-wrap: anywhere; }
+  .install-steps .btn { --focus: var(--mint); margin-left: auto; padding: .5rem .75rem; }
+  .install-steps .btn:hover { color: var(--ink); background: var(--mint); }
+  .install-steps .micro { color: var(--mint); }
+  @media (max-width: 54rem) {
+    .install-steps { grid-template-columns: minmax(0, 1fr); }
+    .install-steps > div { padding: .85rem; flex-wrap: wrap; }
+    .install-steps code { font-size: .95rem; }
+  }
+  @media (max-width: 29rem) {
+    .install-steps .with-label { display: grid; grid-template-columns: 1fr auto; gap: .25rem; }
+    .install-steps .with-label code { grid-area: 2 / 1 / 3 / 3; }
+  }
   .download-options { margin: 1.6rem 0 2.25rem; }
   .download-options summary { cursor: pointer; font-weight: 650; }
   .download-options .download-row { margin-top: 1rem; }
@@ -377,7 +396,7 @@
   }
 </style>
 <noscript><style>
-  .interactive, .hero nav a[href="#playground"], .dep-controls, #copy-snippet { display: none; }
+  .interactive, .hero nav a[href="#playground"], .dep-controls, #copy-snippet, .install-steps button { display: none; }
 </style></noscript>
 </head>
 <body>
@@ -671,7 +690,19 @@
   <div class="wrap">
     <div class="sec-head micro reveal"><span class="no">11</span><h2>Use it</h2><span>variable · TTF · OTF · WOFF2</span></div>
     <div class="get-head reveal">Get Waka Sans.</div>
-    <p class="download-intro">Waka Sans grew from <a href="https://github.com/googlefonts/dm-fonts">DM Sans</a>. Version 1.0.9 keeps the full set of OpenType features in both webfonts and improves compatibility with CSS bundlers. For desktop use, install just one set. Choose Variable for weight, optical size and grade or static TTF or OTF for older apps. For a site, use the Web kit with CSS.</p>
+    <p class="download-intro">Waka Sans grew from <a href="https://github.com/googlefonts/dm-fonts">DM Sans</a>. The package and Web kit include the same two variable fonts, with true italics and all OpenType features.</p>
+    <div class="install-head">
+      <h3 class="micro">Install with Bun or npm</h3>
+      <a href="https://www.npmjs.com/package/waka-sans">waka-sans on npm ↗</a>
+    </div>
+    <div class="install-steps" role="group" aria-label="Web installation">
+      <div><code>bun add waka-sans</code><button class="btn" aria-label="Copy Bun command">Copy</button></div>
+      <div><code>npm install waka-sans</code><button class="btn" aria-label="Copy npm command">Copy</button></div>
+      <div class="with-label"><span class="micro">JS</span><code>import "waka-sans/WakaSans.css";</code><button class="btn" aria-label="Copy stylesheet import">Copy</button></div>
+      <div class="with-label"><span class="micro">CSS</span><code>font-family: "Waka Sans", sans-serif;</code><button class="btn" aria-label="Copy font family">Copy</button></div>
+    </div>
+    <h3 class="micro">Desktop and self-hosted downloads</h3>
+    <p class="download-intro">For desktop use, install one set. Choose Variable for weight, optical size and grade or static TTF or OTF for older apps. For self-hosting, download the Web kit.</p>
     <div class="download-row" role="group" aria-label="Font downloads">
       <a class="btn primary" href="WakaSans-1.0.9-Variable.zip" download>Variable TTF</a>
       <a class="btn" href="WakaSans-1.0.9-TTF.zip" download>Static TTF</a>
@@ -692,14 +723,14 @@
     <div class="snippet-box reveal">
       <pre id="snippet">@font-face {
   font-family: <span class="v">"Waka Sans"</span>;
-  src: url(<span class="v">"fonts/webfonts/WakaSans%5BGRAD,opsz,wght%5D.woff2"</span>) format(<span class="v">"woff2"</span>);
+  src: url(<span class="v">"fonts/webfonts/WakaSans[GRAD,opsz,wght].woff2"</span>) format(<span class="v">"woff2"</span>);
   font-weight: <span class="v">100 1000</span>;
   font-style: <span class="v">normal</span>;
   font-display: <span class="v">swap</span>;
 }
 @font-face {
   font-family: <span class="v">"Waka Sans"</span>;
-  src: url(<span class="v">"fonts/webfonts/WakaSans-Italic%5BGRAD,opsz,wght%5D.woff2"</span>) format(<span class="v">"woff2"</span>);
+  src: url(<span class="v">"fonts/webfonts/WakaSans-Italic[GRAD,opsz,wght].woff2"</span>) format(<span class="v">"woff2"</span>);
   font-weight: <span class="v">100 1000</span>;
   font-style: <span class="v">italic</span>;
   font-display: <span class="v">swap</span>;
@@ -1528,6 +1559,10 @@ body { font-family: <span class="v">"Waka Sans", sans-serif</span>; font-optical
     famline.appendChild(s);
   });
   gid("copy-snippet").addEventListener("click", () => copy(gid("snippet").textContent, "@font-face setup"));
+  document.querySelectorAll(".install-steps button").forEach(button => {
+    button.addEventListener("click", () => copy(button.previousElementSibling.textContent,
+      button.getAttribute("aria-label").replace(/^Copy /, "")));
+  });
 
   /* ---------- reveal ---------- */
   if ("IntersectionObserver" in window && !reduceMotion.matches) {

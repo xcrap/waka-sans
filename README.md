@@ -74,11 +74,15 @@ variants through `aalt`.
 
 ## Web use
 
-For an application with a CSS bundler, install the official `waka-sans`
-package directly from the tagged release.
+Install [waka-sans](https://www.npmjs.com/package/waka-sans) in your application with Bun
+or npm. Choose one command.
 
 ```sh
-npm install https://github.com/xcrap/waka-sans/releases/download/v1.0.9/waka-sans-1.0.9.tgz
+bun add waka-sans
+```
+
+```sh
+npm install waka-sans
 ```
 
 Import the stylesheet once in the application entry point.

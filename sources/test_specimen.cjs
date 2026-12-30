@@ -100,6 +100,13 @@ async function exercise(browserType) {
 
     await page.goto(base);
     await page.evaluate(() => document.fonts.ready);
+    const install = [
+      "bun add waka-sans", "npm install waka-sans",
+      'import "waka-sans/WakaSans.css";', 'font-family: "Waka Sans", sans-serif;',
+    ];
+    assert.deepEqual(await at(".install-steps code").allTextContents(), install);
+    assert.equal(await at(".install-head a").getAttribute("href"), "https://www.npmjs.com/package/waka-sans");
+    assert.equal(await at("#toast").evaluate(el => el.getBoundingClientRect().top >= innerHeight), true);
     assert.ok((await at("header a[download]").boundingBox()).y < 150);
     await at('header a[href="#download"]').focus();
     // macOS WebKit uses Option + Tab to include links in focus traversal.
@@ -237,6 +244,8 @@ async function exercise(browserType) {
     assert.deepEqual(errors, []);
     const plain = await browser.newPage({ javaScriptEnabled: false });
     await plain.goto(base);
+    assert.deepEqual(await plain.locator(".install-steps code:visible").allTextContents(), install);
+    assert.equal(await plain.locator(".install-steps button:visible").count(), 0);
     assert.equal(await plain.locator("#download a[download]:visible").count(), 5);
     assert.equal(await plain.locator("#download .download-row").first().evaluate(el => getComputedStyle(el).opacity), "1");
     console.log(browserType.name(), "passed");
